@@ -12,6 +12,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="SF Admin" />
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="/assets/icon-192.png" />
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
 
   <script src="https://cdn.tailwindcss.com"></script>
@@ -67,7 +68,7 @@
 </head>
 <body class="min-h-screen antialiased selection:bg-slate-900 selection:text-white">
 
-  <!-- ADMIN AUTH GATE (LIVE SUPABASE MODE — REJECTS NON-ADMINS!) -->
+  <!-- ADMIN AUTH GATE -->
   <div id="admin-auth-screen" class="hidden min-h-screen flex items-center justify-center p-4 bg-slate-950">
     <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden animate-modal">
       <div class="p-6 bg-slate-900 text-white flex items-center gap-3">
@@ -102,7 +103,7 @@
         <div class="w-8 h-8 rounded-lg bg-slate-900 text-white flex items-center justify-center font-bold text-xs tracking-tight shrink-0">SF</div>
         <div class="sb-hide truncate">
           <div class="font-bold text-sm text-slate-900 leading-tight">StaffFlow Admin</div>
-          <div class="text-[11px] text-slate-500" id="sb-env-label">v6 · Getrennte Dispo</div>
+          <div class="text-[11px] text-slate-500">v6.1 · Getrennte Dispo</div>
         </div>
       </div>
 
@@ -115,7 +116,7 @@
     </aside>
 
     <div id="main-wrap" class="main-wrap min-h-screen flex flex-col">
-      <header class="sticky top-0 z-30 h-14 bg-white/95 backdrop-blur border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between gap-3">
+      <header class="sticky top-0 z-30 h-14 bg-white/95 backdrop-blur border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between gap-2">
         <div class="flex items-center gap-3 min-w-0">
           <button onclick="toggleSidebar()" title="Menü" class="w-8 h-8 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 flex items-center justify-center text-slate-600 shrink-0">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
@@ -135,8 +136,10 @@
           </div>
         </div>
 
-        <!-- Right: Push + Bell + New Order + Logout -->
-        <div class="flex items-center gap-2 shrink-0">
+        <!-- Right: Refresh + Push + Bell + New Order + Logout -->
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <button id="btn-adm-refresh" onclick="refreshAdminLive()" title="Live-Daten neu laden" class="hidden w-8 h-8 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 flex items-center justify-center text-slate-600 text-xs font-bold">↻</button>
+
           <button onclick="enableAdminPush()" title="Admin Push aktivieren" class="px-2.5 py-1.5 rounded-lg border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-800 text-xs font-semibold flex items-center gap-1">
             <span>📲</span><span class="hidden lg:inline" id="btn-adm-push-txt">Push</span>
           </button>
@@ -154,8 +157,8 @@
         </div>
       </header>
 
-      <div id="adm-demo-banner" class="hidden bg-amber-50 border-b border-amber-200 px-4 py-2 text-xs text-amber-900 flex items-center justify-between">
-        <span><strong>Lokale Vorschau (Admin-Only):</strong> Sobald du deine Supabase-Daten in <code>admin/config.js</code> einträgst, ist der echte Admin-Login mit RLS aktiv.</span>
+      <div id="adm-demo-banner" class="hidden bg-amber-50 border-b border-amber-200 px-4 py-2 text-xs text-amber-900">
+        <strong>Lokale Vorschau (Admin-Only):</strong> Sobald du deine Supabase-Daten in <code>admin/config.js</code> einträgst, ist der echte Admin-Login mit RLS aktiv.
       </div>
       <div id="adm-ios-banner" class="hidden bg-slate-900 text-white px-4 py-2.5 text-xs flex items-center justify-between gap-2">
         <span><strong>iPhone Admin-Push:</strong> In Safari auf <strong>Teilen (↑)</strong> → <strong>„Zum Home-Bildschirm“</strong> tippen, dann über das blaue SF-Admin-Icon öffnen.</span>
@@ -178,7 +181,7 @@
     const IS_LIVE = Boolean(CFG.SUPABASE_URL && CFG.SUPABASE_ANON_KEY && !CFG.SUPABASE_ANON_KEY.includes('DEIN_SUPABASE'));
     const sb = (IS_LIVE && window.supabase) ? window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY) : null;
 
-    const STORAGE_KEY = 'staffflow_v6_admin_demo';
+    const STORAGE_KEY = 'staffflow_v61_admin_demo';
     const MONTH_NAMES = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
     const COLOR_SWATCHES = ['#2563EB', '#059669', '#7C3AED', '#D97706', '#E11D48', '#0891B2', '#4F46E5', '#334155'];
     const GERMAN_LEVELS = [
@@ -205,7 +208,7 @@
       d.setDate(d.getDate() + offsetDays);
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     }
-    const TODAY = localIsoDate(0);
+    function todayIso() { return localIsoDate(0); }
 
     function esc(s) {
       return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
@@ -230,24 +233,16 @@
         ],
         clients: [
           { id: 'cli-1', name: 'Messe Security GmbH', chefId: 'chef-1', contact: 'Markus Lindner', phone: '069 7575-100', email: 'lindner@messe-sec.de', address: 'Ludwig-Erhard-Anlage 1, 60327 Frankfurt', defaultRate: 30.0, paymentDays: 14, notes: 'VIP-Kunde' },
-          { id: 'cli-2', name: 'RheinLogistik AG', chefId: 'chef-2', contact: 'Sandra Weber', phone: '069 690-4410', email: 'weber@rheinlogistik.de', address: 'CargoCity Süd, 60549 Frankfurt', defaultRate: 26.5, paymentDays: 30, notes: 'S3 Pflicht' },
-          { id: 'cli-3', name: 'BauWerk Süd GmbH', chefId: 'chef-2', contact: 'Thomas Kraft', phone: '069 9120-88', email: 'kraft@bauwerk-sued.de', address: 'Europa-Allee 60, 60486 Frankfurt', defaultRate: 24.5, paymentDays: 14, notes: '' },
-          { id: 'cli-4', name: 'CleanPro Facility', chefId: 'chef-3', contact: 'Elena Novak', phone: '069 4412-90', email: 'novak@cleanpro.de', address: 'Zeil 106, 60313 Frankfurt', defaultRate: 23.0, paymentDays: 14, notes: '' }
+          { id: 'cli-2', name: 'RheinLogistik AG', chefId: 'chef-2', contact: 'Sandra Weber', phone: '069 690-4410', email: 'weber@rheinlogistik.de', address: 'CargoCity Süd, 60549 Frankfurt', defaultRate: 26.5, paymentDays: 30, notes: 'S3 Pflicht' }
         ],
         employees: [
-          { id: 'emp-1', firstName: 'Tariq', lastName: 'Hassan', phone: '0176 84210933', email: 'tariq.hassan@mail.de', location: '60322 Frankfurt', status: 'Aktiv', ownerChefId: 'chef-1', sharedPool: true, contractType: 'Vollzeit', hourlyRate: 16.5, skills: ['§34a Sachkunde', 'Event/Gastro', 'Führerschein B'], germanLevel: 'B2', selfRating: 5, adminRating: 5, adminNotes: 'Sehr zuverlässig.', docs: [{ id: 'd1', name: '§34a Nachweis', status: 'Geprüft', expiry: '2030-01-01' }], availability: { [localIsoDate(0)]: { status: 'kann', slot: 'Ganztags', note: '' } } },
-          { id: 'emp-2', firstName: 'Lukas', lastName: 'Wagner', phone: '0151 99204112', email: 'lukas.wagner@mail.de', location: '63477 Maintal', status: 'Aktiv', ownerChefId: 'chef-2', sharedPool: true, contractType: 'Teilzeit', hourlyRate: 15.5, skills: ['Gabelstapler', 'Bau-Erfahrung', 'Führerschein B'], germanLevel: 'Muttersprache', selfRating: 4, adminRating: 5, adminNotes: 'Sehr sicher auf Staplern.', docs: [{ id: 'd2', name: 'Staplerschein', status: 'Geprüft', expiry: '2028-12-01' }], availability: { [localIsoDate(0)]: { status: 'kann', slot: 'Früh', note: '' } } },
-          { id: 'emp-3', firstName: 'Mina', lastName: 'Solanki', phone: '0172 5539102', email: 'mina.solanki@mail.de', location: '63065 Offenbach', status: 'Aktiv', ownerChefId: 'chef-3', sharedPool: true, contractType: 'Minijob', hourlyRate: 14.5, skills: ['Reinigung', 'Event/Gastro'], germanLevel: 'B1', selfRating: 5, adminRating: 5, adminNotes: 'Top Feedback.', docs: [], availability: { [localIsoDate(0)]: { status: 'spontan', slot: 'Spät', note: '' } } },
-          { id: 'emp-4', firstName: 'Piotr', lastName: 'Kowalski', phone: '0157 44109822', email: 'p.kowalski@mail.de', location: '63450 Hanau', status: 'Aktiv', ownerChefId: 'chef-2', sharedPool: false, contractType: 'Werkstudent', hourlyRate: 14.8, skills: ['Bau-Erfahrung', 'Gabelstapler'], germanLevel: 'A2', selfRating: 4, adminRating: 4, adminNotes: 'Nur eigener Chef-Pool.', docs: [], availability: { [localIsoDate(0)]: { status: 'kann', slot: 'Früh', note: '' } } }
+          { id: 'emp-1', userId: null, firstName: 'Tariq', lastName: 'Hassan', phone: '0176 84210933', email: 'tariq.hassan@mail.de', location: '60322 Frankfurt', status: 'Aktiv', ownerChefId: 'chef-1', sharedPool: true, contractType: 'Vollzeit', hourlyRate: 16.5, skills: ['§34a Sachkunde', 'Event/Gastro', 'Führerschein B'], germanLevel: 'B2', selfRating: 5, adminRating: 5, adminNotes: 'Sehr zuverlässig.', docs: [{ id: 'd1', name: '§34a Nachweis', status: 'Geprüft', expiry: '2030-01-01' }], availability: { [localIsoDate(0)]: { status: 'kann', slot: 'Ganztags', note: '' } } },
+          { id: 'emp-2', userId: null, firstName: 'Lukas', lastName: 'Wagner', phone: '0151 99204112', email: 'lukas.wagner@mail.de', location: '63477 Maintal', status: 'Aktiv', ownerChefId: 'chef-2', sharedPool: true, contractType: 'Teilzeit', hourlyRate: 15.5, skills: ['Gabelstapler', 'Bau-Erfahrung', 'Führerschein B'], germanLevel: 'Muttersprache', selfRating: 4, adminRating: 5, adminNotes: 'Sehr sicher auf Staplern.', docs: [{ id: 'd2', name: 'Staplerschein', status: 'Geprüft', expiry: '2028-12-01' }], availability: { [localIsoDate(0)]: { status: 'kann', slot: 'Früh', note: '' } } }
         ],
         orders: [
-          { id: 'ord-1', title: 'Sicherheitsdienst Messe Frankfurt', clientId: 'cli-1', chefId: 'chef-1', address: 'Ludwig-Erhard-Anlage 1 (Messe), 60327 Frankfurt am Main', lat: 50.1115, lng: 8.6490, startDate: localIsoDate(0), endDate: localIsoDate(2), startTime: '07:00', endTime: '19:00', breakMin: 45, neededWorkers: 2, assignedIds: ['emp-1'], sickIds: [], color: '#2563EB', status: 'Laufend', requiredSkills: ['§34a Sachkunde'], minGerman: 'B2', clientRate: 30.0, workerRate: 16.5, agFactor: 21, fixedBonus: 0, adminNotes: 'Treffpunkt Tor Ost 15 Min vorher.' },
-          { id: 'ord-2', title: 'Staplerfahrer CargoCity', clientId: 'cli-2', chefId: 'chef-2', address: 'CargoCity Süd Gebäude 537, 60549 Frankfurt am Main', lat: 50.0322, lng: 8.5565, startDate: localIsoDate(0), endDate: localIsoDate(3), startTime: '06:00', endTime: '14:30', breakMin: 30, neededWorkers: 2, assignedIds: ['emp-2'], sickIds: [], color: '#059669', status: 'Laufend', requiredSkills: ['Gabelstapler'], minGerman: 'B1', clientRate: 26.5, workerRate: 15.5, agFactor: 21, fixedBonus: 0, adminNotes: 'S3-Schuhe Pflicht.' },
-          { id: 'ord-3', title: 'Objektschutz Finchstraße Nordend', clientId: 'cli-1', chefId: 'chef-1', address: 'Finchstraße 12, 60322 Frankfurt am Main', lat: 50.1235, lng: 8.6742, startDate: localIsoDate(4), endDate: localIsoDate(6), startTime: '20:00', endTime: '06:00', breakMin: 30, neededWorkers: 2, assignedIds: [], sickIds: [], color: '#0891B2', status: 'Offen', requiredSkills: ['§34a Sachkunde'], minGerman: 'B1', clientRate: 29.0, workerRate: 16.0, agFactor: 21, fixedBonus: 150, adminNotes: 'Nachtwache inkl. 150 € Pauschale.' }
+          { id: 'ord-1', title: 'Sicherheitsdienst Messe Frankfurt', clientId: 'cli-1', chefId: 'chef-1', address: 'Ludwig-Erhard-Anlage 1 (Messe), 60327 Frankfurt am Main', lat: 50.1115, lng: 8.6490, startDate: localIsoDate(0), endDate: localIsoDate(2), startTime: '07:00', endTime: '19:00', breakMin: 45, neededWorkers: 2, assignedIds: ['emp-1'], sickIds: [], color: '#2563EB', status: 'Laufend', requiredSkills: ['§34a Sachkunde'], minGerman: 'B2', clientRate: 30.0, workerRate: 16.5, agFactor: 21, fixedBonus: 0, adminNotes: 'Treffpunkt Tor Ost 15 Min vorher.' }
         ],
-        timesheets: [
-          { id: 'ts-1', orderId: 'ord-1', empId: 'emp-1', date: localIsoDate(0), checkIn: '07:00', checkOut: '19:00', breakMin: 45, hours: 11.25, status: 'Ausstehend', note: 'Ruhige Schicht' }
-        ]
+        timesheets: []
       };
     }
 
@@ -270,7 +265,7 @@
         emp: { q: '', pill: 'alle', chef: '', skill: '', minGerman: '', shared: '' },
         ts: { q: '', pill: 'alle' },
         cli: { q: '', chef: '' },
-        fin: { chef: '', includeAg: true, basis: 'soll' } // 'soll' | 'ist'
+        fin: { chef: '', includeAg: true, basis: 'soll' }
       }
     };
     let mapInstances = { main: null, modal: null, editor: null };
@@ -287,7 +282,7 @@
     function saveLocalDemo(s = state) { if (!IS_LIVE) { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); } catch (e) {} } }
 
     // =========================================================================
-    // SUPABASE LIVE SYNC (ADMIN ONLY)
+    // SUPABASE LIVE SYNC (ADMIN ONLY — MIT VOLLER USER_ID & ERROR-PRÜFUNG)
     // =========================================================================
     async function loadLiveState() {
       const [sRes, chRes, clRes, emRes, orRes, tsRes] = await Promise.all([
@@ -307,13 +302,20 @@
       }
       state.chefs = (chRes.data || []).map(c => ({ id: c.id, name: c.name, initials: c.initials, role: c.role, dept: c.dept, color: c.color, email: c.email, phone: c.phone, agFactor: Number(c.ag_factor), notes: c.notes }));
       state.clients = (clRes.data || []).map(c => ({ id: c.id, name: c.name, chefId: c.chef_id, contact: c.contact, phone: c.phone, email: c.email, address: c.address, defaultRate: Number(c.default_rate), paymentDays: Number(c.payment_days), notes: c.notes }));
-      state.employees = (emRes.data || []).map(e => ({ id: e.id, firstName: e.first_name, lastName: e.last_name, phone: e.phone, email: e.email, location: e.location, status: e.status, ownerChefId: e.owner_chef_id, sharedPool: e.shared_pool, contractType: e.contract_type, hourlyRate: Number(e.hourly_rate), skills: e.skills || [], germanLevel: e.german_level, selfRating: e.self_rating, adminRating: e.admin_rating, adminNotes: e.admin_notes, docs: e.docs || [], availability: e.availability || {} }));
-      state.orders = (orRes.data || []).map(o => ({ id: o.id, title: o.title, clientId: o.client_id, chefId: o.chef_id, address: o.address, lat: o.lat, lng: o.lng, startDate: o.start_date, endDate: o.end_date, startTime: o.start_time, endTime: o.end_time, breakMin: o.break_min, neededWorkers: o.needed_workers, assignedIds: o.assigned_ids || [], sickIds: o.sick_ids || [], color: o.color, status: o.status, requiredSkills: o.required_skills || [], minGerman: o.min_german, clientRate: Number(o.client_rate), workerRate: Number(o.worker_rate), agFactor: Number(o.ag_factor), fixedBonus: Number(o.fixed_bonus), adminNotes: o.admin_notes }));
-      state.timesheets = (tsRes.data || []).map(t => ({ id: t.id, orderId: t.order_id, empId: t.emp_id, date: t.work_date, checkIn: t.check_in, checkOut: t.check_out, breakMin: t.break_min, hours: Number(t.hours), status: t.status, note: t.note }));
+      state.employees = (emRes.data || []).map(e => ({ id: e.id, userId: e.user_id || null, firstName: e.first_name, lastName: e.last_name, phone: e.phone, email: e.email, location: e.location, status: e.status, ownerChefId: e.owner_chef_id, sharedPool: e.shared_pool, contractType: e.contract_type, hourlyRate: Number(e.hourly_rate), skills: e.skills || [], germanLevel: e.german_level, selfRating: e.self_rating, adminRating: e.admin_rating, adminNotes: e.admin_notes, docs: e.docs || [], availability: e.availability || {} }));
+      state.orders = (orRes.data || []).map(o => ({ id: o.id, title: o.title, clientId: o.client_id || '', chefId: o.chef_id || '', address: o.address, lat: o.lat, lng: o.lng, startDate: o.start_date, endDate: o.end_date, startTime: o.start_time, endTime: o.end_time, breakMin: o.break_min, neededWorkers: o.needed_workers, assignedIds: o.assigned_ids || [], sickIds: o.sick_ids || [], color: o.color, status: o.status, requiredSkills: o.required_skills || [], minGerman: o.min_german, clientRate: Number(o.client_rate), workerRate: Number(o.worker_rate), agFactor: Number(o.ag_factor), fixedBonus: Number(o.fixed_bonus), adminNotes: o.admin_notes }));
+      state.timesheets = (tsRes.data || []).map(t => ({ id: t.id, orderId: t.order_id || '', empId: t.emp_id || '', date: t.work_date, checkIn: t.check_in, checkOut: t.check_out, breakMin: t.break_min, hours: Number(t.hours), status: t.status, note: t.note }));
+    }
+
+    async function refreshAdminLive() {
+      if (!IS_LIVE) return;
+      await loadLiveState();
+      renderApp();
+      showToast('Live-Daten aktualisiert', 'info');
     }
 
     async function dbUpsertOrder(o) {
-      if (!IS_LIVE) { saveLocalDemo(); return; }
+      if (!IS_LIVE) { saveLocalDemo(); return true; }
       const { error } = await sb.from('orders').upsert({
         id: o.id, title: o.title, client_id: o.clientId || null, chef_id: o.chefId || null,
         address: o.address, lat: o.lat, lng: o.lng, start_date: o.startDate, end_date: o.endDate,
@@ -322,57 +324,65 @@
         required_skills: o.requiredSkills, min_german: o.minGerman, client_rate: o.clientRate,
         worker_rate: o.workerRate, ag_factor: o.agFactor, fixed_bonus: o.fixedBonus, admin_notes: o.adminNotes
       });
-      if (error) showToast('DB-Fehler: ' + error.message, 'danger');
+      if (error) { showToast('DB-Fehler: ' + error.message, 'danger'); return false; }
+      return true;
     }
     async function dbUpsertEmployee(e) {
-      if (!IS_LIVE) { saveLocalDemo(); return; }
-      const { error } = await sb.from('employees').upsert({
+      if (!IS_LIVE) { saveLocalDemo(); return true; }
+      const payload = {
         id: e.id, first_name: e.firstName, last_name: e.lastName, phone: e.phone, email: e.email,
         location: e.location, status: e.status, owner_chef_id: e.ownerChefId || null, shared_pool: e.sharedPool,
         contract_type: e.contractType, hourly_rate: e.hourlyRate, skills: e.skills, german_level: e.germanLevel,
         self_rating: e.selfRating, admin_rating: e.adminRating, admin_notes: e.adminNotes,
-        docs: e.docs, availability: e.availability
-      });
-      if (error) showToast('DB-Fehler: ' + error.message, 'danger');
+        docs: e.docs || [], availability: e.availability || {}
+      };
+      if (e.userId) payload.user_id = e.userId;
+      const { error } = await sb.from('employees').upsert(payload);
+      if (error) { showToast('DB-Fehler: ' + error.message, 'danger'); return false; }
+      return true;
     }
     async function dbUpsertClient(c) {
-      if (!IS_LIVE) { saveLocalDemo(); return; }
+      if (!IS_LIVE) { saveLocalDemo(); return true; }
       const { error } = await sb.from('clients').upsert({
         id: c.id, name: c.name, chef_id: c.chefId || null, contact: c.contact, phone: c.phone,
         email: c.email, address: c.address, default_rate: c.defaultRate, payment_days: c.paymentDays, notes: c.notes
       });
-      if (error) showToast('DB-Fehler: ' + error.message, 'danger');
+      if (error) { showToast('DB-Fehler: ' + error.message, 'danger'); return false; }
+      return true;
     }
     async function dbUpsertChef(c) {
-      if (!IS_LIVE) { saveLocalDemo(); return; }
+      if (!IS_LIVE) { saveLocalDemo(); return true; }
       const { error } = await sb.from('chefs').upsert({
         id: c.id, name: c.name, initials: c.initials, role: c.role, dept: c.dept,
         color: c.color, email: c.email, phone: c.phone, ag_factor: c.agFactor, notes: c.notes
       });
-      if (error) showToast('DB-Fehler: ' + error.message, 'danger');
+      if (error) { showToast('DB-Fehler: ' + error.message, 'danger'); return false; }
+      return true;
     }
     async function dbUpsertTimesheet(t) {
-      if (!IS_LIVE) { saveLocalDemo(); return; }
+      if (!IS_LIVE) { saveLocalDemo(); return true; }
       const { error } = await sb.from('timesheets').upsert({
         id: t.id, order_id: t.orderId || null, emp_id: t.empId || null, work_date: t.date,
         check_in: t.checkIn, check_out: t.checkOut, break_min: t.breakMin, hours: t.hours,
         status: t.status, note: t.note
       });
-      if (error) showToast('DB-Fehler: ' + error.message, 'danger');
+      if (error) { showToast('DB-Fehler: ' + error.message, 'danger'); return false; }
+      return true;
     }
     async function dbSaveSettings() {
-      if (!IS_LIVE) { saveLocalDemo(); return; }
+      if (!IS_LIVE) { saveLocalDemo(); return true; }
       const s = state.settings;
       const { error } = await sb.from('app_settings').upsert({
         id: 1, company_name: s.companyName, company_address: s.companyAddress,
         company_tax_id: s.companyTaxId, ag_cost_pct: s.agCostPct, vat_pct: s.vatPct,
         qualifications: s.qualifications
       });
-      if (error) showToast('DB-Fehler: ' + error.message, 'danger');
+      if (error) { showToast('DB-Fehler: ' + error.message, 'danger'); return false; }
+      return true;
     }
 
     // =========================================================================
-    // ADMIN AUTH GATE (BLOCKS EMPLOYEE ACCOUNTS IMMEDIATELY!)
+    // ADMIN AUTH GATE
     // =========================================================================
     async function verifyAdminSession(user) {
       const { data: prof, error } = await sb.from('profiles').select('role').eq('id', user.id).maybeSingle();
@@ -415,6 +425,7 @@
       document.getElementById('admin-shell').classList.remove('hidden');
       document.getElementById('adm-demo-banner').classList.toggle('hidden', IS_LIVE);
       document.getElementById('btn-adm-logout').classList.toggle('hidden', !IS_LIVE);
+      document.getElementById('btn-adm-refresh').classList.toggle('hidden', !IS_LIVE);
       document.getElementById('btn-sb-reset').classList.toggle('hidden', IS_LIVE);
       if (adminUser) document.getElementById('sb-user-mail').textContent = adminUser.email;
       const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -422,11 +433,12 @@
       if (isIos && !isStandalone && sessionStorage.getItem('sf_adm_ios') !== '1') {
         document.getElementById('adm-ios-banner').classList.remove('hidden');
       }
+      syncAdminPushButton();
       renderApp();
     }
 
     // =========================================================================
-    // ADMIN WEB PUSH (VAPID)
+    // ADMIN WEB PUSH (MIT STATUS-WIEDERHERSTELLUNG & ZIELGENAUEM ORDER-PUSH)
     // =========================================================================
     function urlBase64ToUint8Array(base64String) {
       const padding = '='.repeat((4 - base64String.length % 4) % 4);
@@ -435,6 +447,18 @@
       const arr = new Uint8Array(raw.length);
       for (let i = 0; i < raw.length; ++i) arr[i] = raw.charCodeAt(i);
       return arr;
+    }
+
+    async function syncAdminPushButton() {
+      const lbl = document.getElementById('btn-adm-push-txt');
+      if (!lbl || !('Notification' in window) || !('serviceWorker' in navigator) || !('PushManager' in window)) return;
+      if (Notification.permission === 'granted') {
+        try {
+          const reg = await navigator.serviceWorker.ready;
+          const sub = await reg.pushManager.getSubscription();
+          if (sub) lbl.textContent = 'Push ✓';
+        } catch (e) {}
+      }
     }
 
     async function enableAdminPush() {
@@ -464,18 +488,32 @@
       } catch (err) { showToast('Push-Fehler: ' + (err.message || err), 'danger'); }
     }
 
-    async function sendPushNotification(type, title, message, target_role) {
+    async function sendPushNotification(type, title, message, target_role, extra = {}) {
       if (!IS_LIVE) { showToast('Push-Vorschau (im Live-Modus wird echtes Push gesendet)', 'info'); return; }
-      const { data, error } = await sb.functions.invoke('send-push', { body: { type, title, message, target_role } });
+      const { data, error } = await sb.functions.invoke('send-push', {
+        body: { type, title, message, target_role, ...extra }
+      });
       if (error) showToast('Push-Fehler: ' + error.message, 'danger');
-      else showToast(`Push gesendet (${data?.sent || 0} Geräte erreicht)`);
+      else if (data?.error) showToast('Push-Fehler: ' + data.error, 'danger');
+      else showToast(`Push gesendet (${data?.sent || 0} Geräte erreicht${data?.failed ? `, ${data.failed} fehlgeschlagen` : ''})`);
+    }
+
+    function sendOrderPush(oid) {
+      const o = getOrder(oid); if (!o) return;
+      sendPushNotification(
+        'new_order',
+        'Neuer Einsatz verfügbar',
+        `${o.title} am ${fmtDate(o.startDate)} (${o.startTime}–${o.endTime}) – jetzt in der App annehmen!`,
+        'employee',
+        { order_id: o.id }
+      );
     }
 
     // =========================================================================
-    // DOMAIN HELPERS & CALCULATIONS (ALL BUGS FIXED)
+    // DOMAIN HELPERS & CALCULATIONS
     // =========================================================================
     const getChef = id => state.chefs.find(c => c.id === id) || state.chefs[0] || { id: '', name: 'Unbekannt', initials: '?', color: '#64748B' };
-    const getClient = id => state.clients.find(c => c.id === id) || { name: 'Unbekannt', contact: '–' };
+    const getClient = id => state.clients.find(c => c.id === id) || { name: 'Kein Kunde', contact: '–' };
     const getEmp = id => state.employees.find(e => e.id === id);
     const getEmpName = e => e ? `${e.firstName} ${e.lastName}`.trim() : '–';
     const getOrder = id => state.orders.find(o => o.id === id);
@@ -488,13 +526,13 @@
       if (ui.activeChefId === 'all' || !ui.onlyMyScope) return true;
       return itemChefId === ui.activeChefId;
     }
-    function isOrderCurrent(o) { return o.startDate <= TODAY && o.endDate >= TODAY && o.status !== 'Abgeschlossen' && o.status !== 'Storniert'; }
-    function isOrderUpcoming(o) { return o.startDate > TODAY && o.status !== 'Abgeschlossen' && o.status !== 'Storniert'; }
+    function isOrderCurrent(o) { const t = todayIso(); return o.startDate <= t && o.endDate >= t && o.status !== 'Abgeschlossen' && o.status !== 'Storniert'; }
+    function isOrderUpcoming(o) { const t = todayIso(); return o.startDate > t && o.status !== 'Abgeschlossen' && o.status !== 'Storniert'; }
 
     function getOrderStatusBadge(o) {
       if (o.sickIds?.length) return { text: 'Ausfall', cls: 'bg-rose-50 text-rose-700 border-rose-200' };
       if (o.status === 'Storniert') return { text: 'Storniert', cls: 'bg-slate-100 text-slate-500 border-slate-200' };
-      if (o.status === 'Abgeschlossen' || o.endDate < TODAY) return { text: 'Abgeschlossen', cls: 'bg-slate-100 text-slate-600 border-slate-200' };
+      if (o.status === 'Abgeschlossen' || o.endDate < todayIso()) return { text: 'Abgeschlossen', cls: 'bg-slate-100 text-slate-600 border-slate-200' };
       if (isOrderCurrent(o)) return { text: 'Laufend', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' };
       return { text: 'Offen', cls: 'bg-blue-50 text-blue-700 border-blue-200' };
     }
@@ -539,7 +577,7 @@
       el.className = `${colors[type] || colors.success} text-white px-4 py-2.5 rounded-xl text-xs font-medium shadow-lg animate-modal`;
       el.textContent = msg;
       document.getElementById('toast-container').appendChild(el);
-      setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.2s'; setTimeout(() => el.remove(), 220); }, 2500);
+      setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.2s'; setTimeout(() => el.remove(), 220); }, 2600);
     }
     function openModal(html, maxW = 'max-w-3xl') {
       const root = document.getElementById('modal-root');
@@ -574,6 +612,9 @@
     document.addEventListener('click', e => {
       const bw = document.getElementById('bell-wrap');
       if (bw && !bw.contains(e.target)) document.getElementById('bell-dropdown').classList.add('hidden');
+      const aw = document.getElementById('oe-addr-wrap');
+      const ad = document.getElementById('oe-addr-dd');
+      if (aw && ad && !aw.contains(e.target)) ad.classList.add('hidden');
     });
 
     // =========================================================================
@@ -615,8 +656,8 @@
           <button onclick="document.getElementById('bell-dropdown').classList.add('hidden')" class="text-slate-400 hover:text-slate-700 text-xs">✕</button>
         </div>
         <div class="max-h-72 overflow-y-auto divide-y divide-slate-100">
-          ${sick.map(o => `<div onclick="document.getElementById('bell-dropdown').classList.add('hidden');openOrderDetailModal('${esc(o.id)}')" class="p-3 bg-rose-50/70 hover:bg-rose-50 cursor-pointer"><div class="text-xs font-semibold text-rose-700">🚨 Krankmeldung: ${esc(o.title)}</div><div class="text-[11px] text-rose-600 mt-0.5">Ersatz über Smart-Match suchen</div></div>`).join('')}
-          ${under.map(o => `<div onclick="document.getElementById('bell-dropdown').classList.add('hidden');openOrderDetailModal('${esc(o.id)}')" class="p-3 hover:bg-slate-50 cursor-pointer"><div class="text-xs font-medium text-slate-800">Unterbesetzt: ${esc(o.title)}</div><div class="text-[11px] text-slate-500 mt-0.5">${o.assignedIds.length}/${o.neededWorkers} MA · ${fmtDate(o.startDate)}</div></div>`).join('')}
+          ${sick.map(o => `<div onclick="document.getElementById('bell-dropdown').classList.add('hidden');openOrderDetailModal('${esc(o.id)}','team')" class="p-3 bg-rose-50/70 hover:bg-rose-50 cursor-pointer"><div class="text-xs font-semibold text-rose-700">🚨 Krankmeldung: ${esc(o.title)}</div><div class="text-[11px] text-rose-600 mt-0.5">Ersatz über Smart-Match suchen</div></div>`).join('')}
+          ${under.map(o => `<div onclick="document.getElementById('bell-dropdown').classList.add('hidden');openOrderDetailModal('${esc(o.id)}','team')" class="p-3 hover:bg-slate-50 cursor-pointer"><div class="text-xs font-medium text-slate-800">Unterbesetzt: ${esc(o.title)}</div><div class="text-[11px] text-slate-500 mt-0.5">${o.assignedIds.length}/${o.neededWorkers} MA · ${fmtDate(o.startDate)}</div></div>`).join('')}
           ${total === 0 ? '<div class="p-4 text-xs text-slate-500 text-center">Keine offenen Alarme.</div>' : ''}
         </div>`;
     }
@@ -670,11 +711,10 @@
     }
 
     // =========================================================================
-    // 1. KALENDER (FOKUS-STABILE SUCHE!)
+    // 1. KALENDER
     // =========================================================================
     function getFilteredCalOrders() {
-      const f = ui.filters.cal;
-      const q = f.q.trim().toLowerCase();
+      const f = ui.filters.cal, q = f.q.trim().toLowerCase();
       return state.orders.filter(o => {
         if (!isChefScoped(o.chefId)) return false;
         if (q && !(o.title.toLowerCase().includes(q) || o.address.toLowerCase().includes(q))) return false;
@@ -736,7 +776,7 @@
     }
 
     function updateCalendarContent() {
-      const orders = getFilteredCalOrders();
+      const orders = getFilteredCalOrders(), today = todayIso();
       let sumRev = 0, sumProfit = 0, openSlots = 0;
       orders.forEach(o => { const fin = calcFinance(o); sumRev += fin.rev; sumProfit += fin.profit; openSlots += Math.max(0, o.neededWorkers - o.assignedIds.length); });
       const running = orders.filter(isOrderCurrent), nextUp = orders.filter(isOrderUpcoming).slice(0, 4);
@@ -777,8 +817,8 @@
         const cell = document.createElement('div');
         if (d < 1 || d > days) { cell.className = 'cal-day bg-slate-50/70'; grid.appendChild(cell); continue; }
         const iso = `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
-        cell.className = `cal-day p-1.5 flex flex-col gap-1 ${iso===TODAY?'bg-blue-50/40':'bg-white'}`;
-        cell.innerHTML = `<div class="flex justify-between items-center"><span class="w-6 h-6 rounded-full text-[11px] font-semibold flex items-center justify-center ${iso===TODAY?'bg-slate-900 text-white':'text-slate-600'}">${d}</span></div>`;
+        cell.className = `cal-day p-1.5 flex flex-col gap-1 ${iso===today?'bg-blue-50/40':'bg-white'}`;
+        cell.innerHTML = `<div class="flex justify-between items-center"><span class="w-6 h-6 rounded-full text-[11px] font-semibold flex items-center justify-center ${iso===today?'bg-slate-900 text-white':'text-slate-600'}">${d}</span></div>`;
         orders.filter(o => iso >= o.startDate && iso <= o.endDate).forEach(o => {
           const ch = getChef(o.chefId);
           const bar = document.createElement('div');
@@ -804,11 +844,10 @@
     function hideHover() { document.getElementById('hover-preview').classList.add('hidden'); }
 
     // =========================================================================
-    // 2 & 3. AKTUELLE & ZUKÜNFTIGE AUFTRÄGE (FOKUS-STABIL)
+    // 2 & 3. AKTUELLE & ZUKÜNFTIGE AUFTRÄGE
     // =========================================================================
     function renderOrdersPage(root, type) {
-      const f = ui.filters.orders;
-      const activeExtra = [f.client, f.skill, f.chef].filter(Boolean).length;
+      const f = ui.filters.orders, activeExtra = [f.client, f.skill, f.chef].filter(Boolean).length;
       root.innerHTML = `
         <div class="flex flex-wrap items-center gap-2 mb-4">
           <input type="text" value="${esc(f.q)}" oninput="ui.filters.orders.q=this.value; updateOrdersGrid('${type}')" placeholder="Auftrag oder Ort suchen..." class="px-3 py-1.5 text-xs bg-white border border-slate-200 rounded-lg w-52 focus:outline-none" />
@@ -865,7 +904,7 @@
     }
 
     // =========================================================================
-    // 4. AUFTRAGSKARTE (FOKUS-STABIL — KEIN KARTE-NEULADEN BEIM TIPPEN!)
+    // 4. AUFTRAGSKARTE
     // =========================================================================
     function getFilteredMapOrders() {
       const f = ui.filters.map, q = f.q.trim().toLowerCase();
@@ -932,11 +971,10 @@
     function fitAllMapPins() { const ms = Object.values(mainMapMarkers); if (ms.length && mapInstances.main) mapInstances.main.fitBounds(L.featureGroup(ms).getBounds().pad(0.2)); }
 
     // =========================================================================
-    // 5. MITARBEITER-POOL (FOKUS-STABIL)
+    // 5. MITARBEITER-POOL
     // =========================================================================
     function renderEmployeesPage(root) {
-      const f = ui.filters.emp;
-      const activeExtra = [f.chef, f.skill, f.minGerman, f.shared].filter(Boolean).length;
+      const f = ui.filters.emp, activeExtra = [f.chef, f.skill, f.minGerman, f.shared].filter(Boolean).length;
       root.innerHTML = `
         <div class="flex flex-wrap items-center gap-2 mb-4">
           <input type="text" value="${esc(f.q)}" oninput="ui.filters.emp.q=this.value; updateEmpTable()" placeholder="Name oder Ort..." class="px-3 py-1.5 text-xs bg-white border border-slate-200 rounded-lg w-48 focus:outline-none" />
@@ -961,7 +999,7 @@
     }
 
     function updateEmpTable() {
-      const f = ui.filters.emp, q = f.q.trim().toLowerCase();
+      const f = ui.filters.emp, q = f.q.trim().toLowerCase(), today = todayIso();
       const list = state.employees.filter(e => {
         if (!isChefScoped(e.ownerChefId)) return false;
         if (q && !(getEmpName(e).toLowerCase().includes(q) || (e.location||'').toLowerCase().includes(q))) return false;
@@ -973,19 +1011,22 @@
         return true;
       });
       const tb = document.getElementById('emp-tbody'); if (!tb) return;
-      tb.innerHTML = list.map(e => `
+      tb.innerHTML = list.map(e => {
+        const avToday = e.availability?.[today]?.status;
+        const avDot = avToday==='kann'?'🟢 Heute frei':avToday==='spontan'?'🟡 Heute spontan':avToday==='nicht'?'🔴 Heute nicht':'';
+        return `
         <tr class="hover:bg-slate-50/70">
-          <td class="px-4 py-3.5"><div class="font-semibold text-slate-900">${esc(getEmpName(e))}</div><div class="text-[11px] text-slate-400">${esc(e.location)} · ${esc(e.phone)}</div></td>
+          <td class="px-4 py-3.5"><div class="font-semibold text-slate-900">${esc(getEmpName(e))} ${e.status!=='Aktiv'?`<span class="ml-1 px-1.5 py-0.5 rounded bg-rose-50 text-rose-600 text-[10px]">${esc(e.status)}</span>`:''}</div><div class="text-[11px] text-slate-400">${esc(e.location)} · ${esc(e.phone)} ${avDot ? '· ' + avDot : ''}</div></td>
           <td class="px-4 py-3.5"><div>${chefBadge(e.ownerChefId, 'Pool: ')}</div><div class="text-[10px] text-slate-400 mt-1">${e.sharedPool?'✓ Für andere Chefs frei':'Nur eigener Chef'}</div></td>
-          <td class="px-4 py-3.5"><div class="flex flex-wrap gap-1">${(e.skills||[]).map(s=>`<span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[11px]">${esc(s)}</span>`).join('')}</div></td>
+          <td class="px-4 py-3.5"><div class="flex flex-wrap gap-1">${(e.skills||[]).map(s=>`<span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[11px]">${esc(s)}</span>`).join('') || '<span class="text-slate-400">–</span>'}</div></td>
           <td class="px-4 py-3.5"><span class="font-medium">${esc(e.germanLevel)}</span><div class="text-[11px] text-slate-400">${eur(e.hourlyRate)}/h · ${esc(e.contractType)}</div></td>
           <td class="px-4 py-3.5"><div>${renderStars(e.adminRating)}</div><div class="text-[11px] text-slate-400">Selbst: ${e.selfRating} ★</div></td>
           <td class="px-4 py-3.5 text-right"><button onclick="openEmpEditorModal('${esc(e.id)}')" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 font-medium">Bearbeiten</button></td>
-        </tr>`).join('') || '<tr><td colspan="6" class="p-8 text-center text-slate-400">Keine Mitarbeiter gefunden.</td></tr>';
+        </tr>`; }).join('') || '<tr><td colspan="6" class="p-8 text-center text-slate-400">Keine Mitarbeiter gefunden.</td></tr>';
     }
 
     // =========================================================================
-    // 6. ZEITERFASSUNG (FOKUS-STABIL)
+    // 6. ZEITERFASSUNG
     // =========================================================================
     function renderTimesheetsPage(root) {
       const f = ui.filters.ts;
@@ -1029,7 +1070,7 @@
     }
 
     // =========================================================================
-    // 7. KUNDEN (FOKUS-STABIL + SICHERES LÖSCHEN)
+    // 7. KUNDEN
     // =========================================================================
     function renderClientsPage(root) {
       const f = ui.filters.cli;
@@ -1052,14 +1093,14 @@
         return `
           <div class="bg-white border border-slate-200 rounded-2xl p-5 flex flex-col gap-3">
             <div class="flex justify-between items-start gap-2"><div><h3 class="font-semibold text-sm">${esc(c.name)}</h3><div class="text-xs text-slate-500">${esc(c.contact)}</div></div>${chefBadge(c.chefId)}</div>
-            <div class="text-xs text-slate-600 space-y-1"><div>📍 ${esc(c.address)}</div><div>📞 ${esc(c.phone)} · ${esc(c.email)}</div><div>💶 Standard: <strong>${eur(c.defaultRate)}/h</strong> · ${c.paymentDays} Tage</div></div>
+            <div class="text-xs text-slate-600 space-y-1"><div>📍 ${esc(c.address)}</div><div>📞 ${esc(c.phone)} · ${esc(c.email)}</div><div>💶 Standard: <strong>${eur(c.defaultRate)}/h</strong> · ${c.paymentDays} Tage</div>${c.notes?`<div class="text-slate-400 italic">${esc(c.notes)}</div>`:''}</div>
             <div class="pt-3 border-t border-slate-100 flex justify-between items-center mt-auto"><span class="text-xs text-slate-500">${ords.length} Aufträge · <strong class="text-slate-900">${eur(rev)}</strong></span><button onclick="openClientEditorModal('${esc(c.id)}')" class="px-2.5 py-1 rounded-lg border border-slate-200 text-xs font-medium hover:bg-slate-50">Bearbeiten</button></div>
           </div>`;
       }).join('') || '<div class="col-span-full bg-white border border-slate-200 rounded-2xl p-10 text-center text-xs text-slate-400">Keine Kunden gefunden.</div>';
     }
 
     // =========================================================================
-    // 8. FINANZEN & EXPORT (CHEF-GEFILTERTER CSV + IST/SOLL + ZUSCHLAG)
+    // 8. FINANZEN & EXPORT
     // =========================================================================
     function renderFinancePage(root) {
       const f = ui.filters.fin;
@@ -1079,9 +1120,9 @@
           </div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-5">
-          <div class="bg-white border border-slate-200 rounded-2xl p-4"><div class="text-xs text-slate-500">Gesamtumsatz</div><div class="text-xl font-bold mt-1">${eur(totRev)}</div></div>
+          <div class="bg-white border border-slate-200 rounded-2xl p-4"><div class="text-xs text-slate-500">Gesamtumsatz (${f.basis==='ist'?'Ist':'Soll'})</div><div class="text-xl font-bold mt-1">${eur(totRev)}</div></div>
           <div class="bg-white border border-slate-200 rounded-2xl p-4"><div class="text-xs text-slate-500">Lohnkosten ${f.includeAg?'(inkl. AG)':''}</div><div class="text-xl font-bold mt-1">${eur(totPay)}</div></div>
-          <div class="bg-white border border-slate-200 rounded-2xl p-4"><div class="text-xs text-slate-500">Netto-Plus</div><div class="text-xl font-bold text-emerald-600 mt-1">+${eur(totProf)}</div></div>
+          <div class="bg-white border border-slate-200 rounded-2xl p-4"><div class="text-xs text-slate-500">Netto-Plus</div><div class="text-xl font-bold ${totProf>=0?'text-emerald-600':'text-rose-600'} mt-1">${totProf>=0?'+':''}${eur(totProf)}</div></div>
         </div>
         <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden"><div class="overflow-x-auto"><table class="w-full text-left text-xs">
           <thead class="bg-slate-50 border-b border-slate-200 text-[11px] text-slate-500 uppercase"><tr><th class="px-4 py-3">Auftrag</th><th class="px-4 py-3">Chef</th><th class="px-4 py-3">Std.</th><th class="px-4 py-3">Umsatz</th><th class="px-4 py-3">Netto-Plus</th><th class="px-4 py-3 text-right">Rechnung</th></tr></thead>
@@ -1091,7 +1132,7 @@
               <td class="px-4 py-3">${chefBadge(o.chefId)}</td>
               <td class="px-4 py-3 text-slate-500">${fin.totalH} h</td>
               <td class="px-4 py-3 font-medium">${eur(fin.rev)}</td>
-              <td class="px-4 py-3 font-semibold text-emerald-600">+${eur(fin.profit)} (${fin.margin.toFixed(0)}%)</td>
+              <td class="px-4 py-3 font-semibold ${fin.profit>=0?'text-emerald-600':'text-rose-600'}">${fin.profit>=0?'+':''}${eur(fin.profit)} (${fin.margin.toFixed(0)}%)</td>
               <td class="px-4 py-3 text-right"><button onclick="openInvoiceModal('${esc(o.id)}')" class="px-2.5 py-1 rounded-lg border border-slate-200 hover:bg-slate-100 font-medium">Vorschau</button></td>
             </tr>`; }).join('')}</tbody>
         </table></div></div>`;
@@ -1113,20 +1154,21 @@
         });
       }
       const blob = new Blob(['\uFEFF' + rows.map(r => r.map(csvCell).join(';')).join('\n')], { type: 'text/csv;charset=utf-8;' });
-      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `StaffFlow_${type}_${TODAY}.csv`; a.click();
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `StaffFlow_${type}_${todayIso()}.csv`; a.click();
       showToast('CSV heruntergeladen');
     }
 
     function openInvoiceModal(oid) {
       const o = getOrder(oid); if (!o) return;
-      const fin = calcFinance(o), vat = fin.rev * (state.settings.vatPct / 100);
+      const basis = ui.filters.fin.basis;
+      const fin = calcFinance(o, ui.filters.fin.includeAg, basis), vat = fin.rev * (state.settings.vatPct / 100);
       openModal(`
         <div id="invoice-print-area" class="p-7 text-xs">
           <div class="flex justify-between border-b border-slate-900 pb-4 mb-5">
             <div><strong class="text-base">${esc(state.settings.companyName)}</strong><div class="text-slate-500">${esc(state.settings.companyAddress)}</div></div>
-            <div class="text-right"><strong class="text-base">RECHNUNG</strong><div class="text-slate-500">${fmtDate(TODAY)}</div></div>
+            <div class="text-right"><strong class="text-base">RECHNUNG</strong><div class="text-slate-500">${fmtDate(todayIso())}</div></div>
           </div>
-          <div class="mb-5"><strong class="text-sm">${esc(getClient(o.clientId).name)}</strong><div class="text-slate-500">${esc(o.title)} · ${esc(o.address)}</div></div>
+          <div class="mb-5"><strong class="text-sm">${esc(getClient(o.clientId).name)}</strong><div class="text-slate-500">${esc(o.title)} · ${esc(o.address)}</div><div class="text-[11px] text-slate-400 mt-0.5">Kalkulationsbasis: ${basis==='ist'?'Ist-Besetzung':'Soll-Plan'}</div></div>
           <div class="space-y-1.5 border-t border-slate-200 pt-3">
             <div class="flex justify-between"><span>Dienstleistung (${fin.totalH} Std. × ${eur(o.clientRate)}):</span><strong>${eur(fin.baseRev)}</strong></div>
             ${fin.bonus > 0 ? `<div class="flex justify-between"><span>Pauschale / Zuschlag:</span><strong>${eur(fin.bonus)}</strong></div>` : ''}
@@ -1142,17 +1184,17 @@
     }
 
     // =========================================================================
-    // 9. CHEFS & SYSTEM (INKL. TEST-PUSH)
+    // 9. CHEFS & SYSTEM
     // =========================================================================
     function renderSystemPage(root) {
       const s = state.settings;
       root.innerHTML = `
         <div class="space-y-6">
           <div class="bg-white border border-slate-200 rounded-2xl p-5 flex flex-wrap items-center justify-between gap-3">
-            <div><h2 class="font-semibold text-sm">Push-Benachrichtigungen (iPhone & Android)</h2><p class="text-xs text-slate-500">Teste deine eigenen Admin-Benachrichtigungen oder informiere alle Mitarbeiter.</p></div>
+            <div><h2 class="font-semibold text-sm">Push-Benachrichtigungen (iPhone & Android)</h2><p class="text-xs text-slate-500">Test-Push sendet ausschließlich an deine eigenen angemeldeten Admin-Geräte.</p></div>
             <div class="flex gap-2 text-xs">
               <button onclick="enableAdminPush()" class="px-3 py-1.5 rounded-lg border border-blue-200 bg-blue-50 text-blue-800 font-semibold">📲 Dieses Gerät aktivieren</button>
-              <button onclick="sendPushNotification('test_self','StaffFlow Test','Admin-Push funktioniert auf deinem Gerät!','admin')" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white font-medium">Test-Push senden</button>
+              <button onclick="sendPushNotification('test_self','StaffFlow Test','Admin-Push funktioniert auf deinem Gerät!','admin')" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white font-medium">Test-Push an mich</button>
             </div>
           </div>
 
@@ -1164,6 +1206,7 @@
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">${state.chefs.map(c => `
               <div class="p-4 rounded-xl border border-slate-200 flex flex-col gap-2.5">
                 <div class="flex items-center justify-between"><div class="flex items-center gap-2.5"><div class="w-9 h-9 rounded-xl text-white font-bold text-xs flex items-center justify-center" style="background:${esc(c.color)};">${esc(c.initials)}</div><div><div class="font-semibold text-sm">${esc(c.name)}</div><div class="text-[11px] text-slate-500">${esc(c.role)} · ${esc(c.dept)}</div></div></div><button onclick="openChefEditorModal('${esc(c.id)}')" class="px-2.5 py-1 rounded-lg border border-slate-200 text-xs font-medium">Bearbeiten</button></div>
+                ${c.email || c.phone ? `<div class="text-[11px] text-slate-500 truncate">${esc(c.email)} ${c.phone ? '· ' + esc(c.phone) : ''}</div>` : ''}
                 <div class="pt-2 border-t border-slate-100 flex justify-between text-[11px] text-slate-500"><span><strong>${state.employees.filter(e=>e.ownerChefId===c.id).length}</strong> MA im Pool</span><span><strong>${state.orders.filter(o=>o.chefId===c.id).length}</strong> Aufträge</span></div>
               </div>`).join('')}</div>
           </div>
@@ -1203,9 +1246,17 @@
     async function deleteSystemQual(idx) {
       const q = state.settings.qualifications[idx];
       state.settings.qualifications.splice(idx, 1);
-      state.employees.forEach(e => { e.skills = (e.skills||[]).filter(x => x !== q); });
-      state.orders.forEach(o => { o.requiredSkills = (o.requiredSkills||[]).filter(x => x !== q); });
-      await dbSaveSettings(); renderApp(); showToast('Qualifikation entfernt & bereinigt', 'warning');
+      const changedEmps = [];
+      state.employees.forEach(e => {
+        if ((e.skills||[]).includes(q)) { e.skills = e.skills.filter(x => x !== q); changedEmps.push(e); }
+      });
+      const changedOrders = [];
+      state.orders.forEach(o => {
+        if ((o.requiredSkills||[]).includes(q)) { o.requiredSkills = o.requiredSkills.filter(x => x !== q); changedOrders.push(o); }
+      });
+      await dbSaveSettings();
+      await Promise.all([...changedEmps.map(dbUpsertEmployee), ...changedOrders.map(dbUpsertOrder)]);
+      renderApp(); showToast('Qualifikation entfernt & in Datenbank bereinigt', 'warning');
     }
     async function saveSystemSettings() {
       state.settings.companyName = document.getElementById('sys-cname').value.trim();
@@ -1215,17 +1266,38 @@
       await dbSaveSettings(); renderApp(); showToast('Einstellungen gespeichert');
     }
     function exportJSON() {
-      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' })); a.download = `StaffFlow_Backup_${TODAY}.json`; a.click();
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' })); a.download = `StaffFlow_Backup_${todayIso()}.json`; a.click();
     }
     function importJSON(ev) {
       const f = ev.target.files?.[0]; if (!f) return;
       const r = new FileReader();
-      r.onload = () => { try { const p = JSON.parse(r.result); if (p.chefs && p.orders) { state = p; saveLocalDemo(); renderApp(); showToast('Importiert!'); } } catch(e){ showToast('Ungültige JSON', 'danger'); } };
+      r.onload = () => {
+        try {
+          const p = JSON.parse(r.result);
+          if (!p.chefs || !p.orders) { showToast('Ungültige Backup-Struktur', 'danger'); return; }
+          openConfirmModal('Backup importieren?', 'Die Daten aus der JSON-Datei werden importiert und mit der Datenbank synchronisiert.', async () => {
+            state = p;
+            if (IS_LIVE) {
+              if (p.settings) await dbSaveSettings();
+              for (const c of p.chefs || []) await dbUpsertChef(c);
+              for (const cl of p.clients || []) await dbUpsertClient(cl);
+              for (const e of p.employees || []) await dbUpsertEmployee(e);
+              for (const o of p.orders || []) await dbUpsertOrder(o);
+              for (const t of p.timesheets || []) await dbUpsertTimesheet(t);
+              await loadLiveState();
+            } else {
+              saveLocalDemo();
+            }
+            closeModal(); renderApp(); showToast('Backup erfolgreich importiert!');
+          }, 'Importieren');
+        } catch (e) { showToast('Ungültige JSON-Datei', 'danger'); }
+      };
       r.readAsText(f);
+      ev.target.value = '';
     }
 
     // =========================================================================
-    // ORDER DETAIL MODAL + ORDER EDITOR (FOKUS-STABIL + VALIDIERUNG)
+    // ORDER DETAIL MODAL + ORDER EDITOR
     // =========================================================================
     function openOrderDetailModal(orderId, tab = 'overview') {
       const o = getOrder(orderId); if (!o) return;
@@ -1243,6 +1315,7 @@
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
             <button onclick="openOrderEditorModal('${esc(o.id)}')" class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-medium">Bearbeiten</button>
+            <button onclick="duplicateOrder('${esc(o.id)}')" class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-medium">Duplizieren</button>
             <button onclick="confirmDeleteOrder('${esc(o.id)}')" class="px-2.5 py-1.5 rounded-lg border border-rose-200 text-rose-600 text-xs font-medium">Löschen</button>
             <button onclick="closeModal()" class="w-8 h-8 rounded-lg border border-slate-200 text-xs">✕</button>
           </div>
@@ -1258,7 +1331,7 @@
                   <div>📍 <strong>${esc(o.address)}</strong></div>
                   <div>📅 ${fmtDate(o.startDate)} – ${fmtDate(o.endDate)} (${esc(o.startTime)}–${esc(o.endTime)}, ${o.breakMin||0}m Pause)</div>
                   <div>🗣️ Deutsch: <strong>${esc(o.minGerman)}</strong></div>
-                  <div class="flex flex-wrap gap-1 pt-1">${(o.requiredSkills||[]).map(s=>`<span class="px-2 py-0.5 rounded bg-white border border-slate-200">${esc(s)}</span>`).join('')}</div>
+                  <div class="flex flex-wrap gap-1 pt-1">${(o.requiredSkills||[]).map(s=>`<span class="px-2 py-0.5 rounded bg-white border border-slate-200">${esc(s)}</span>`).join('') || '<span class="text-slate-400">Keine Pflicht-Qualifikation</span>'}</div>
                 </div>
                 <div class="p-4 rounded-xl bg-amber-50/60 border border-amber-200">
                   <div class="flex justify-between items-center mb-1.5"><span class="font-semibold text-amber-900">Interne Admin-Notizen</span><button onclick="saveOrderNote('${esc(o.id)}')" class="px-2.5 py-1 rounded-md bg-amber-600 text-white font-medium">Speichern</button></div>
@@ -1266,20 +1339,23 @@
                 </div>
               </div>
               <div class="p-5 rounded-xl bg-slate-900 text-white flex flex-col justify-between">
-                <div class="text-[11px] font-semibold text-slate-400 uppercase">Finanzen (${fin.totalH} Std.)</div>
+                <div class="flex justify-between items-center">
+                  <span class="text-[11px] font-semibold text-slate-400 uppercase">Finanzen (${fin.totalH} Std. · ${ui.filters.fin.basis==='ist'?'Ist':'Soll'})</span>
+                  <label class="flex items-center gap-1 text-slate-300 cursor-pointer"><input type="checkbox" ${ui.filters.fin.includeAg?'checked':''} onchange="ui.filters.fin.includeAg=this.checked;openOrderDetailModal('${esc(o.id)}','overview')" /> AG</label>
+                </div>
                 <div class="space-y-2 my-4 text-sm">
                   <div class="flex justify-between"><span class="text-slate-400">Einnahmen (${eur(o.clientRate)}/h):</span><strong>${eur(fin.rev)}</strong></div>
                   <div class="flex justify-between"><span class="text-slate-400">Lohn (${eur(o.workerRate)}/h):</span><span>${eur(fin.pay)}</span></div>
                   ${ui.filters.fin.includeAg ? `<div class="flex justify-between"><span class="text-slate-400">AG-Anteil (${o.agFactor??state.settings.agCostPct}%):</span><span>${eur(fin.ag)}</span></div>` : ''}
                 </div>
-                <div class="border-t border-slate-700 pt-3 flex justify-between items-center"><span class="text-emerald-400 font-semibold">Netto-Plus:</span><strong class="text-lg text-emerald-400">+${eur(fin.profit)} (${fin.margin.toFixed(1)}%)</strong></div>
+                <div class="border-t border-slate-700 pt-3 flex justify-between items-center"><span class="text-emerald-400 font-semibold">Netto-Plus:</span><strong class="text-lg ${fin.profit>=0?'text-emerald-400':'text-rose-400'}">${fin.profit>=0?'+':''}${eur(fin.profit)} (${fin.margin.toFixed(1)}%)</strong></div>
               </div>
             </div>
           ` : tab === 'team' ? `
             <div class="space-y-5">
               <div>
                 <div class="flex justify-between items-center mb-2"><strong>Zugewiesen (${o.assignedIds.length}/${o.neededWorkers})</strong>
-                  <button onclick="sendPushNotification('new_order','Neuer Einsatz verfügbar','${esc(o.title)} am ${fmtDate(o.startDate)} – jetzt in der App annehmen!','employee')" class="px-2.5 py-1 rounded-lg bg-blue-600 text-white font-medium">📲 Push an Mitarbeiter</button>
+                  <button onclick="sendOrderPush('${esc(o.id)}')" class="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium">📲 Push an passende MA</button>
                 </div>
                 <div class="space-y-2">${o.assignedIds.map(id => { const e = getEmp(id); if (!e) return ''; const own = e.ownerChefId === o.chefId; return `
                   <div class="flex justify-between items-center px-3.5 py-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200">
@@ -1288,11 +1364,23 @@
                   </div>`; }).join('') || '<div class="text-slate-400">Noch niemand zugewiesen.</div>'}</div>
               </div>
               <div>
-                <strong class="block mb-2">Passende Mitarbeiter (Smart-Matching)</strong>
-                <div class="space-y-2">${candidates.map(e => { const conf = hasConflict(e.id, o); return `
-                  <div class="flex justify-between items-center px-3.5 py-2.5 rounded-xl border border-slate-200">
-                    <div><strong>${esc(getEmpName(e))}</strong> ${conf?'<span class="text-rose-600 ml-2">⚠️ Zeitkonflikt</span>':''}</div>
-                    <button onclick="assignEmpToOrder('${esc(o.id)}','${esc(e.id)}')" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white font-medium">+ Zuweisen</button>
+                <strong class="block mb-2">Passende Mitarbeiter (Smart-Matching inkl. Verfügbarkeit am ${fmtDate(o.startDate)})</strong>
+                <div class="space-y-2">${candidates.map(e => {
+                  const conf = hasConflict(e.id, o);
+                  const own = e.ownerChefId === o.chefId;
+                  const av = e.availability?.[o.startDate];
+                  const avTxt = av?.status==='kann'?'🟢 Kann':av?.status==='spontan'?'🟡 Spontan':av?.status==='nicht'?'🔴 Kann nicht':'⚪ Offen';
+                  return `
+                  <div class="flex justify-between items-center px-3.5 py-2.5 rounded-xl border border-slate-200 gap-2">
+                    <div>
+                      <div class="flex items-center gap-2 flex-wrap">
+                        <strong>${esc(getEmpName(e))}</strong>
+                        <span>${avTxt}${av?.slot ? ` (${esc(av.slot)})` : ''}</span>
+                        <span class="text-[11px] px-2 py-0.5 rounded-full ${own?'bg-slate-100 text-slate-700':'bg-amber-50 text-amber-800 border border-amber-200'}">${own?'Eigener Pool':'Ausgeliehen von '+esc(getChef(e.ownerChefId).name)}</span>
+                      </div>
+                      ${conf?'<div class="text-rose-600 font-medium mt-0.5">⚠️ Zeitkonflikt mit anderem Auftrag</div>':''}
+                    </div>
+                    <button onclick="assignEmpToOrder('${esc(o.id)}','${esc(e.id)}')" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white font-medium shrink-0">+ Zuweisen</button>
                   </div>`; }).join('') || '<div class="text-slate-400">Keine weiteren passenden Mitarbeiter.</div>'}</div>
               </div>
             </div>
@@ -1321,6 +1409,13 @@
     async function assignEmpToOrder(oid, eid) { const o = getOrder(oid); if (!o.assignedIds.includes(eid)) o.assignedIds.push(eid); o.sickIds = (o.sickIds||[]).filter(x => x !== eid); await dbUpsertOrder(o); renderApp(); openOrderDetailModal(oid, 'team'); showToast('Zugewiesen'); }
     async function removeAssigned(oid, eid) { const o = getOrder(oid); o.assignedIds = o.assignedIds.filter(x => x !== eid); await dbUpsertOrder(o); renderApp(); openOrderDetailModal(oid, 'team'); showToast('Entfernt', 'warning'); }
     async function saveOrderNote(oid) { const o = getOrder(oid); o.adminNotes = document.getElementById('detail-note').value; await dbUpsertOrder(o); showToast('Notiz gespeichert'); }
+    async function duplicateOrder(oid) {
+      const o = getOrder(oid); if (!o) return;
+      const copy = { ...JSON.parse(JSON.stringify(o)), id: 'ord-' + Date.now(), title: o.title + ' (Kopie)', assignedIds: [], sickIds: [], status: 'Offen' };
+      state.orders.push(copy);
+      await dbUpsertOrder(copy);
+      closeModal(); renderApp(); showToast('Auftrag dupliziert');
+    }
     function confirmDeleteOrder(oid) {
       const o = getOrder(oid);
       openConfirmModal('Auftrag löschen?', `"${o.title}" wird dauerhaft entfernt.`, async () => {
@@ -1330,13 +1425,13 @@
       });
     }
 
-    let ordEd = null, ordEdTab = 'basis', editorMarker = null, addrTimer = null;
+    let ordEd = null, ordEdTab = 'basis', editorMarker = null, addrTimer = null, addrReqId = 0;
     function openOrderEditorModal(oid) {
       const o = oid ? getOrder(oid) : null;
       const defChef = ui.activeChefId !== 'all' ? ui.activeChefId : (state.chefs[0]?.id || 'chef-1');
       ordEd = o ? JSON.parse(JSON.stringify(o)) : {
-        id: null, title: '', clientId: state.clients[0]?.id || '', chefId: defChef, status: 'Offen', color: '#2563EB',
-        startDate: TODAY, endDate: localIsoDate(1), startTime: '08:00', endTime: '16:30', breakMin: 30, neededWorkers: 2,
+        id: null, title: '', clientId: '', chefId: defChef, status: 'Offen', color: '#2563EB',
+        startDate: todayIso(), endDate: localIsoDate(1), startTime: '08:00', endTime: '16:30', breakMin: 30, neededWorkers: 2,
         address: '', lat: 50.1109, lng: 8.6821, requiredSkills: [], minGerman: 'B1', assignedIds: [], sickIds: [],
         clientRate: 28, workerRate: 16, agFactor: state.settings.agCostPct, fixedBonus: 0, adminNotes: ''
       };
@@ -1361,7 +1456,7 @@
           ${ordEdTab==='basis' ? `
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div><label class="block text-slate-500 mb-1">Auftragstitel *</label><input value="${esc(o.title)}" oninput="ordEd.title=this.value" class="w-full px-3 py-2 border border-slate-200 rounded-lg" /></div>
-              <div><label class="block text-slate-500 mb-1">Kunde</label><select onchange="ordEd.clientId=this.value" class="w-full px-3 py-2 border border-slate-200 rounded-lg bg-white">${state.clients.map(c=>`<option value="${esc(c.id)}" ${o.clientId===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select></div>
+              <div><label class="block text-slate-500 mb-1">Kunde</label><select onchange="ordEd.clientId=this.value" class="w-full px-3 py-2 border border-slate-200 rounded-lg bg-white"><option value="">– Kein Kunde / Direkt –</option>${state.clients.map(c=>`<option value="${esc(c.id)}" ${o.clientId===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select></div>
               <div><label class="block text-slate-500 mb-1">Chef</label><select onchange="ordEd.chefId=this.value" class="w-full px-3 py-2 border border-slate-200 rounded-lg bg-white">${state.chefs.map(c=>`<option value="${esc(c.id)}" ${o.chefId===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select></div>
               <div><label class="block text-slate-500 mb-1">Status</label><select onchange="ordEd.status=this.value" class="w-full px-3 py-2 border border-slate-200 rounded-lg bg-white">${['Offen','Laufend','Abgeschlossen','Storniert'].map(s=>`<option value="${s}" ${o.status===s?'selected':''}>${s}</option>`).join('')}</select></div>
               <div><label class="block text-slate-500 mb-1">Startdatum</label><input type="date" value="${o.startDate}" onchange="ordEd.startDate=this.value; if(ordEd.endDate<this.value){ordEd.endDate=this.value;document.getElementById('oe-end').value=this.value;}" class="w-full px-3 py-2 border border-slate-200 rounded-lg" /></div>
@@ -1378,7 +1473,7 @@
             </div>
           ` : ordEdTab==='ort' ? `
             <div class="space-y-3">
-              <div class="relative">
+              <div id="oe-addr-wrap" class="relative">
                 <label class="block text-slate-500 mb-1">Adresse (Schreibhilfe: Finchstraße, Hanauer, Maintal, Offenbach...)</label>
                 <input id="oe-addr" autocomplete="off" value="${esc(o.address)}" oninput="ordEd.address=this.value; onAddrInput(this.value)" class="w-full px-3 py-2 border border-slate-200 rounded-lg" />
                 <div id="oe-addr-dd" class="hidden absolute left-0 right-0 top-full mt-1 bg-white border border-slate-200 rounded-xl shadow-xl z-50 max-h-44 overflow-y-auto"></div>
@@ -1393,7 +1488,7 @@
             <div class="space-y-4">
               <div><label class="block text-slate-500 mb-2">Benötigte Qualifikationen</label><div class="flex flex-wrap gap-1.5">${state.settings.qualifications.map((q, idx)=>{ const has = (o.requiredSkills||[]).includes(q); return `<button type="button" onclick="toggleOrdEdQual(${idx})" class="px-2.5 py-1 rounded-lg border font-medium ${has?'bg-slate-900 text-white border-slate-900':'bg-white text-slate-600 border-slate-200'}">${has?'✓ ':'+ '}${esc(q)}</button>`; }).join('')}</div></div>
               <div><label class="block text-slate-500 mb-1">Mindest-Deutsch</label><select onchange="ordEd.minGerman=this.value" class="w-full px-3 py-2 border border-slate-200 rounded-lg bg-white">${GERMAN_LEVELS.map(g=>`<option value="${g.code}" ${o.minGerman===g.code?'selected':''}>${esc(g.label)}</option>`).join('')}</select></div>
-              <div><label class="block text-slate-500 mb-1.5">Zugewiesene Mitarbeiter</label><div class="flex flex-wrap gap-1.5">${state.employees.map(e=>{ const sel = (o.assignedIds||[]).includes(e.id); return `<button type="button" onclick="toggleOrdEdEmp('${esc(e.id)}')" class="px-2.5 py-1 rounded-lg border font-medium ${sel?'bg-emerald-600 text-white border-emerald-600':'bg-white text-slate-600 border-slate-200'}">${sel?'✓ ':''}${esc(getEmpName(e))}</button>`; }).join('')}</div></div>
+              <div><label class="block text-slate-500 mb-1.5">Zugewiesene Mitarbeiter</label><div class="flex flex-wrap gap-1.5">${state.employees.map(e=>{ const sel = (o.assignedIds||[]).includes(e.id); return `<button type="button" onclick="toggleOrdEdEmp('${esc(e.id)}')" class="px-2.5 py-1 rounded-lg border font-medium ${sel?'bg-emerald-600 text-white border-emerald-600':'bg-white text-slate-600 border-slate-200'}">${sel?'✓ ':''}${esc(getEmpName(e))}</button>`; }).join('') || '<span class="text-slate-400">Noch keine Mitarbeiter vorhanden.</span>'}</div></div>
             </div>
           ` : `
             <div class="space-y-4">
@@ -1439,6 +1534,7 @@
     function onAddrInput(val) {
       const dd = document.getElementById('oe-addr-dd'); if (!dd) return;
       const q = val.trim().toLowerCase();
+      const myReq = ++addrReqId;
       if (q.length < 2) { dd.classList.add('hidden'); return; }
       const local = LOCAL_ADDRESSES.filter(a => `${a.street} ${a.zip} ${a.city} ${a.alias}`.toLowerCase().includes(q)).slice(0, 5).map(a => ({ label: `${a.street}, ${a.zip} ${a.city}`, lat: a.lat, lng: a.lng, src: 'Rhein-Main' }));
       showAddrDD(local);
@@ -1446,8 +1542,9 @@
       addrTimer = setTimeout(async () => {
         try {
           const r = await fetch(`https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&countrycodes=de&limit=4&q=${encodeURIComponent(val)}`, { headers: { 'Accept-Language': 'de' } });
-          if (!r.ok) return;
+          if (!r.ok || myReq !== addrReqId) return;
           const data = await r.json();
+          if (myReq !== addrReqId) return;
           const osm = (data || []).map(it => { const a = it.address || {}; const str = (a.road || it.display_name.split(',')[0]) + (a.house_number ? ' ' + a.house_number : ''); return { label: [str, `${a.postcode||''} ${a.city||a.town||a.village||''}`.trim()].filter(Boolean).join(', '), lat: parseFloat(it.lat), lng: parseFloat(it.lon), src: 'OSM' }; });
           const merged = [...local]; osm.forEach(x => { if (!merged.some(m => m.label === x.label)) merged.push(x); });
           showAddrDD(merged.slice(0, 6));
@@ -1462,6 +1559,8 @@
       dd.classList.remove('hidden');
     }
     function pickAddr(i) {
+      addrReqId++;
+      clearTimeout(addrTimer);
       const dd = document.getElementById('oe-addr-dd'), it = dd?._items?.[i]; if (!it) return;
       ordEd.address = it.label; ordEd.lat = it.lat; ordEd.lng = it.lng;
       document.getElementById('oe-addr').value = it.label;
@@ -1474,26 +1573,28 @@
       if (ordEd.endDate < ordEd.startDate) { showToast('Enddatum darf nicht vor Startdatum liegen', 'danger'); return; }
       if (ordEd.id) Object.assign(getOrder(ordEd.id), ordEd);
       else { ordEd.id = 'ord-' + Date.now(); state.orders.push(ordEd); }
-      await dbUpsertOrder(ordEd);
+      const ok = await dbUpsertOrder(ordEd);
+      if (!ok) return;
       closeModal(); renderApp(); showToast('Auftrag gespeichert');
     }
 
     // =========================================================================
-    // EMPLOYEE, CHEF, CLIENT & TIMESHEET EDITORS
+    // EMPLOYEE EDITOR (ALLE 4 TABS: STAMMDATEN, QUALIS, VERFÜGBARKEIT, DOKUMENTE)
     // =========================================================================
     let empEd = null, empEdTab = 'stammdaten';
     function openEmpEditorModal(empId) {
       const e = empId ? getEmp(empId) : null;
       const defChef = ui.activeChefId !== 'all' ? ui.activeChefId : (state.chefs[0]?.id || 'chef-1');
-      empEd = e ? JSON.parse(JSON.stringify(e)) : { id: null, firstName: '', lastName: '', phone: '', email: '', location: 'Frankfurt am Main', status: 'Aktiv', ownerChefId: defChef, sharedPool: true, contractType: 'Teilzeit', hourlyRate: 15.0, skills: [], germanLevel: 'B1', selfRating: 4, adminRating: 4, adminNotes: '', docs: [], availability: {} };
+      empEd = e ? JSON.parse(JSON.stringify(e)) : { id: null, userId: null, firstName: '', lastName: '', phone: '', email: '', location: 'Frankfurt am Main', status: 'Aktiv', ownerChefId: defChef, sharedPool: true, contractType: 'Teilzeit', hourlyRate: 15.0, skills: [], germanLevel: 'B1', selfRating: 4, adminRating: 4, adminNotes: '', docs: [], availability: {} };
       empEdTab = 'stammdaten'; renderEmpEditorModal();
     }
     function renderEmpEditorModal() {
       const e = empEd;
+      const availKeys = Object.keys(e.availability || {}).sort();
       openModal(`
         <div class="px-6 py-4 border-b border-slate-200 flex justify-between items-center"><h3 class="font-semibold text-base">${e.id?esc(getEmpName(e)):'Neuen Mitarbeiter anlegen'}</h3><button onclick="closeModal()" class="w-8 h-8 rounded-lg border border-slate-200 text-xs">✕</button></div>
-        <div class="px-6 border-b border-slate-200 flex gap-5 text-xs">
-          ${[['stammdaten','1. Stammdaten & Pool'],['qualis','2. Qualis & Bewertung'],['docs','3. Notiz & Dokumente']].map(([k,l])=>`<button type="button" onclick="empEdTab='${k}';renderEmpEditorModal()" class="py-3 border-b-2 font-medium ${empEdTab===k?'border-slate-900 text-slate-900':'border-transparent text-slate-500'}">${l}</button>`).join('')}
+        <div class="px-6 border-b border-slate-200 flex gap-5 text-xs overflow-x-auto">
+          ${[['stammdaten','1. Stammdaten & Pool'],['qualis','2. Qualis & Bewertung'],['avail','3. Verfügbarkeit'],['docs','4. Dokumente & Notiz']].map(([k,l])=>`<button type="button" onclick="empEdTab='${k}';renderEmpEditorModal()" class="py-3 border-b-2 font-medium whitespace-nowrap ${empEdTab===k?'border-slate-900 text-slate-900':'border-transparent text-slate-500'}">${l}</button>`).join('')}
         </div>
         <div class="p-6 text-xs space-y-4">
           ${empEdTab==='stammdaten' ? `
@@ -1506,7 +1607,7 @@
               <div><label class="block text-slate-500 mb-1">Status</label><select onchange="empEd.status=this.value" class="w-full px-3 py-2 border border-slate-200 rounded-lg bg-white">${['Aktiv','Pausiert','Gesperrt'].map(s=>`<option value="${s}" ${e.status===s?'selected':''}>${s}</option>`).join('')}</select></div>
               <div><label class="block text-slate-500 mb-1">Chef-Pool</label><select onchange="empEd.ownerChefId=this.value" class="w-full px-3 py-2 border border-slate-200 rounded-lg bg-white">${state.chefs.map(c=>`<option value="${esc(c.id)}" ${e.ownerChefId===c.id?'selected':''}>Pool: ${esc(c.name)}</option>`).join('')}</select></div>
               <label class="flex items-center gap-2 pt-5 cursor-pointer"><input type="checkbox" ${e.sharedPool?'checked':''} onchange="empEd.sharedPool=this.checked" /> Für andere Chefs freigeben</label>
-              <div><label class="block text-slate-500 mb-1">Vertrag</label><select onchange="empEd.contractType=this.value" class="w-full px-3 py-2 border border-slate-200 rounded-lg bg-white">${['Minijob','Teilzeit','Vollzeit','Werkstudent'].map(c=>`<option value="${c}" ${e.contractType===c?'selected':''}>${c}</option>`).join('')}</select></div>
+              <div><label class="block text-slate-500 mb-1">Vertrag</label><select onchange="empEd.contractType=this.value" class="w-full px-3 py-2 border border-slate-200 rounded-lg bg-white">${['Minijob','Teilzeit','Vollzeit','Werkstudent','Kurzfristig'].map(c=>`<option value="${c}" ${e.contractType===c?'selected':''}>${c}</option>`).join('')}</select></div>
               <div><label class="block text-slate-500 mb-1">Lohn (€/h)</label><input type="number" step="0.1" value="${e.hourlyRate}" oninput="empEd.hourlyRate=Number(this.value)" class="w-full px-3 py-2 border border-slate-200 rounded-lg" /></div>
             </div>
           ` : empEdTab==='qualis' ? `
@@ -1518,8 +1619,38 @@
                 <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-200"><div class="text-amber-900 font-medium mb-1">Admin-Bewertung</div><div class="flex gap-1 text-lg">${[1,2,3,4,5].map(st=>`<button type="button" onclick="empEd.adminRating=${st};renderEmpEditorModal()" class="${st<=e.adminRating?'text-amber-500':'text-slate-300'}">★</button>`).join('')}</div></div>
               </div>
             </div>
+          ` : empEdTab==='avail' ? `
+            <div class="space-y-3">
+              <div class="flex flex-wrap gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <input id="ee-av-d" type="date" value="${todayIso()}" class="px-2.5 py-1.5 border border-slate-200 rounded-lg bg-white" />
+                <select id="ee-av-s" class="px-2.5 py-1.5 border border-slate-200 rounded-lg bg-white"><option value="kann">🟢 Kann</option><option value="spontan">🟡 Spontan</option><option value="nicht">🔴 Kann nicht</option></select>
+                <select id="ee-av-sl" class="px-2.5 py-1.5 border border-slate-200 rounded-lg bg-white"><option>Ganztags</option><option>Früh</option><option>Spät</option><option>Nacht</option></select>
+                <button type="button" onclick="addEmpEdAvail()" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white font-medium">Hinzufügen</button>
+              </div>
+              <div class="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden max-h-56 overflow-y-auto">
+                ${availKeys.length===0 ? '<div class="p-4 text-slate-400 text-center">Keine Verfügbarkeiten eingetragen.</div>' : availKeys.map(k => {
+                  const a = e.availability[k];
+                  return `<div class="px-3.5 py-2 flex justify-between items-center bg-white"><span><strong>${fmtDate(k)}</strong> · ${a.status==='kann'?'🟢 Kann':a.status==='spontan'?'🟡 Spontan':'🔴 Kann nicht'} (${esc(a.slot||'Ganztags')})</span><button type="button" onclick="delete empEd.availability['${k}'];renderEmpEditorModal()" class="text-rose-600 hover:underline">Entfernen</button></div>`;
+                }).join('')}
+              </div>
+            </div>
           ` : `
-            <div><label class="block text-slate-500 mb-1">Interne Admin-Notiz (unsichtbar für Mitarbeiter)</label><textarea rows="4" oninput="empEd.adminNotes=this.value" class="w-full px-3 py-2 border border-slate-200 rounded-lg">${esc(e.adminNotes||'')}</textarea></div>`}
+            <div class="space-y-4">
+              <div>
+                <div class="flex justify-between items-center mb-2">
+                  <label class="font-medium text-slate-700">Dokumente (Ausweis, §34a, Staplerschein ...)</label>
+                  <button type="button" onclick="empEd.docs.push({id:'d'+Date.now(),name:'Neues Dokument',status:'Fehlend',expiry:''});renderEmpEditorModal()" class="px-2.5 py-1 rounded-lg border border-slate-200 hover:bg-slate-50 font-medium">+ Dokument</button>
+                </div>
+                <div class="space-y-2">${(e.docs||[]).map((d, i) => `
+                  <div class="flex flex-wrap items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                    <input value="${esc(d.name)}" oninput="empEd.docs[${i}].name=this.value" class="px-2 py-1 border border-slate-200 rounded-lg bg-white flex-1 min-w-[120px]" />
+                    <select onchange="empEd.docs[${i}].status=this.value" class="px-2 py-1 border border-slate-200 rounded-lg bg-white">${['Geprüft','Fehlend','Abgelaufen'].map(s=>`<option value="${s}" ${d.status===s?'selected':''}>${s}</option>`).join('')}</select>
+                    <input type="date" value="${d.expiry||''}" onchange="empEd.docs[${i}].expiry=this.value" class="px-2 py-1 border border-slate-200 rounded-lg bg-white" />
+                    <button type="button" onclick="empEd.docs.splice(${i},1);renderEmpEditorModal()" class="text-rose-600 px-1.5">✕</button>
+                  </div>`).join('') || '<div class="text-slate-400">Keine Dokumente angelegt.</div>'}</div>
+              </div>
+              <div><label class="block text-slate-500 mb-1">Interne Admin-Notiz (unsichtbar für Mitarbeiter)</label><textarea rows="3" oninput="empEd.adminNotes=this.value" class="w-full px-3 py-2 border border-slate-200 rounded-lg">${esc(e.adminNotes||'')}</textarea></div>
+            </div>`}
           <div class="pt-4 border-t border-slate-200 flex justify-between">
             ${e.id ? `<button type="button" onclick="confirmDeleteEmp('${esc(e.id)}')" class="px-3 py-2 rounded-lg border border-rose-200 text-rose-600 font-medium">Löschen</button>` : '<div></div>'}
             <div class="flex gap-2"><button type="button" onclick="closeModal()" class="px-4 py-2 rounded-lg border border-slate-200 font-medium">Abbrechen</button><button type="button" onclick="saveEmpEditor()" class="px-4 py-2 rounded-lg bg-slate-900 text-white font-medium">Speichern</button></div>
@@ -1527,23 +1658,41 @@
         </div>`, 'max-w-2xl');
     }
     function toggleEmpEdQual(idx) { const q = state.settings.qualifications[idx]; const i = empEd.skills.indexOf(q); if (i > -1) empEd.skills.splice(i, 1); else empEd.skills.push(q); renderEmpEditorModal(); }
+    function addEmpEdAvail() { const d = document.getElementById('ee-av-d').value; if (!d) return; empEd.availability[d] = { status: document.getElementById('ee-av-s').value, slot: document.getElementById('ee-av-sl').value }; renderEmpEditorModal(); }
     async function saveEmpEditor() {
       if (!empEd.firstName.trim()) { showToast('Bitte Vorname eingeben', 'danger'); return; }
       if (empEd.id) Object.assign(getEmp(empEd.id), empEd);
       else { empEd.id = 'emp-' + Date.now(); state.employees.push(empEd); }
-      await dbUpsertEmployee(empEd); closeModal(); renderApp(); showToast('Mitarbeiter gespeichert');
+      const ok = await dbUpsertEmployee(empEd);
+      if (!ok) return;
+      closeModal(); renderApp(); showToast('Mitarbeiter gespeichert');
     }
     function confirmDeleteEmp(id) {
-      openConfirmModal('Mitarbeiter löschen?', 'Der Mitarbeiter wird aus allen Aufträgen entfernt.', async () => {
+      openConfirmModal('Mitarbeiter löschen?', 'Der Mitarbeiter wird aus allen Aufträgen entfernt und gelöscht.', async () => {
         state.employees = state.employees.filter(e => e.id !== id);
-        state.orders.forEach(o => { o.assignedIds = o.assignedIds.filter(x => x !== id); });
-        if (IS_LIVE) await sb.from('employees').delete().eq('id', id); else saveLocalDemo();
-        closeModal(); renderApp(); showToast('Gelöscht', 'warning');
+        const touchedOrders = [];
+        state.orders.forEach(o => {
+          const hadA = (o.assignedIds||[]).includes(id), hadS = (o.sickIds||[]).includes(id);
+          if (hadA || hadS) {
+            o.assignedIds = (o.assignedIds||[]).filter(x => x !== id);
+            o.sickIds = (o.sickIds||[]).filter(x => x !== id);
+            touchedOrders.push(o);
+          }
+        });
+        if (IS_LIVE) {
+          await Promise.all(touchedOrders.map(dbUpsertOrder));
+          await sb.from('employees').delete().eq('id', id);
+        } else { saveLocalDemo(); }
+        closeModal(); renderApp(); showToast('Mitarbeiter gelöscht & Aufträge bereinigt', 'warning');
       });
     }
 
+    // =========================================================================
+    // CHEF, CLIENT & TIMESHEET EDITORS (ALLE FELDER + SICHERES LÖSCHEN)
+    // =========================================================================
     function openChefEditorModal(chefId) {
       const c = chefId ? getChef(chefId) : null;
+      const others = state.chefs.filter(x => x.id !== chefId);
       openModal(`
         <div class="px-6 py-4 border-b border-slate-200 flex justify-between items-center"><h3 class="font-semibold text-base">${c?'Chef bearbeiten':'Neuer Chef'}</h3><button onclick="closeModal()" class="w-8 h-8 rounded-lg border border-slate-200 text-xs">✕</button></div>
         <form onsubmit="submitChefEditor(event,'${esc(c?.id||'')}')" class="p-6 space-y-3 text-xs">
@@ -1553,16 +1702,38 @@
             <div><label class="block text-slate-500 mb-1">Rolle</label><input id="ch-role" value="${esc(c?.role||'Partner')}" class="w-full px-3 py-2 border border-slate-200 rounded-lg" /></div>
             <div><label class="block text-slate-500 mb-1">Abteilung</label><input id="ch-dept" value="${esc(c?.dept||'')}" class="w-full px-3 py-2 border border-slate-200 rounded-lg" /></div>
             <div><label class="block text-slate-500 mb-1">E-Mail</label><input id="ch-email" value="${esc(c?.email||'')}" class="w-full px-3 py-2 border border-slate-200 rounded-lg" /></div>
+            <div><label class="block text-slate-500 mb-1">Telefon</label><input id="ch-phone" value="${esc(c?.phone||'')}" class="w-full px-3 py-2 border border-slate-200 rounded-lg" /></div>
+            <div><label class="block text-slate-500 mb-1">AG-Faktor (%)</label><input id="ch-ag" type="number" value="${c?.agFactor??21}" class="w-full px-3 py-2 border border-slate-200 rounded-lg" /></div>
             <div><label class="block text-slate-500 mb-1">Farbe</label><input id="ch-col" type="color" value="${c?.color||'#2563EB'}" class="w-10 h-9 border border-slate-200 rounded-lg" /></div>
           </div>
+          <div><label class="block text-slate-500 mb-1">Notiz</label><textarea id="ch-note" rows="2" class="w-full px-3 py-2 border border-slate-200 rounded-lg">${esc(c?.notes||'')}</textarea></div>
+          ${c && others.length > 0 ? `
+            <div class="p-3 rounded-xl bg-rose-50/70 border border-rose-200 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2"><span class="text-rose-700 font-medium">Löschen & Daten an:</span><select id="ch-reassign" class="px-2 py-1 border border-rose-200 rounded-lg bg-white">${others.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('')}</select></div>
+              <button type="button" onclick="deleteChef('${esc(c.id)}')" class="px-3 py-1 rounded-lg bg-rose-600 text-white font-medium">Löschen</button>
+            </div>` : ''}
           <div class="flex justify-end gap-2 pt-2"><button type="button" onclick="closeModal()" class="px-4 py-2 rounded-lg border border-slate-200">Abbrechen</button><button type="submit" class="px-4 py-2 rounded-lg bg-slate-900 text-white font-medium">Speichern</button></div>
         </form>`, 'max-w-lg');
     }
     async function submitChefEditor(ev, id) {
       ev.preventDefault();
-      const p = { id: id || 'chef-' + Date.now(), name: document.getElementById('ch-name').value.trim(), initials: document.getElementById('ch-init').value.trim().toUpperCase(), role: document.getElementById('ch-role').value.trim(), dept: document.getElementById('ch-dept').value.trim(), email: document.getElementById('ch-email').value.trim(), phone: '', agFactor: 21, color: document.getElementById('ch-col').value, notes: '' };
+      const p = { id: id || 'chef-' + Date.now(), name: document.getElementById('ch-name').value.trim(), initials: document.getElementById('ch-init').value.trim().toUpperCase(), role: document.getElementById('ch-role').value.trim(), dept: document.getElementById('ch-dept').value.trim(), email: document.getElementById('ch-email').value.trim(), phone: document.getElementById('ch-phone').value.trim(), agFactor: Number(document.getElementById('ch-ag').value) || 21, color: document.getElementById('ch-col').value, notes: document.getElementById('ch-note').value.trim() };
       if (id) Object.assign(getChef(id), p); else state.chefs.push(p);
       await dbUpsertChef(p); closeModal(); renderApp(); showToast('Chef gespeichert');
+    }
+    async function deleteChef(id) {
+      const target = document.getElementById('ch-reassign').value;
+      const movedE = [], movedO = [], movedC = [];
+      state.employees.forEach(e => { if (e.ownerChefId === id) { e.ownerChefId = target; movedE.push(e); } });
+      state.orders.forEach(o => { if (o.chefId === id) { o.chefId = target; movedO.push(o); } });
+      state.clients.forEach(c => { if (c.chefId === id) { c.chefId = target; movedC.push(c); } });
+      state.chefs = state.chefs.filter(c => c.id !== id);
+      if (ui.activeChefId === id) ui.activeChefId = 'all';
+      if (IS_LIVE) {
+        await Promise.all([...movedE.map(dbUpsertEmployee), ...movedO.map(dbUpsertOrder), ...movedC.map(dbUpsertClient)]);
+        await sb.from('chefs').delete().eq('id', id);
+      } else { saveLocalDemo(); }
+      closeModal(); renderApp(); showToast('Chef gelöscht & Daten übertragen', 'warning');
     }
 
     function openClientEditorModal(cliId) {
@@ -1577,9 +1748,13 @@
             <div><label class="block text-slate-500 mb-1">Kontakt</label><input id="ce-cont" value="${esc(c?.contact||'')}" class="w-full px-3 py-2 border border-slate-200 rounded-lg" /></div>
             <div><label class="block text-slate-500 mb-1">Telefon</label><input id="ce-phone" value="${esc(c?.phone||'')}" class="w-full px-3 py-2 border border-slate-200 rounded-lg" /></div>
             <div><label class="block text-slate-500 mb-1">E-Mail</label><input id="ce-email" value="${esc(c?.email||'')}" class="w-full px-3 py-2 border border-slate-200 rounded-lg" /></div>
-            <div><label class="block text-slate-500 mb-1">Satz (€/h)</label><input id="ce-rate" type="number" step="0.5" value="${c?.defaultRate||26}" class="w-full px-3 py-2 border border-slate-200 rounded-lg" /></div>
+            <div class="grid grid-cols-2 gap-2">
+              <div><label class="block text-slate-500 mb-1">Satz (€/h)</label><input id="ce-rate" type="number" step="0.5" value="${c?.defaultRate??26}" class="w-full px-2 py-2 border border-slate-200 rounded-lg" /></div>
+              <div><label class="block text-slate-500 mb-1">Ziel (Tage)</label><input id="ce-days" type="number" value="${c?.paymentDays??14}" class="w-full px-2 py-2 border border-slate-200 rounded-lg" /></div>
+            </div>
             <div class="col-span-2"><label class="block text-slate-500 mb-1">Adresse</label><input id="ce-addr" value="${esc(c?.address||'')}" class="w-full px-3 py-2 border border-slate-200 rounded-lg" /></div>
           </div>
+          <div><label class="block text-slate-500 mb-1">Notiz</label><textarea id="ce-note" rows="2" class="w-full px-3 py-2 border border-slate-200 rounded-lg">${esc(c?.notes||'')}</textarea></div>
           <div class="flex justify-between pt-3 border-t border-slate-100">
             ${c ? `<button type="button" onclick="confirmDeleteClient('${esc(c.id)}')" class="px-3 py-1.5 rounded-lg border border-rose-200 text-rose-600 font-medium">Löschen</button>` : '<div></div>'}
             <div class="flex gap-2"><button type="button" onclick="closeModal()" class="px-4 py-2 rounded-lg border border-slate-200">Abbrechen</button><button type="submit" class="px-4 py-2 rounded-lg bg-slate-900 text-white font-medium">Speichern</button></div>
@@ -1588,7 +1763,7 @@
     }
     async function submitClientEditor(ev, id) {
       ev.preventDefault();
-      const p = { id: id || 'cli-' + Date.now(), name: document.getElementById('ce-name').value.trim(), chefId: document.getElementById('ce-chef').value, contact: document.getElementById('ce-cont').value.trim(), phone: document.getElementById('ce-phone').value.trim(), email: document.getElementById('ce-email').value.trim(), defaultRate: Number(document.getElementById('ce-rate').value) || 26, address: document.getElementById('ce-addr').value.trim(), paymentDays: 14, notes: '' };
+      const p = { id: id || 'cli-' + Date.now(), name: document.getElementById('ce-name').value.trim(), chefId: document.getElementById('ce-chef').value, contact: document.getElementById('ce-cont').value.trim(), phone: document.getElementById('ce-phone').value.trim(), email: document.getElementById('ce-email').value.trim(), defaultRate: Number(document.getElementById('ce-rate').value) || 26, paymentDays: Number(document.getElementById('ce-days').value) || 14, address: document.getElementById('ce-addr').value.trim(), notes: document.getElementById('ce-note').value.trim() };
       if (id) Object.assign(getClient(id), p); else state.clients.push(p);
       await dbUpsertClient(p); closeModal(); renderApp(); showToast('Kunde gespeichert');
     }
@@ -1609,24 +1784,36 @@
         <div class="px-6 py-4 border-b border-slate-200 flex justify-between items-center"><h3 class="font-semibold text-base">${t?'Zeit bearbeiten':'Zeit erfassen'}</h3><button onclick="closeModal()" class="w-8 h-8 rounded-lg border border-slate-200 text-xs">✕</button></div>
         <form onsubmit="submitTsEditor(event,'${esc(t?.id||'')}')" class="p-6 space-y-3 text-xs">
           <div class="grid grid-cols-2 gap-3">
-            <div><label class="block text-slate-500 mb-1">Mitarbeiter</label><select id="ts-emp" class="w-full px-3 py-2 border border-slate-200 rounded-lg bg-white">${state.employees.map(e=>`<option value="${esc(e.id)}" ${t?.empId===e.id?'selected':''}>${esc(getEmpName(e))}</option>`).join('')}</select></div>
-            <div><label class="block text-slate-500 mb-1">Auftrag</label><select id="ts-ord" class="w-full px-3 py-2 border border-slate-200 rounded-lg bg-white">${state.orders.map(o=>`<option value="${esc(o.id)}" ${t?.orderId===o.id?'selected':''}>${esc(o.title)}</option>`).join('')}</select></div>
-            <div><label class="block text-slate-500 mb-1">Datum</label><input id="ts-d" type="date" value="${t?.date||TODAY}" class="w-full px-3 py-2 border border-slate-200 rounded-lg" /></div>
+            <div><label class="block text-slate-500 mb-1">Mitarbeiter *</label><select id="ts-emp" required class="w-full px-3 py-2 border border-slate-200 rounded-lg bg-white"><option value="">– Wählen –</option>${state.employees.map(e=>`<option value="${esc(e.id)}" ${t?.empId===e.id?'selected':''}>${esc(getEmpName(e))}</option>`).join('')}</select></div>
+            <div><label class="block text-slate-500 mb-1">Auftrag</label><select id="ts-ord" class="w-full px-3 py-2 border border-slate-200 rounded-lg bg-white"><option value="">– Kein Auftrag –</option>${state.orders.map(o=>`<option value="${esc(o.id)}" ${t?.orderId===o.id?'selected':''}>${esc(o.title)}</option>`).join('')}</select></div>
+            <div><label class="block text-slate-500 mb-1">Datum</label><input id="ts-d" type="date" value="${t?.date||todayIso()}" class="w-full px-3 py-2 border border-slate-200 rounded-lg" /></div>
             <div><label class="block text-slate-500 mb-1">Status</label><select id="ts-st" class="w-full px-3 py-2 border border-slate-200 rounded-lg bg-white">${['Ausstehend','Freigegeben','Abgelehnt'].map(s=>`<option value="${s}" ${(t?.status||'Ausstehend')===s?'selected':''}>${s}</option>`).join('')}</select></div>
             <div><label class="block text-slate-500 mb-1">Start</label><input id="ts-in" type="time" value="${t?.checkIn||'08:00'}" class="w-full px-3 py-2 border border-slate-200 rounded-lg" /></div>
             <div><label class="block text-slate-500 mb-1">Ende</label><input id="ts-out" type="time" value="${t?.checkOut||'16:30'}" class="w-full px-3 py-2 border border-slate-200 rounded-lg" /></div>
             <div><label class="block text-slate-500 mb-1">Pause (Min.)</label><input id="ts-brk" type="number" value="${t?.breakMin??30}" class="w-full px-3 py-2 border border-slate-200 rounded-lg" /></div>
             <div><label class="block text-slate-500 mb-1">Notiz</label><input id="ts-note" value="${esc(t?.note||'')}" class="w-full px-3 py-2 border border-slate-200 rounded-lg" /></div>
           </div>
-          <div class="flex justify-end gap-2 pt-3 border-t border-slate-100"><button type="button" onclick="closeModal()" class="px-4 py-2 rounded-lg border border-slate-200">Abbrechen</button><button type="submit" class="px-4 py-2 rounded-lg bg-slate-900 text-white font-medium">Speichern</button></div>
+          <div class="flex justify-between pt-3 border-t border-slate-100">
+            ${t ? `<button type="button" onclick="confirmDeleteTs('${esc(t.id)}')" class="px-3 py-1.5 rounded-lg border border-rose-200 text-rose-600 font-medium">Löschen</button>` : '<div></div>'}
+            <div class="flex gap-2"><button type="button" onclick="closeModal()" class="px-4 py-2 rounded-lg border border-slate-200">Abbrechen</button><button type="submit" class="px-4 py-2 rounded-lg bg-slate-900 text-white font-medium">Speichern</button></div>
+          </div>
         </form>`, 'max-w-lg');
     }
     async function submitTsEditor(ev, id) {
       ev.preventDefault();
+      const empId = document.getElementById('ts-emp').value;
+      if (!empId) { showToast('Bitte Mitarbeiter auswählen', 'danger'); return; }
       const ci = document.getElementById('ts-in').value, co = document.getElementById('ts-out').value, brk = Number(document.getElementById('ts-brk').value) || 0;
-      const p = { id: id || 'ts-' + Date.now(), empId: document.getElementById('ts-emp').value, orderId: document.getElementById('ts-ord').value, date: document.getElementById('ts-d').value, checkIn: ci, checkOut: co, breakMin: brk, hours: calcNetHours(ci, co, brk), status: document.getElementById('ts-st').value, note: document.getElementById('ts-note').value.trim() };
+      const p = { id: id || 'ts-' + Date.now(), empId, orderId: document.getElementById('ts-ord').value, date: document.getElementById('ts-d').value, checkIn: ci, checkOut: co, breakMin: brk, hours: calcNetHours(ci, co, brk), status: document.getElementById('ts-st').value, note: document.getElementById('ts-note').value.trim() };
       if (id) Object.assign(state.timesheets.find(x => x.id === id), p); else state.timesheets.unshift(p);
       await dbUpsertTimesheet(p); closeModal(); renderApp(); showToast('Zeiteintrag gespeichert');
+    }
+    function confirmDeleteTs(id) {
+      openConfirmModal('Zeiteintrag löschen?', 'Dieser Stundeneintrag wird dauerhaft entfernt.', async () => {
+        state.timesheets = state.timesheets.filter(x => x.id !== id);
+        if (IS_LIVE) await sb.from('timesheets').delete().eq('id', id); else saveLocalDemo();
+        closeModal(); renderApp(); showToast('Zeiteintrag gelöscht', 'warning');
+      });
     }
 
     function openResetConfirm() {

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <rect width="128" height="128" rx="28" fill="#0F172A"/>
+  <rect x="9" y="9" width="110" height="110" rx="22" fill="none" stroke="#2563EB" stroke-width="3"/>
+  <text x="64" y="64" text-anchor="middle" dominant-baseline="central" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="44" fill="#ffffff">SF</text>
+  <rect x="28" y="82" width="72" height="24" rx="12" fill="#2563EB"/>
+  <text x="64" y="94" text-anchor="middle" dominant-baseline="central" font-family="Inter,Arial,sans-serif" font-weight="700" font-size="13" fill="#ffffff">ADMIN</text>
+</svg>
