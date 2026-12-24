@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="robots" content="noindex, nofollow" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>StaffFlow Admin Dispo</title>
   <!-- PWA & iPhone Home Screen -->
   <link rel="manifest" href="/manifest.json" />
@@ -137,7 +138,7 @@
           <div class="w-8 h-8 rounded-lg bg-slate-900 text-white flex items-center justify-center font-bold text-xs tracking-tight shrink-0">SF</div>
           <div class="sb-hide truncate">
             <div class="font-bold text-sm text-slate-900 leading-tight">StaffFlow Admin</div>
-            <div class="text-[11px] text-slate-500">v6.2.1 · Karten-Fix</div>
+            <div class="text-[11px] text-slate-500">v6.2.2 · Karte Live</div>
           </div>
         </div>
         <button type="button" onclick="closeMobileSidebar()" class="lg:hidden w-8 h-8 rounded-lg border border-slate-200 text-slate-500 flex items-center justify-center text-xs shrink-0">✕</button>
@@ -345,6 +346,22 @@
     let mainMapMarkers = {};
     let pendingConfirmAction = null;
     let modalMouseDownBg = false;
+
+    function addTileLayers(map, withControl = false) {
+      const esriStreet = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+        attribution: 'Tiles &copy; Esri', maxZoom: 19
+      });
+      const osmDe = L.tileLayer('https://tile.openstreetmap.de/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap', maxZoom: 19
+      });
+      const esriSat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+        attribution: 'Tiles &copy; Esri', maxZoom: 19
+      });
+      esriStreet.addTo(map);
+      if (withControl) {
+        L.control.layers({ 'Straße (Esri)': esriStreet, 'OpenStreetMap': osmDe, 'Satellit': esriSat }, null, { position: 'topright' }).addTo(map);
+      }
+    }
 
     function destroyMap(k) {
       if (mapInstances[k]) { try { mapInstances[k].remove(); } catch (e) {} mapInstances[k] = null; }
@@ -1126,7 +1143,7 @@
 
       if (typeof L !== 'undefined') {
         const map = L.map(document.getElementById('main-leaflet-map')).setView([50.1109, 8.6821], 11);
-        L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', { subdomains: 'abcd', attribution: '&copy; OpenStreetMap &copy; CARTO', maxZoom: 20 }).addTo(map);
+        addTileLayers(map, true);
         mapInstances.main = map;
         setTimeout(() => map.invalidateSize(), 150);
       }
@@ -1602,7 +1619,7 @@
           const el = document.getElementById('detail-mini-map');
           if (el && typeof L !== 'undefined' && o.lat && o.lng) {
             const m = L.map(el).setView([o.lat, o.lng], 14);
-            L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', { subdomains: 'abcd', attribution: '&copy; OpenStreetMap &copy; CARTO', maxZoom: 20 }).addTo(m);
+            addTileLayers(m, false);
             L.marker([o.lat, o.lng]).addTo(m);
             mapInstances.modal = m;
             setTimeout(() => m.invalidateSize(), 120);
@@ -1755,7 +1772,7 @@
           const el = document.getElementById('editor-mini-map');
           if (el && typeof L !== 'undefined') {
             const m = L.map(el).setView([o.lat || 50.1109, o.lng || 8.6821], 12);
-            L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', { subdomains: 'abcd', attribution: '&copy; OpenStreetMap &copy; CARTO', maxZoom: 20 }).addTo(m);
+            addTileLayers(m, false);
             editorMarker = L.marker([o.lat || 50.1109, o.lng || 8.6821]).addTo(m);
             m.on('click', ev => {
               ordEd.lat = Number(ev.latlng.lat.toFixed(5)); ordEd.lng = Number(ev.latlng.lng.toFixed(5));
