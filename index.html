@@ -137,7 +137,7 @@
           <div class="w-8 h-8 rounded-lg bg-slate-900 text-white flex items-center justify-center font-bold text-xs tracking-tight shrink-0">SF</div>
           <div class="sb-hide truncate">
             <div class="font-bold text-sm text-slate-900 leading-tight">StaffFlow Admin</div>
-            <div class="text-[11px] text-slate-500">v6.2 · Mobile & Dispo</div>
+            <div class="text-[11px] text-slate-500">v6.2.1 · Karten-Fix</div>
           </div>
         </div>
         <button type="button" onclick="closeMobileSidebar()" class="lg:hidden w-8 h-8 rounded-lg border border-slate-200 text-slate-500 flex items-center justify-center text-xs shrink-0">✕</button>
@@ -1126,7 +1126,7 @@
 
       if (typeof L !== 'undefined') {
         const map = L.map(document.getElementById('main-leaflet-map')).setView([50.1109, 8.6821], 11);
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap', maxZoom: 19 }).addTo(map);
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', { subdomains: 'abcd', attribution: '&copy; OpenStreetMap &copy; CARTO', maxZoom: 20 }).addTo(map);
         mapInstances.main = map;
         setTimeout(() => map.invalidateSize(), 150);
       }
@@ -1602,7 +1602,7 @@
           const el = document.getElementById('detail-mini-map');
           if (el && typeof L !== 'undefined' && o.lat && o.lng) {
             const m = L.map(el).setView([o.lat, o.lng], 14);
-            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(m);
+            L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', { subdomains: 'abcd', attribution: '&copy; OpenStreetMap &copy; CARTO', maxZoom: 20 }).addTo(m);
             L.marker([o.lat, o.lng]).addTo(m);
             mapInstances.modal = m;
             setTimeout(() => m.invalidateSize(), 120);
@@ -1755,7 +1755,7 @@
           const el = document.getElementById('editor-mini-map');
           if (el && typeof L !== 'undefined') {
             const m = L.map(el).setView([o.lat || 50.1109, o.lng || 8.6821], 12);
-            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(m);
+            L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', { subdomains: 'abcd', attribution: '&copy; OpenStreetMap &copy; CARTO', maxZoom: 20 }).addTo(m);
             editorMarker = L.marker([o.lat || 50.1109, o.lng || 8.6821]).addTo(m);
             m.on('click', ev => {
               ordEd.lat = Number(ev.latlng.lat.toFixed(5)); ordEd.lng = Number(ev.latlng.lng.toFixed(5));
@@ -1782,15 +1782,32 @@
       clearTimeout(addrTimer);
       addrTimer = setTimeout(async () => {
         try {
-          const r = await fetch(`https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&countrycodes=de&limit=4&q=${encodeURIComponent(val)}`, { headers: { 'Accept-Language': 'de' } });
-          if (!r.ok || myReq !== addrReqId) return;
-          const data = await r.json();
+          let ext = [];
+          try {
+            const pr = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(val)}&lang=de&limit=5&lat=50.1109&lon=8.6821`);
+            if (pr.ok && myReq === addrReqId) {
+              const pdata = await pr.json();
+              ext = (pdata.features || []).map(ft => {
+                const p = ft.properties || {}, c = ft.geometry?.coordinates || [8.6821, 50.1109];
+                const str = p.street ? `${p.street}${p.housenumber ? ' ' + p.housenumber : ''}` : (p.name || '');
+                const city = `${p.postcode || ''} ${p.city || p.town || p.village || p.locality || ''}`.trim();
+                const lbl = [str, city].filter(Boolean).join(', ') || p.name || '';
+                return lbl ? { label: lbl, lat: Number(c[1]), lng: Number(c[0]), src: 'Karte' } : null;
+              }).filter(Boolean);
+            }
+          } catch (e) {}
+          if (ext.length === 0 && myReq === addrReqId) {
+            const r = await fetch(`https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&countrycodes=de&limit=4&q=${encodeURIComponent(val)}`, { headers: { 'Accept-Language': 'de' } });
+            if (r.ok && myReq === addrReqId) {
+              const data = await r.json();
+              ext = (data || []).map(it => { const a = it.address || {}; const str = (a.road || it.display_name.split(',')[0]) + (a.house_number ? ' ' + a.house_number : ''); return { label: [str, `${a.postcode||''} ${a.city||a.town||a.village||''}`.trim()].filter(Boolean).join(', '), lat: parseFloat(it.lat), lng: parseFloat(it.lon), src: 'OSM' }; });
+            }
+          }
           if (myReq !== addrReqId) return;
-          const osm = (data || []).map(it => { const a = it.address || {}; const str = (a.road || it.display_name.split(',')[0]) + (a.house_number ? ' ' + a.house_number : ''); return { label: [str, `${a.postcode||''} ${a.city||a.town||a.village||''}`.trim()].filter(Boolean).join(', '), lat: parseFloat(it.lat), lng: parseFloat(it.lon), src: 'OSM' }; });
-          const merged = [...local]; osm.forEach(x => { if (!merged.some(m => m.label === x.label)) merged.push(x); });
+          const merged = [...local]; ext.forEach(x => { if (!merged.some(m => m.label === x.label)) merged.push(x); });
           showAddrDD(merged.slice(0, 6));
         } catch (e) {}
-      }, 450);
+      }, 380);
     }
     function showAddrDD(items) {
       const dd = document.getElementById('oe-addr-dd'); if (!dd) return;
