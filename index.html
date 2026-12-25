@@ -92,14 +92,18 @@
     .sidebar.collapsed { width: var(--sb-c); }
     .sidebar.collapsed .sb-hide { display: none !important; }
     .sidebar.collapsed .sb-item { justify-content: center; padding-left: 0; padding-right: 0; }
-    .main-wrap { margin-left: var(--sb-w); transition: margin-left 0.18s ease; }
+    .main-wrap { margin-left: var(--sb-w); transition: margin-left 0.18s ease, margin-right 0.18s ease; }
     .main-wrap.collapsed { margin-left: var(--sb-c); }
+    [dir="rtl"] .sidebar { left: auto; right: 0; border-right: 0; border-left: 1px solid #E2E8F0; }
+    [dir="rtl"] .main-wrap { margin-left: 0; margin-right: var(--sb-w); }
+    [dir="rtl"] .main-wrap.collapsed { margin-left: 0; margin-right: var(--sb-c); }
     @media (max-width: 1024px) {
       .sidebar { transform: translateX(-100%); width: var(--sb-w) !important; }
-      .sidebar.mobile-open { transform: translateX(0); }
+      [dir="rtl"] .sidebar { transform: translateX(100%); }
+      .sidebar.mobile-open, [dir="rtl"] .sidebar.mobile-open { transform: translateX(0); }
       .sidebar.mobile-open .sb-hide { display: initial !important; }
       .sidebar.mobile-open .sb-item { justify-content: flex-start; padding-left: 12px; padding-right: 12px; }
-      .main-wrap, .main-wrap.collapsed { margin-left: 0; }
+      .main-wrap, .main-wrap.collapsed, [dir="rtl"] .main-wrap, [dir="rtl"] .main-wrap.collapsed { margin-left: 0; margin-right: 0; }
     }
     .cal-day { min-height: 112px; }
     @media (max-width: 768px) { .cal-day { min-height: 68px; } }
@@ -145,21 +149,21 @@
       </div>
       <form onsubmit="handleAdminLogin(event)" class="p-6 space-y-4 text-xs">
         <div>
-          <label class="block text-slate-700 font-medium mb-1.5">Admin E-Mail</label>
+          <label class="block text-slate-700 font-medium mb-1.5" data-at="authEmail">Admin E-Mail</label>
           <input id="adm-email" type="email" required autocomplete="email" placeholder="admin@deinedomain.de" class="field-input px-3.5 py-2.5 min-h-[44px]" />
         </div>
         <div>
-          <label class="block text-slate-700 font-medium mb-1.5">Passwort</label>
+          <label class="block text-slate-700 font-medium mb-1.5" data-at="authPass">Passwort</label>
           <input id="adm-pass" type="password" required autocomplete="current-password" placeholder="Passwort eingeben" class="field-input px-3.5 py-2.5 min-h-[44px]" />
         </div>
         <div id="adm-login-err" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 font-medium"></div>
-        <button id="btn-adm-login-submit" type="submit" class="w-full py-2.5 min-h-[44px] rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm transition-colors">Als Admin anmelden</button>
-        <p class="text-[11px] text-slate-400 text-center">Mitarbeiter-Konten werden hier automatisch abgewiesen.</p>
+        <button id="btn-adm-login-submit" type="submit" class="w-full py-2.5 min-h-[44px] rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm transition-colors" data-at="authBtn">Als Admin anmelden</button>
+        <p class="text-[11px] text-slate-400 text-center" data-at="authHint">Mitarbeiter-Konten werden hier automatisch abgewiesen.</p>
       </form>
       <div class="px-6 py-3 bg-slate-50 border-t border-slate-100 flex items-center justify-center gap-4 text-[11px] text-slate-400">
-        <button type="button" onclick="openAdminLegalModal('impressum')" class="hover:text-slate-700 transition-colors">Impressum</button>
+        <button type="button" onclick="openAdminLegalModal('impressum')" class="hover:text-slate-700 transition-colors" data-at="imprint">Impressum</button>
         <span>·</span>
-        <button type="button" onclick="openAdminLegalModal('datenschutz')" class="hover:text-slate-700 transition-colors">Datenschutz</button>
+        <button type="button" onclick="openAdminLegalModal('datenschutz')" class="hover:text-slate-700 transition-colors" data-at="privacy">Datenschutz</button>
       </div>
     </div>
   </div>
@@ -174,7 +178,7 @@
           <div class="w-8 h-8 rounded-lg bg-slate-900 text-white flex items-center justify-center font-bold text-xs tracking-tight shrink-0">LA</div>
           <div class="sb-hide truncate">
             <div class="font-semibold text-[13px] text-slate-900 leading-tight tracking-tight">LALA Personalvermittlung</div>
-            <div class="text-[11px] text-slate-400">Admin Console · v8.2</div>
+            <div class="text-[11px] text-slate-400">Admin Console · v8.3</div>
           </div>
         </div>
         <button type="button" onclick="closeMobileSidebar()" class="lg:hidden w-8 h-8 rounded-lg border border-slate-200 text-slate-500 flex items-center justify-center shrink-0"><span data-ic="x"></span></button>
@@ -191,11 +195,11 @@
         </div>
         <div class="flex items-center gap-1.5">
           <button id="btn-sb-push" type="button" onclick="enableAdminPush()" class="md:hidden flex-1 px-2.5 py-2 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 font-medium text-xs inline-flex items-center justify-center gap-1.5"><span data-ic="bellRing"></span><span>Push</span></button>
-          <button id="btn-sb-logout" type="button" onclick="handleAdminLogout()" class="hidden md:hidden flex-1 px-2.5 py-2 rounded-lg border border-slate-200 text-slate-700 font-medium text-xs inline-flex items-center justify-center gap-1.5"><span data-ic="logOut"></span><span>Abmelden</span></button>
+          <button id="btn-sb-logout" type="button" onclick="handleAdminLogout()" class="hidden md:hidden flex-1 px-2.5 py-2 rounded-lg border border-slate-200 text-slate-700 font-medium text-xs inline-flex items-center justify-center gap-1.5"><span data-ic="logOut"></span><span data-at="logout">Abmelden</span></button>
         </div>
         <div class="sb-hide flex items-center gap-3 px-1 pt-1 text-[10px] text-slate-400">
-          <button type="button" onclick="openAdminLegalModal('impressum')" class="hover:text-slate-700">Impressum</button>
-          <button type="button" onclick="openAdminLegalModal('datenschutz')" class="hover:text-slate-700">Datenschutz</button>
+          <button type="button" onclick="openAdminLegalModal('impressum')" class="hover:text-slate-700" data-at="imprint">Impressum</button>
+          <button type="button" onclick="openAdminLegalModal('datenschutz')" class="hover:text-slate-700" data-at="privacy">Datenschutz</button>
         </div>
       </div>
     </aside>
@@ -214,8 +218,8 @@
               <select id="chef-switcher" onchange="selectChef(this.value)" class="bg-transparent text-xs font-medium text-slate-800 focus:outline-none pr-1 cursor-pointer truncate max-w-[120px] sm:max-w-[200px]"></select>
             </div>
             <div id="chef-scope-wrap" class="hidden md:flex items-center bg-slate-100 p-0.5 rounded-lg border border-slate-200 text-[11px] shrink-0">
-              <button type="button" id="btn-scope-mine" onclick="setChefScope(true)" class="px-2 py-1 rounded-md font-medium">Mein Bereich</button>
-              <button type="button" id="btn-scope-all" onclick="setChefScope(false)" class="px-2 py-1 rounded-md font-medium">Alle</button>
+              <button type="button" id="btn-scope-mine" onclick="setChefScope(true)" class="px-2 py-1 rounded-md font-medium" data-at="myScope">Mein Bereich</button>
+              <button type="button" id="btn-scope-all" onclick="setChefScope(false)" class="px-2 py-1 rounded-md font-medium" data-at="allScope">Alle</button>
             </div>
           </div>
 
@@ -223,7 +227,7 @@
             <button id="btn-adm-refresh" type="button" onclick="refreshAdminLive()" title="Aktualisieren" class="hidden sm:flex w-8 h-8 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 items-center justify-center text-slate-600 transition-colors"><span data-ic="refresh"></span></button>
 
             <button type="button" onclick="enableAdminPush()" title="Admin Push aktivieren" class="hidden md:inline-flex h-8 px-2.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium items-center gap-1.5 transition-colors">
-              <span data-ic="bellRing"></span><span id="btn-adm-push-txt">Push</span>
+              <span data-ic="bellRing"></span><span id="btn-adm-push-txt" data-at="push">Push</span>
             </button>
 
             <div id="bell-wrap" class="relative">
@@ -235,9 +239,9 @@
             </div>
 
             <button type="button" onclick="openOrderEditorModal(null)" class="inline-flex items-center justify-center gap-1.5 h-9 sm:h-8 px-3 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition-colors">
-              <span data-ic="plus"></span><span class="hidden sm:inline">Auftrag</span>
+              <span data-ic="plus"></span><span class="hidden sm:inline" data-at="newOrder">Auftrag</span>
             </button>
-            <button id="btn-adm-logout" type="button" onclick="handleAdminLogout()" title="Abmelden" class="hidden md:inline-flex h-8 px-2.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-600 text-xs font-medium items-center gap-1.5"><span data-ic="logOut"></span><span>Abmelden</span></button>
+            <button id="btn-adm-logout" type="button" onclick="handleAdminLogout()" title="Abmelden" class="hidden md:inline-flex h-8 px-2.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-600 text-xs font-medium items-center gap-1.5"><span data-ic="logOut"></span><span data-at="logout">Abmelden</span></button>
           </div>
         </div>
       </header>
@@ -337,64 +341,155 @@
       { code: 'Naher Osten / Asien', label: 'Naher Osten / Asien' },
       { code: 'Sonstige', label: 'Sonstige' }
     ];
+    const ADM_MONTHS_I18N = {
+      de: ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'],
+      en: ['January','February','March','April','May','June','July','August','September','October','November','December'],
+      tr: ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'],
+      ar: ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر']
+    };
+    const ADM_WD_I18N = {
+      de: ['Mo','Di','Mi','Do','Fr','Sa','So'],
+      en: ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
+      tr: ['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'],
+      ar: ['إث','ثلا','أرب','خم','جم','سب','أح']
+    };
     const ADM_I18N = {
       de: {
-        authSub: 'Dispo-, Compliance- & Finanzzentrale',
+        authSub: 'Dispo-, Compliance- & Finanzzentrale', authEmail: 'Admin E-Mail', authPass: 'Passwort', authPassPh: 'Passwort eingeben',
+        authBtn: 'Als Admin anmelden', authHint: 'Mitarbeiter-Konten werden hier automatisch abgewiesen.',
         gDispo: 'Disposition', gTeam: 'Team & Kommunikation', gBiz: 'Geschäft & System',
         calendar: 'Dashboard & Kalender', board: 'Wochen-Dispo-Board', spontan: 'Spontan-Aufträge',
         current: 'Aktuelle Aufträge', upcoming: 'Zukünftige Aufträge', map: 'Auftragskarte',
         employees: 'Mitarbeiter-Pool', messages: 'Nachrichten', docs: 'Dokumente prüfen',
         warnings: 'Mahnwesen (3+1)', timesheets: 'Zeiten & Signaturen', clients: 'Kunden',
         finance: 'Finanzen & Export', system: 'Chefs & System',
-        mbStart: 'Start', mbOrders: 'Aufträge', mbSpontan: 'Spontan', mbTeam: 'Team', mbMenu: 'Menü'
+        mbStart: 'Start', mbOrders: 'Aufträge', mbSpontan: 'Spontan', mbTeam: 'Team', mbMenu: 'Menü',
+        allChefs: 'Alle Chefs', myScope: 'Mein Bereich', allScope: 'Alle', push: 'Push', pushActive: 'Push aktiv',
+        newOrder: 'Auftrag', logout: 'Abmelden', imprint: 'Impressum', privacy: 'Datenschutz',
+        kpiRev: 'Umsatz', kpiProfit: 'Netto-Plus', kpiProfitSub: 'Umsatz minus MA-Lohn', kpiOpen: 'Offene Plätze', kpiFree: 'frei',
+        kpiPhotos: 'Einsatz-Fotos heute', kpiPhotosSub: 'Vor-Ort-Nachweise',
+        searchPh: 'Suchen...', pillAll: 'Alle', pillRunning: 'Laufend', pillOpen: 'Offen', filterBtn: 'Filter',
+        viewMonth: 'Monat', viewAgenda: 'Agenda', basisPlan: 'Plan (Soll)', basisActual: 'Besetzt (Ist)', today: 'Heute',
+        runningToday: 'Heute laufend', upcomingShort: 'Nächste Aufträge', seeAll: 'Alle',
+        secSpontan: 'Spontan-Aufträge', secRegular: 'Langfristige Aufträge',
+        editBtn: 'Bearbeiten', openBtn: 'Öffnen', teamBtn: 'Team', mapBtn: 'Karte', copyBtn: 'Kopieren',
+        spontanHeroTitle: 'Spontan-Aufträge & Sofort-Alarm', spontanHeroSub: 'Stehen ganz oben in allen Auftragslisten und benachrichtigen alle aktiven Mitarbeiter per Push.',
+        spontanCreate: 'Spontan-Auftrag erstellen', backToNormal: 'Zurück zu Normal', pushAllEmp: 'Push an alle MA', promoteSpontan: 'Hochstufen & pushen',
+        thisWeek: 'Diese Woche', copyWaPlan: 'WhatsApp-Wochenplan kopieren', empCol: 'Mitarbeiter',
+        msgTitle: 'Nachrichten-Center', msgSub: 'Sende Infos gezielt an alle Mitarbeiter eines Auftrags, alle die an einem bestimmten Tag arbeiten, einen Chef-Pool oder einzelne Personen.',
+        msgModeOrder: 'Nach Auftrag', msgModeDate: 'Nach Tag', msgModeAll: 'Alle MA', msgModeChef: 'Chef-Pool', msgModeSel: 'Auswahl',
+        msgSendTo: 'senden', msgSentHdr: 'Gesendete Nachrichten',
+        addEmp: 'Mitarbeiter', addClient: 'Kunde', addTs: 'Zeit erfassen', approveAll: 'Alle freigeben',
+        revTotal: 'Gesamtumsatz', wageTotal: 'MA-Lohnkosten (direkt)', marginTotal: 'Netto-Plus / Marge', invoiceBtn: 'Rechnung',
+        saveBtn: 'Speichern', cancelBtn: 'Abbrechen', deleteBtn: 'Löschen', closeBtn: 'Schließen', resetBtn: 'Zurücksetzen'
       },
       en: {
-        authSub: 'Dispatch, Compliance & Finance',
+        authSub: 'Dispatch, Compliance & Finance', authEmail: 'Admin Email', authPass: 'Password', authPassPh: 'Enter password',
+        authBtn: 'Sign in as Admin', authHint: 'Employee accounts are automatically rejected here.',
         gDispo: 'Dispatch', gTeam: 'Team & Comms', gBiz: 'Business & System',
         calendar: 'Dashboard & Calendar', board: 'Weekly Board', spontan: 'Urgent Shifts',
         current: 'Active Orders', upcoming: 'Upcoming Orders', map: 'Order Map',
         employees: 'Staff Pool', messages: 'Messages', docs: 'Review Docs',
         warnings: 'Warnings (3+1)', timesheets: 'Timesheets & Signs', clients: 'Clients',
         finance: 'Finance & Export', system: 'Managers & System',
-        mbStart: 'Home', mbOrders: 'Orders', mbSpontan: 'Urgent', mbTeam: 'Team', mbMenu: 'Menu'
+        mbStart: 'Home', mbOrders: 'Orders', mbSpontan: 'Urgent', mbTeam: 'Team', mbMenu: 'Menu',
+        allChefs: 'All Managers', myScope: 'My Area', allScope: 'All', push: 'Push', pushActive: 'Push on',
+        newOrder: 'Order', logout: 'Sign Out', imprint: 'Imprint', privacy: 'Privacy',
+        kpiRev: 'Revenue', kpiProfit: 'Net Margin', kpiProfitSub: 'Revenue minus staff pay', kpiOpen: 'Open Slots', kpiFree: 'open',
+        kpiPhotos: 'Site Photos Today', kpiPhotosSub: 'On-site proof',
+        searchPh: 'Search...', pillAll: 'All', pillRunning: 'Active', pillOpen: 'Open', filterBtn: 'Filter',
+        viewMonth: 'Month', viewAgenda: 'Agenda', basisPlan: 'Planned', basisActual: 'Assigned', today: 'Today',
+        runningToday: 'Running Today', upcomingShort: 'Upcoming Orders', seeAll: 'All',
+        secSpontan: 'Urgent Shifts', secRegular: 'Long-Term Orders',
+        editBtn: 'Edit', openBtn: 'Open', teamBtn: 'Team', mapBtn: 'Map', copyBtn: 'Copy',
+        spontanHeroTitle: 'Urgent Shifts & Instant Alert', spontanHeroSub: 'Shown at the top of all lists and pushed immediately to all active staff.',
+        spontanCreate: 'Create Urgent Shift', backToNormal: 'Convert to Standard', pushAllEmp: 'Push to All Staff', promoteSpontan: 'Promote & Push',
+        thisWeek: 'This Week', copyWaPlan: 'Copy WhatsApp Weekly Plan', empCol: 'Employee',
+        msgTitle: 'Message Center', msgSub: 'Send updates to all staff of a specific order, everyone working on a given day, a manager pool, or selected staff.',
+        msgModeOrder: 'By Order', msgModeDate: 'By Date', msgModeAll: 'All Staff', msgModeChef: 'Pool', msgModeSel: 'Selected',
+        msgSendTo: 'Send', msgSentHdr: 'Sent Messages',
+        addEmp: 'Employee', addClient: 'Client', addTs: 'Log Time', approveAll: 'Approve All',
+        revTotal: 'Total Revenue', wageTotal: 'Staff Pay (direct)', marginTotal: 'Net Profit / Margin', invoiceBtn: 'Invoice',
+        saveBtn: 'Save', cancelBtn: 'Cancel', deleteBtn: 'Delete', closeBtn: 'Close', resetBtn: 'Reset'
       },
       tr: {
-        authSub: 'Planlama, Uyum ve Finans Merkezi',
+        authSub: 'Planlama, Uyum ve Finans Merkezi', authEmail: 'Yönetici E-Posta', authPass: 'Şifre', authPassPh: 'Şifrenizi girin',
+        authBtn: 'Yönetici Girişi', authHint: 'Çalışan hesapları burada otomatik olarak reddedilir.',
         gDispo: 'Planlama', gTeam: 'Ekip & İletişim', gBiz: 'İşletme & Sistem',
         calendar: 'Panel & Takvim', board: 'Haftalık Tablo', spontan: 'Acil İşler',
         current: 'Aktif İşler', upcoming: 'Gelecek İşler', map: 'İş Haritası',
         employees: 'Çalışan Havuzu', messages: 'Mesajlar', docs: 'Belge Onayı',
         warnings: 'Uyarılar (3+1)', timesheets: 'Mesai & İmzalar', clients: 'Müşteriler',
         finance: 'Finans & Dışa Aktar', system: 'Yöneticiler & Sistem',
-        mbStart: 'Ana Sayfa', mbOrders: 'İşler', mbSpontan: 'Acil', mbTeam: 'Ekip', mbMenu: 'Menü'
+        mbStart: 'Ana Sayfa', mbOrders: 'İşler', mbSpontan: 'Acil', mbTeam: 'Ekip', mbMenu: 'Menü',
+        allChefs: 'Tüm Yöneticiler', myScope: 'Benim Alanım', allScope: 'Tümü', push: 'Bildirim', pushActive: 'Açık',
+        newOrder: 'Yeni İş', logout: 'Çıkış', imprint: 'Künye', privacy: 'Gizlilik',
+        kpiRev: 'Ciro', kpiProfit: 'Net Kâr', kpiProfitSub: 'Ciro eksi personel ücreti', kpiOpen: 'Açık Kontenjan', kpiFree: 'boş',
+        kpiPhotos: 'Bugünkü Fotoğraflar', kpiPhotosSub: 'Görev yeri kanıtı',
+        searchPh: 'Ara...', pillAll: 'Tümü', pillRunning: 'Aktif', pillOpen: 'Açık', filterBtn: 'Filtre',
+        viewMonth: 'Ay', viewAgenda: 'Liste', basisPlan: 'Planlanan', basisActual: 'Atanan', today: 'Bugün',
+        runningToday: 'Bugün Devam Edenler', upcomingShort: 'Yaklaşan İşler', seeAll: 'Tümü',
+        secSpontan: 'Acil İşler', secRegular: 'Uzun Vadeli İşler',
+        editBtn: 'Düzenle', openBtn: 'Aç', teamBtn: 'Ekip', mapBtn: 'Harita', copyBtn: 'Kopyala',
+        spontanHeroTitle: 'Acil İşler & Anında Bildirim', spontanHeroSub: 'Tüm listelerde en üstte görünür ve tüm aktif çalışanlara anında bildirim gönderir.',
+        spontanCreate: 'Acil İş Oluştur', backToNormal: 'Normale Çevir', pushAllEmp: 'Tüm Ekibe Bildir', promoteSpontan: 'Acile Al & Bildir',
+        thisWeek: 'Bu Hafta', copyWaPlan: 'WhatsApp Haftalık Planı Kopyala', empCol: 'Çalışan',
+        msgTitle: 'Mesaj Merkezi', msgSub: 'Belirli bir işin ekibine, seçili günde çalışanlara, yönetici havuzuna veya seçili kişilere mesaj gönderin.',
+        msgModeOrder: 'İşe Göre', msgModeDate: 'Güne Göre', msgModeAll: 'Tüm Ekip', msgModeChef: 'Havuz', msgModeSel: 'Seçim',
+        msgSendTo: 'Gönder', msgSentHdr: 'Gönderilen Mesajlar',
+        addEmp: 'Çalışan', addClient: 'Müşteri', addTs: 'Mesai Ekle', approveAll: 'Tümünü Onayla',
+        revTotal: 'Toplam Ciro', wageTotal: 'Personel Gideri', marginTotal: 'Net Kâr / Marj', invoiceBtn: 'Fatura',
+        saveBtn: 'Kaydet', cancelBtn: 'İptal', deleteBtn: 'Sil', closeBtn: 'Kapat', resetBtn: 'Sıfırla'
       },
       ar: {
-        authSub: 'مركز التخطيط والامتثال والمالية',
+        authSub: 'مركز التخطيط والامتثال والمالية', authEmail: 'بريد الإدارة', authPass: 'كلمة المرور', authPassPh: 'أدخل كلمة المرور',
+        authBtn: 'دخول الإدارة', authHint: 'يتم رفض حسابات الموظفين هنا تلقائياً.',
         gDispo: 'التخطيط', gTeam: 'الفريق والتواصل', gBiz: 'الأعمال والنظام',
         calendar: 'لوحة التحكم والتقويم', board: 'جدول الأسبوع', spontan: 'مهام عاجلة',
         current: 'المهام الحالية', upcoming: 'المهام القادمة', map: 'خريطة المهام',
         employees: 'فريق العمل', messages: 'الرسائل', docs: 'مراجعة المستندات',
         warnings: 'الإنذارات (3+1)', timesheets: 'الساعات والتوقيعات', clients: 'العملاء',
         finance: 'المالية والتصدير', system: 'الإدارة والنظام',
-        mbStart: 'الرئيسية', mbOrders: 'المهام', mbSpontan: 'عاجل', mbTeam: 'الفريق', mbMenu: 'القائمة'
+        mbStart: 'الرئيسية', mbOrders: 'المهام', mbSpontan: 'عاجل', mbTeam: 'الفريق', mbMenu: 'القائمة',
+        allChefs: 'جميع المدراء', myScope: 'نطاقي', allScope: 'الكل', push: 'إشعارات', pushActive: 'مفعّل',
+        newOrder: 'مهمة', logout: 'خروج', imprint: 'بيانات الشركة', privacy: 'الخصوصية',
+        kpiRev: 'الإيرادات', kpiProfit: 'صافي الربح', kpiProfitSub: 'الإيرادات ناقص الأجور', kpiOpen: 'أماكن شاغرة', kpiFree: 'متاح',
+        kpiPhotos: 'صور المواقع اليوم', kpiPhotosSub: 'إثباتات الحضور',
+        searchPh: 'بحث...', pillAll: 'الكل', pillRunning: 'جارية', pillOpen: 'شاغرة', filterBtn: 'تصفية',
+        viewMonth: 'شهر', viewAgenda: 'قائمة', basisPlan: 'المخطط', basisActual: 'الفعلي', today: 'اليوم',
+        runningToday: 'تعمل اليوم', upcomingShort: 'المهام القادمة', seeAll: 'الكل',
+        secSpontan: 'مهام عاجلة', secRegular: 'مهام طويلة الأمد',
+        editBtn: 'تعديل', openBtn: 'فتح', teamBtn: 'الفريق', mapBtn: 'خريطة', copyBtn: 'نسخ',
+        spontanHeroTitle: 'المهام العاجلة والتنبيه الفوري', spontanHeroSub: 'تظهر في أعلى القوائم وتُرسل إشعاراً فورياً لجميع الموظفين النشطين.',
+        spontanCreate: 'إنشاء مهمة عاجلة', backToNormal: 'تحويل إلى عادي', pushAllEmp: 'إشعار لجميع الموظفين', promoteSpontan: 'تحويل لعاجل وإشعار',
+        thisWeek: 'هذا الأسبوع', copyWaPlan: 'نسخ جدول الأسبوع لواتساب', empCol: 'الموظف',
+        msgTitle: 'مركز الرسائل', msgSub: 'أرسل رسائل لفريق مهمة محددة، أو لمن يعملون في يوم معين، أو لقسم، أو لأشخاص محددين.',
+        msgModeOrder: 'حسب المهمة', msgModeDate: 'حسب اليوم', msgModeAll: 'الجميع', msgModeChef: 'القسم', msgModeSel: 'تحديد',
+        msgSendTo: 'إرسال', msgSentHdr: 'الرسائل المرسلة',
+        addEmp: 'موظف', addClient: 'عميل', addTs: 'تسجيل وقت', approveAll: 'اعتماد الكل',
+        revTotal: 'إجمالي الإيرادات', wageTotal: 'أجور الموظفين', marginTotal: 'صافي الربح', invoiceBtn: 'فاتورة',
+        saveBtn: 'حفظ', cancelBtn: 'إلغاء', deleteBtn: 'حذف', closeBtn: 'إغلاق', resetBtn: 'إعادة ضبط'
       }
     };
     let admLang = (localStorage.getItem(ADM_LANG_KEY) && ADM_I18N[localStorage.getItem(ADM_LANG_KEY)]) ? localStorage.getItem(ADM_LANG_KEY) : 'de';
     function at(k) { return (ADM_I18N[admLang] && ADM_I18N[admLang][k]) || ADM_I18N.de[k] || k; }
+    function atMonth(m) { return (ADM_MONTHS_I18N[admLang] || ADM_MONTHS_I18N.de)[m] || ''; }
+    function atWeekdays() { return ADM_WD_I18N[admLang] || ADM_WD_I18N.de; }
     function applyAdmLangDom() {
       document.documentElement.lang = admLang;
       document.documentElement.dir = admLang === 'ar' ? 'rtl' : 'ltr';
       ['adm-auth-lang', 'adm-sb-lang'].forEach(id => { const el = document.getElementById(id); if (el) el.value = admLang; });
       document.querySelectorAll('[data-at]').forEach(el => { el.textContent = at(el.getAttribute('data-at')); });
+      const ap = document.getElementById('adm-pass'); if (ap) ap.placeholder = at('authPassPh');
     }
     function setAdmLang(lang) {
       if (!ADM_I18N[lang]) return;
       admLang = lang;
       try { localStorage.setItem(ADM_LANG_KEY, lang); } catch (e) {}
       applyAdmLangDom();
+      syncAdminPushButton();
       if (adminUser) renderApp();
     }
-
 
     const CFG = window.LALA_CONFIG || window.STAFFFLOW_CONFIG || {};
     const IS_LIVE = Boolean(CFG.SUPABASE_URL && CFG.SUPABASE_ANON_KEY && !CFG.SUPABASE_ANON_KEY.includes('DEIN_SUPABASE'));
@@ -453,7 +548,7 @@
       }
     }
     function buildRouteUrls(o) {
-      const hasCoords = o.lat != null && o.lng != null && !isNaN(Number(o.lat)) && !isNaN(Number(o.lng));
+      const hasCoords = o.lat != null && o.lng != null && o.lat !== '' && o.lng !== '' && isFinite(Number(o.lat)) && isFinite(Number(o.lng)) && !(Number(o.lat) === 0 && Number(o.lng) === 0);
       const dest = hasCoords ? `${Number(o.lat).toFixed(6)},${Number(o.lng).toFixed(6)}` : encodeURIComponent(o.address || '');
       const apple = hasCoords
         ? `https://maps.apple.com/?daddr=${dest}&q=${encodeURIComponent(o.address || o.title || 'Einsatzort')}`
@@ -496,7 +591,7 @@
         cli: { q: '', chef: '' },
         fin: { chef: '', basis: 'soll' }
       },
-      msg: { mode: 'all', chefId: '', orderId: '', orderDate: '', workDate: todayIso(), dateOrderId: '', selectedIds: [], q: '', category: 'info', sendPush: true }
+      msg: { mode: 'order', chefId: '', orderId: '', orderDate: '', workDate: todayIso(), dateOrderId: '', selectedIds: [], q: '', title: '', body: '', category: 'info', sendPush: true }
     };
     let mapInstances = { main: null, modal: null, editor: null };
     let mainMapMarkers = {};
@@ -635,7 +730,7 @@
     }
     async function handleAdminLogout() {
       if (IS_LIVE && sb) await sb.auth.signOut();
-      adminUser = null; document.body.classList.remove('app-logged-in');
+      closeModal(); closeMobileSidebar(); adminUser = null; document.body.classList.remove('app-logged-in', 'modal-open');
       document.getElementById('admin-shell').classList.add('hidden');
       document.getElementById('admin-auth-screen').classList.remove('hidden');
     }
@@ -662,7 +757,7 @@
       if (Notification.permission === 'granted') {
         try { const reg = await navigator.serviceWorker.ready; if (await reg.pushManager.getSubscription()) {
           const l = document.getElementById('btn-adm-push-txt'), s = document.getElementById('btn-sb-push');
-          if (l) l.textContent = 'Push aktiv'; if (s) s.innerHTML = ic('bellRing','w-3.5 h-3.5') + '<span>Push aktiv</span>';
+          if (l) l.textContent = at('pushActive'); if (s) s.innerHTML = ic('bellRing','w-3.5 h-3.5') + '<span>Push aktiv</span>';
         }} catch (e) {}
       }
     }
@@ -712,7 +807,7 @@
         const { error } = await sb.from('push_subscriptions').upsert({ user_id: adminUser.id, role: 'admin', endpoint: j.endpoint, p256dh: j.keys.p256dh, auth_key: j.keys.auth, user_agent: navigator.userAgent.slice(0, 180) }, { onConflict: 'endpoint' });
         if (error) throw error;
         const l = document.getElementById('btn-adm-push-txt'), s = document.getElementById('btn-sb-push');
-        if (l) l.textContent = 'Push aktiv'; if (s) s.innerHTML = ic('bellRing','w-3.5 h-3.5') + '<span>Push aktiv</span>';
+        if (l) l.textContent = at('pushActive'); if (s) s.innerHTML = ic('bellRing','w-3.5 h-3.5') + '<span>Push aktiv</span>';
         showToast('Admin-Push aktiviert. Sende Test-Push...');
         await sendPushNotification('test_self', 'LALA Personalvermittlung – Push aktiv', 'Admin-Benachrichtigungen auf diesem Gerät funktionieren.', 'admin');
       } catch (err) { showToast('Push-Fehler: ' + (err.message || err), 'danger'); }
@@ -894,12 +989,12 @@
     }
     function selectChef(id) { ui.activeChefId = id; renderApp(); }
     function setChefScope(onlyMine) { ui.onlyMyScope = onlyMine; renderApp(); }
-    function goAdmin(sec) { ui.sec = sec; closeMobileSidebar(); renderApp(); window.scrollTo({ top: 0 }); }
+    function goAdmin(sec) { closeModal(); ui.sec = sec; closeMobileSidebar(); document.body.classList.remove('modal-open'); renderApp(); window.scrollTo({ top: 0 }); }
     function toggleFilterPanel(k) { ui.filterOpen[k] = !ui.filterOpen[k]; renderApp(); }
 
     function updateTopbar() {
       const sw = document.getElementById('chef-switcher');
-      sw.innerHTML = `<option value="all" ${ui.activeChefId==='all'?'selected':''}>Alle Chefs</option>` + state.chefs.map(c => `<option value="${esc(c.id)}" ${ui.activeChefId===c.id?'selected':''}>Chef: ${esc(c.name)} (${esc(c.initials)})</option>`).join('');
+      sw.innerHTML = `<option value="all" ${ui.activeChefId==='all'?'selected':''}>${esc(at('allChefs'))}</option>` + state.chefs.map(c => `<option value="${esc(c.id)}" ${ui.activeChefId===c.id?'selected':''}>Chef: ${esc(c.name)} (${esc(c.initials)})</option>`).join('');
       document.getElementById('chef-dot').style.background = ui.activeChefId === 'all' ? '#0F172A' : getChef(ui.activeChefId).color;
       const scopeWrap = document.getElementById('chef-scope-wrap');
       if (ui.activeChefId === 'all') { scopeWrap.classList.add('hidden'); scopeWrap.classList.remove('md:flex'); }
@@ -1046,12 +1141,12 @@
         ${(pendDocs.length > 0 || expDocs.length > 0) ? `
           <div class="mb-4 grid grid-cols-1 md:grid-cols-2 gap-3">
             ${pendDocs.length > 0 ? `
-              <div class="surface-card rounded-xl p-3.5 border-l-4 border-l-slate-900 flex items-center justify-between gap-3 text-xs">
+              <div class="surface-card rounded-xl p-3.5 border-s-4 border-s-slate-900 flex items-center justify-between gap-3 text-xs">
                 <div class="flex items-center gap-2.5">${ic('fileText','w-4 h-4 text-slate-600')}<div><strong class="text-slate-900">${pendDocs.length} Dokument(e) warten auf Prüfung</strong><div class="text-slate-500 text-[11px]">Mitarbeiter benötigen Freigabe für Buchungen.</div></div></div>
                 <button type="button" onclick="goAdmin('docs')" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white font-medium shrink-0 inline-flex items-center gap-1"><span>Prüfen</span>${ic('arrowRight','w-3.5 h-3.5')}</button>
               </div>` : ''}
             ${expDocs.length > 0 ? `
-              <div class="surface-card rounded-xl p-3.5 border-l-4 border-l-amber-500 flex items-center justify-between gap-3 text-xs">
+              <div class="surface-card rounded-xl p-3.5 border-s-4 border-s-amber-500 flex items-center justify-between gap-3 text-xs">
                 <div class="flex items-center gap-2.5">${ic('shieldAlert','w-4 h-4 text-amber-600')}<div><strong class="text-slate-900">${expDocs.length} Nachweis(e) laufen in &lt;30 Tagen ab</strong><div class="text-slate-500 text-[11px]">${expDocs.slice(0,2).map(x => `${esc(getEmpName(x.emp))}: ${esc(x.doc.name)}`).join(' · ')}</div></div></div>
                 <button type="button" onclick="goAdmin('docs')" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-medium shrink-0">Ansehen</button>
               </div>` : ''}
@@ -1062,20 +1157,20 @@
         <div class="flex flex-wrap items-center gap-2 mb-3.5">
           <div class="relative flex-1 sm:flex-none sm:w-52 min-w-[150px]">
             <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">${ic('search','w-3.5 h-3.5')}</span>
-            <input type="text" value="${esc(f.q)}" oninput="ui.filters.cal.q=this.value; updateCalendarContent()" placeholder="Suchen..." class="field-input pl-8 pr-3 py-2 sm:py-1.5 text-xs" />
+            <input type="text" value="${esc(f.q)}" oninput="ui.filters.cal.q=this.value; updateCalendarContent()" placeholder="${esc(at('searchPh'))}" class="field-input pl-8 pr-3 py-2 sm:py-1.5 text-xs" />
           </div>
           <div class="inline-flex bg-white border border-slate-200 rounded-lg p-0.5 text-xs">
-            ${[['alle','Alle'],['laufend','Laufend'],['unterbesetzt','Offen']].map(([k,l]) => `<button type="button" onclick="ui.filters.cal.pill='${k}'; renderApp()" class="px-2.5 py-1.5 sm:py-1 rounded-md font-medium ${f.pill===k?'bg-slate-900 text-white':'text-slate-600 hover:text-slate-900'}">${l}</button>`).join('')}
+            ${[['alle',at('pillAll')],['laufend',at('pillRunning')],['unterbesetzt',at('pillOpen')]].map(([k,l]) => `<button type="button" onclick="ui.filters.cal.pill='${k}'; renderApp()" class="px-2.5 py-1.5 sm:py-1 rounded-md font-medium ${f.pill===k?'bg-slate-900 text-white':'text-slate-600 hover:text-slate-900'}">${l}</button>`).join('')}
           </div>
-          <button type="button" onclick="toggleFilterPanel('cal')" class="px-3 py-2 sm:py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 inline-flex items-center gap-1.5">${ic('filter','w-3.5 h-3.5 text-slate-400')}<span>Filter</span>${activeExtra ? `<span class="px-1.5 rounded-full bg-slate-900 text-white text-[10px] tabular">${activeExtra}</span>` : ''}</button>
+          <button type="button" onclick="toggleFilterPanel('cal')" class="px-3 py-2 sm:py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 inline-flex items-center gap-1.5">${ic('filter','w-3.5 h-3.5 text-slate-400')}<span>${esc(at('filterBtn'))}</span>${activeExtra ? `<span class="px-1.5 rounded-full bg-slate-900 text-white text-[10px] tabular">${activeExtra}</span>` : ''}</button>
           <div class="ml-auto flex flex-wrap items-center gap-2 text-xs text-slate-500">
             <div class="inline-flex bg-white border border-slate-200 rounded-lg p-0.5">
-              <button type="button" onclick="ui.calView='month'; renderApp()" class="px-2.5 py-1.5 sm:py-1 rounded-md font-medium ${ui.calView==='month'?'bg-slate-900 text-white':'text-slate-600'}">Monat</button>
-              <button type="button" onclick="ui.calView='agenda'; renderApp()" class="px-2.5 py-1.5 sm:py-1 rounded-md font-medium ${ui.calView==='agenda'?'bg-slate-900 text-white':'text-slate-600'}">Agenda</button>
+              <button type="button" onclick="ui.calView='month'; renderApp()" class="px-2.5 py-1.5 sm:py-1 rounded-md font-medium ${ui.calView==='month'?'bg-slate-900 text-white':'text-slate-600'}">${esc(at('viewMonth'))}</button>
+              <button type="button" onclick="ui.calView='agenda'; renderApp()" class="px-2.5 py-1.5 sm:py-1 rounded-md font-medium ${ui.calView==='agenda'?'bg-slate-900 text-white':'text-slate-600'}">${esc(at('viewAgenda'))}</button>
             </div>
             <select onchange="ui.filters.fin.basis=this.value; updateCalendarContent()" class="field-input w-auto px-2.5 py-1.5 sm:py-1 text-xs">
-              <option value="soll" ${ui.filters.fin.basis==='soll'?'selected':''}>Plan (Soll)</option>
-              <option value="ist" ${ui.filters.fin.basis==='ist'?'selected':''}>Besetzt (Ist)</option>
+              <option value="soll" ${ui.filters.fin.basis==='soll'?'selected':''}>${esc(at('basisPlan'))}</option>
+              <option value="ist" ${ui.filters.fin.basis==='ist'?'selected':''}>${esc(at('basisActual'))}</option>
             </select>
             <label class="hidden lg:flex items-center gap-1.5 cursor-pointer text-slate-600"><input type="checkbox" ${ui.hoverModalMode?'checked':''} onchange="ui.hoverModalMode=this.checked" /> Hover-Großansicht</label>
           </div>
@@ -1092,12 +1187,12 @@
             <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between gap-2">
               <div class="flex items-center gap-1.5">
                 <button type="button" onclick="changeCalMonth(-1)" class="w-8 h-8 rounded-lg border border-slate-200 hover:bg-slate-50 flex items-center justify-center text-slate-600">${ic('chevronLeft','w-4 h-4')}</button>
-                <span class="font-semibold text-sm min-w-[130px] text-center">${MONTH_NAMES[ui.calMonth]} ${ui.calYear}</span>
+                <span class="font-semibold text-sm min-w-[130px] text-center">${esc(atMonth(ui.calMonth))} ${ui.calYear}</span>
                 <button type="button" onclick="changeCalMonth(1)" class="w-8 h-8 rounded-lg border border-slate-200 hover:bg-slate-50 flex items-center justify-center text-slate-600">${ic('chevronRight','w-4 h-4')}</button>
               </div>
-              <button type="button" onclick="const n=new Date();ui.calYear=n.getFullYear();ui.calMonth=n.getMonth();renderApp()" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-medium text-slate-600">Heute</button>
+              <button type="button" onclick="const n=new Date();ui.calYear=n.getFullYear();ui.calMonth=n.getMonth();renderApp()" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-medium text-slate-600">${esc(at('today'))}</button>
             </div>
-            ${ui.calView === 'month' ? `<div class="grid grid-cols-7 bg-slate-50 border-b border-slate-200 text-center text-[11px] font-medium text-slate-500 py-2"><div>Mo</div><div>Di</div><div>Mi</div><div>Do</div><div>Fr</div><div>Sa</div><div>So</div></div><div id="admin-cal-grid" class="grid grid-cols-7 bg-slate-200 gap-px"></div>` : `<div id="admin-cal-agenda" class="divide-y divide-slate-100"></div>`}
+            ${ui.calView === 'month' ? `<div class="grid grid-cols-7 bg-slate-50 border-b border-slate-200 text-center text-[11px] font-medium text-slate-500 py-2">${atWeekdays().map(w => `<div>${esc(w)}</div>`).join('')}</div><div id="admin-cal-grid" class="grid grid-cols-7 bg-slate-200 gap-px"></div>` : `<div id="admin-cal-agenda" class="divide-y divide-slate-100"></div>`}
           </div>
           <div id="cal-side-cards" class="space-y-4"></div>
         </div>`;
@@ -1118,41 +1213,41 @@
       const kpi = document.getElementById('cal-kpis');
       if (kpi) kpi.innerHTML = `
         <div class="surface-card rounded-xl sm:rounded-2xl p-3 sm:p-4">
-          <div class="flex items-center justify-between text-[11px] sm:text-xs text-slate-500 font-medium"><span>Umsatz (${ui.filters.fin.basis==='ist'?'Ist':'Soll'})</span><span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center">${ic('euro','w-3.5 h-3.5')}</span></div>
+          <div class="flex items-center justify-between text-[11px] sm:text-xs text-slate-500 font-medium"><span>${esc(at('kpiRev'))} (${ui.filters.fin.basis==='ist'?esc(at('basisActual')):esc(at('basisPlan'))})</span><span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center">${ic('euro','w-3.5 h-3.5')}</span></div>
           <div class="text-lg sm:text-xl font-bold text-slate-900 mt-1 sm:mt-2 tabular tracking-tight">${eur(sumRev)}</div>
           <div class="text-[11px] text-slate-400 mt-0.5 tabular">${orders.length} Aufträge gesamt</div>
         </div>
         <div class="surface-card rounded-xl sm:rounded-2xl p-3 sm:p-4">
-          <div class="flex items-center justify-between text-[11px] sm:text-xs text-slate-500 font-medium"><span>Netto-Plus</span><span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">${ic('activity','w-3.5 h-3.5')}</span></div>
+          <div class="flex items-center justify-between text-[11px] sm:text-xs text-slate-500 font-medium"><span>${esc(at('kpiProfit'))}</span><span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">${ic('activity','w-3.5 h-3.5')}</span></div>
           <div class="text-lg sm:text-xl font-bold ${sumProfit>=0?'text-emerald-600':'text-rose-600'} mt-1 sm:mt-2 tabular tracking-tight">${sumProfit>=0?'+':''}${eur(sumProfit)}</div>
-          <div class="text-[11px] text-slate-400 mt-0.5">Umsatz minus MA-Lohn</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">${esc(at('kpiProfitSub'))}</div>
         </div>
         <div class="surface-card rounded-xl sm:rounded-2xl p-3 sm:p-4">
-          <div class="flex items-center justify-between text-[11px] sm:text-xs text-slate-500 font-medium"><span>Offene Plätze</span><span class="w-7 h-7 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">${ic('users','w-3.5 h-3.5')}</span></div>
-          <div class="text-lg sm:text-xl font-bold ${openSlots>0?'text-amber-600':'text-slate-900'} mt-1 sm:mt-2 tabular tracking-tight">${openSlots} frei</div>
+          <div class="flex items-center justify-between text-[11px] sm:text-xs text-slate-500 font-medium"><span>${esc(at('kpiOpen'))}</span><span class="w-7 h-7 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">${ic('users','w-3.5 h-3.5')}</span></div>
+          <div class="text-lg sm:text-xl font-bold ${openSlots>0?'text-amber-600':'text-slate-900'} mt-1 sm:mt-2 tabular tracking-tight">${openSlots} ${esc(at('kpiFree'))}</div>
           <div class="text-[11px] text-slate-400 mt-0.5 tabular">${running.length} laufen heute</div>
         </div>
         <div class="surface-card rounded-xl sm:rounded-2xl p-3 sm:p-4">
-          <div class="flex items-center justify-between text-[11px] sm:text-xs text-slate-500 font-medium"><span>Einsatz-Fotos heute</span><span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center">${ic('camera','w-3.5 h-3.5')}</span></div>
+          <div class="flex items-center justify-between text-[11px] sm:text-xs text-slate-500 font-medium"><span>${esc(at('kpiPhotos'))}</span><span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center">${ic('camera','w-3.5 h-3.5')}</span></div>
           <div class="text-lg sm:text-xl font-bold text-slate-900 mt-1 sm:mt-2 tabular tracking-tight">${photosDone} / ${photosExpected}</div>
-          <div class="text-[11px] text-slate-400 mt-0.5">Vor-Ort-Nachweise</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">${esc(at('kpiPhotosSub'))}</div>
         </div>`;
 
       const side = document.getElementById('cal-side-cards');
       if (side) side.innerHTML = `
         <div class="surface-card rounded-2xl p-4">
-          <div class="flex justify-between items-center mb-3"><span class="font-semibold text-xs text-slate-900">Heute laufend (${running.length})</span><button type="button" onclick="goAdmin('current')" class="text-xs text-slate-500 hover:text-slate-900 inline-flex items-center gap-1"><span>Alle</span>${ic('arrowRight','w-3 h-3')}</button></div>
+          <div class="flex justify-between items-center mb-3"><span class="font-semibold text-xs text-slate-900">${esc(at('runningToday'))} (${running.length})</span><button type="button" onclick="goAdmin('current')" class="text-xs text-slate-500 hover:text-slate-900 inline-flex items-center gap-1"><span>${esc(at('seeAll'))}</span>${ic('arrowRight','w-3 h-3')}</button></div>
           <div class="space-y-2">${running.length===0?'<div class="text-xs text-slate-400 py-2">Keine laufenden Aufträge.</div>':running.map(o=>{
             const phCnt = o.assignedIds.filter(id => o.checkinPhotos?.[id]).length;
-            return `<div onclick="openOrderDetailModal('${esc(o.id)}')" class="p-3 rounded-xl border ${o.isSpontan?'border-l-4 border-l-amber-500 border-slate-200':'border-slate-200'} hover:border-slate-300 cursor-pointer transition-colors">
+            return `<div onclick="openOrderDetailModal('${esc(o.id)}')" class="p-3 rounded-xl border ${o.isSpontan?'border-s-4 border-s-amber-500 border-slate-200':'border-slate-200'} hover:border-slate-300 cursor-pointer transition-colors">
               <div class="flex items-center justify-between gap-2"><div class="flex items-center gap-2 min-w-0">${o.isSpontan?ic('zap','w-3.5 h-3.5 text-amber-600'):`<span class="w-2 h-2 rounded-full shrink-0" style="background:${esc(o.color)};"></span>`}<span class="text-xs font-semibold truncate text-slate-900">${esc(o.title)}</span></div><span class="text-[11px] font-semibold tabular ${o.assignedIds.length<o.neededWorkers?'text-amber-600':'text-emerald-600'} shrink-0">${o.assignedIds.length}/${o.neededWorkers}</span></div>
               <div class="mt-1.5 flex items-center justify-between text-[11px] text-slate-500 tabular"><span>${esc(o.startTime)}–${esc(o.endTime)} · ${phCnt>0?`${phCnt} Foto`:'Foto offen'}</span>${chefBadge(o.chefId)}</div>
             </div>`; }).join('')}</div>
         </div>
         <div class="surface-card rounded-2xl p-4">
-          <div class="flex justify-between items-center mb-3"><span class="font-semibold text-xs text-slate-900">Nächste Aufträge</span><button type="button" onclick="goAdmin('upcoming')" class="text-xs text-slate-500 hover:text-slate-900 inline-flex items-center gap-1"><span>Alle</span>${ic('arrowRight','w-3 h-3')}</button></div>
+          <div class="flex justify-between items-center mb-3"><span class="font-semibold text-xs text-slate-900">${esc(at('upcomingShort'))}</span><button type="button" onclick="goAdmin('upcoming')" class="text-xs text-slate-500 hover:text-slate-900 inline-flex items-center gap-1"><span>${esc(at('seeAll'))}</span>${ic('arrowRight','w-3 h-3')}</button></div>
           <div class="space-y-2">${nextUp.length===0?'<div class="text-xs text-slate-400 py-2">Keine kommenden Aufträge.</div>':nextUp.map(o=>`
-            <div onclick="openOrderDetailModal('${esc(o.id)}')" class="p-3 rounded-xl border ${o.isSpontan?'border-l-4 border-l-amber-500 border-slate-200':'border-slate-200'} hover:border-slate-300 cursor-pointer flex justify-between items-center gap-2 transition-colors">
+            <div onclick="openOrderDetailModal('${esc(o.id)}')" class="p-3 rounded-xl border ${o.isSpontan?'border-s-4 border-s-amber-500 border-slate-200':'border-slate-200'} hover:border-slate-300 cursor-pointer flex justify-between items-center gap-2 transition-colors">
               <div class="min-w-0"><div class="text-xs font-semibold truncate text-slate-900 flex items-center gap-1.5">${o.isSpontan?ic('zap','w-3.5 h-3.5 text-amber-600'):''}<span class="truncate">${esc(o.title)}</span></div><div class="text-[11px] text-slate-400 mt-0.5 tabular">${fmtDate(o.startDate)} · ${esc(getChef(o.chefId).name)}</div></div>
               <span class="text-[11px] font-semibold text-slate-600 shrink-0 tabular">${o.assignedIds.length}/${o.neededWorkers}</span>
             </div>`).join('')}</div>
@@ -1167,7 +1262,7 @@
           ? `<div class="p-10 text-center text-xs text-slate-400 space-y-3"><div>Keine Aufträge im ${MONTH_NAMES[m]} ${y}.</div><button type="button" onclick="openOrderEditorModal(null, '${monthStart}')" class="px-4 py-2 rounded-xl bg-slate-900 text-white font-medium">+ Auftrag anlegen</button></div>`
           : inMonth.map(o => {
               const fin = calcFinance(o), st = getOrderStatusBadge(o);
-              return `<div onclick="openOrderDetailModal('${esc(o.id)}')" class="p-4 hover:bg-slate-50 cursor-pointer flex items-start justify-between gap-3 ${o.isSpontan?'border-l-4 border-l-amber-500':''}">
+              return `<div onclick="openOrderDetailModal('${esc(o.id)}')" class="p-4 hover:bg-slate-50 cursor-pointer flex items-start justify-between gap-3 ${o.isSpontan?'border-s-4 border-s-amber-500':''}">
                 <div class="flex items-start gap-2.5 min-w-0"><span class="w-2.5 h-2.5 rounded-full mt-1.5 shrink-0" style="background:${esc(o.color)};"></span>
                   <div class="min-w-0">
                     <div class="font-semibold text-xs sm:text-sm text-slate-900 flex items-center gap-1.5 flex-wrap"><span>${esc(o.title)}</span>${o.isSpontan?`<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-semibold uppercase">${ic('zap','w-3 h-3')}Spontan</span>`:''}</div>
@@ -1237,16 +1332,17 @@
     function renderBoardPage(root) {
       const days = getBoardWeekDays();
       const emps = state.employees.filter(e => isChefScoped(e.ownerChefId));
-      const orders = state.orders.filter(o => isChefScoped(o.chefId) && o.status !== 'Storniert');
+      const empIdSet = new Set(emps.map(e => e.id));
+      const orders = state.orders.filter(o => o.status !== 'Storniert' && (isChefScoped(o.chefId) || (o.assignedIds || []).some(id => empIdSet.has(id))));
       root.innerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
           <div class="flex items-center gap-1.5">
             <button type="button" onclick="ui.boardWeekOffset--; renderApp()" class="w-8 h-8 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 flex items-center justify-center text-slate-600">${ic('chevronLeft','w-4 h-4')}</button>
             <strong class="text-sm font-semibold px-2 tabular">${fmtDate(days[0].iso)} – ${fmtDate(days[6].iso)}</strong>
             <button type="button" onclick="ui.boardWeekOffset++; renderApp()" class="w-8 h-8 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 flex items-center justify-center text-slate-600">${ic('chevronRight','w-4 h-4')}</button>
-            <button type="button" onclick="ui.boardWeekOffset=0; renderApp()" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-600">Diese Woche</button>
+            <button type="button" onclick="ui.boardWeekOffset=0; renderApp()" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-600">${esc(at('thisWeek'))}</button>
           </div>
-          <button type="button" onclick="copyWhatsappWeekPlan()" class="px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold inline-flex items-center gap-1.5">${ic('clipboard','w-3.5 h-3.5')}<span>WhatsApp-Wochenplan kopieren</span></button>
+          <button type="button" onclick="copyWhatsappWeekPlan()" class="px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold inline-flex items-center gap-1.5">${ic('clipboard','w-3.5 h-3.5')}<span>${esc(at('copyWaPlan'))}</span></button>
         </div>
         <div class="surface-card rounded-2xl overflow-hidden">
           <div class="overflow-x-auto">
@@ -1308,11 +1404,11 @@
           <div class="flex items-center gap-3 min-w-0">
             <div class="w-9 h-9 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 flex items-center justify-center shrink-0">${ic('zap','w-4 h-4')}</div>
             <div class="min-w-0">
-              <h2 class="text-sm sm:text-base font-semibold text-slate-900 tracking-tight">Spontan-Aufträge & Sofort-Alarm</h2>
-              <p class="text-xs text-slate-500 mt-0.5">Stehen ganz oben in allen Auftragslisten und benachrichtigen alle aktiven Mitarbeiter per Push.</p>
+              <h2 class="text-sm sm:text-base font-semibold text-slate-900 tracking-tight">${esc(at('spontanHeroTitle'))}</h2>
+              <p class="text-xs text-slate-500 mt-0.5">${esc(at('spontanHeroSub'))}</p>
             </div>
           </div>
-          <button type="button" onclick="openOrderEditorModal(null, null, true)" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors shrink-0">${ic('plus','w-3.5 h-3.5')}<span>Spontan-Auftrag erstellen</span></button>
+          <button type="button" onclick="openOrderEditorModal(null, null, true)" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors shrink-0">${ic('plus','w-3.5 h-3.5')}<span>${esc(at('spontanCreate'))}</span></button>
         </div>
 
         <div class="space-y-6">
@@ -1324,7 +1420,7 @@
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
               ${activeSpontan.map(o => {
                 const fin = calcFinance(o);
-                return `<div class="surface-card rounded-2xl p-5 border-l-4 border-l-amber-500 flex flex-col gap-3">
+                return `<div class="surface-card rounded-2xl p-5 border-s-4 border-s-amber-500 flex flex-col gap-3">
                   <div class="flex justify-between items-start gap-2">
                     <div>
                       <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-semibold uppercase tracking-wide">${ic('zap','w-3 h-3')}<span>Spontan${o.spontanBonus>0?' +' + eur(o.spontanBonus) + '/h':''}</span></span>
@@ -1337,9 +1433,9 @@
                   <div class="pt-3 border-t border-slate-100 flex flex-wrap justify-between items-center gap-2 text-xs tabular">
                     <span>MA-Lohn: <strong class="text-slate-900">${eur(fin.effWorkerRate)}/h</strong> · Plus: <strong class="text-emerald-600">+${eur(fin.profit)}</strong></span>
                     <div class="flex flex-wrap gap-1.5">
-                      <button type="button" onclick="demoteFromSpontan('${esc(o.id)}')" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-medium inline-flex items-center gap-1">${ic('briefcase','w-3.5 h-3.5')}<span>Zurück zu Normal</span></button>
-                      <button type="button" onclick="sendOrderPush('${esc(o.id)}')" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold inline-flex items-center gap-1.5">${ic('bellRing','w-3.5 h-3.5')}<span>Push an alle MA</span></button>
-                      <button type="button" onclick="openOrderDetailModal('${esc(o.id)}')" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white font-medium">Öffnen</button>
+                      <button type="button" onclick="demoteFromSpontan('${esc(o.id)}')" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-medium inline-flex items-center gap-1">${ic('briefcase','w-3.5 h-3.5')}<span>${esc(at('backToNormal'))}</span></button>
+                      <button type="button" onclick="sendOrderPush('${esc(o.id)}')" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold inline-flex items-center gap-1.5">${ic('bellRing','w-3.5 h-3.5')}<span>${esc(at('pushAllEmp'))}</span></button>
+                      <button type="button" onclick="openOrderDetailModal('${esc(o.id)}')" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white font-medium">${esc(at('openBtn'))}</button>
                     </div>
                   </div>
                 </div>`;
@@ -1355,7 +1451,7 @@
                 ${openNormal.map(o => `
                   <div class="py-2.5 flex flex-wrap items-center justify-between gap-2">
                     <div class="tabular"><strong class="text-slate-900 font-semibold">${esc(o.title)}</strong> <span class="text-slate-500">(${fmtDate(o.startDate)} · ${o.assignedIds.length}/${o.neededWorkers} MA)</span></div>
-                    <button type="button" onclick="promoteToSpontan('${esc(o.id)}')" class="px-3 py-1.5 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 font-semibold inline-flex items-center gap-1.5">${ic('zap','w-3.5 h-3.5')}<span>Hochstufen & pushen</span></button>
+                    <button type="button" onclick="promoteToSpontan('${esc(o.id)}')" class="px-3 py-1.5 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 font-semibold inline-flex items-center gap-1.5">${ic('zap','w-3.5 h-3.5')}<span>${esc(at('promoteSpontan'))}</span></button>
                   </div>`).join('')}
               </div>
             </section>` : ''}
@@ -1431,7 +1527,7 @@
           <div class="inline-flex bg-white border border-slate-200 rounded-lg p-0.5 text-xs">
             ${[['alle','Alle'],['offen','Plätze frei'],['voll','Voll']].map(([k,l])=>`<button type="button" onclick="ui.filters.orders.pill='${k}'; renderApp()" class="px-2.5 py-1.5 sm:py-1 rounded-md font-medium ${f.pill===k?'bg-slate-900 text-white':'text-slate-600'}">${l}</button>`).join('')}
           </div>
-          <button type="button" onclick="toggleFilterPanel('orders')" class="px-3 py-2 sm:py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-medium inline-flex items-center gap-1.5">${ic('filter','w-3.5 h-3.5 text-slate-400')}<span>Filter</span>${activeExtra?`<span class="px-1.5 rounded-full bg-slate-900 text-white text-[10px] tabular">${activeExtra}</span>`:''}</button>
+          <button type="button" onclick="toggleFilterPanel('orders')" class="px-3 py-2 sm:py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-medium inline-flex items-center gap-1.5">${ic('filter','w-3.5 h-3.5 text-slate-400')}<span>${esc(at('filterBtn'))}</span>${activeExtra?`<span class="px-1.5 rounded-full bg-slate-900 text-white text-[10px] tabular">${activeExtra}</span>`:''}</button>
           <span id="orders-count" class="ml-auto text-xs text-slate-400 tabular"></span>
         </div>
         ${ui.filterOpen.orders ? `
@@ -1450,7 +1546,7 @@
       const fin = calcFinance(o), st = getOrderStatusBadge(o), phCnt = Object.keys(o.checkinPhotos || {}).length;
       const routes = buildRouteUrls(o);
       return `
-        <div class="surface-card rounded-2xl p-4 sm:p-5 flex flex-col gap-3 transition-shadow hover:shadow-md ${o.isSpontan?'border-l-[3px] border-l-amber-500':''}">
+        <div class="surface-card rounded-2xl p-4 sm:p-5 flex flex-col gap-3 transition-shadow hover:shadow-md ${o.isSpontan?'border-s-[3px] border-s-amber-500':''}">
           <div class="flex items-start justify-between gap-2">
             <div class="min-w-0">
               <div class="flex items-center gap-2 flex-wrap">
@@ -1491,7 +1587,7 @@
           </div>
 
           ${(o.dresscode || o.siteContact || o.briefing) ? `
-            <div class="pl-3 border-l-2 border-slate-200 text-[11px] text-slate-600 space-y-0.5 leading-relaxed">
+            <div class="ps-3 border-s-2 border-slate-200 text-[11px] text-slate-600 space-y-0.5 leading-relaxed">
               ${o.dresscode ? `<div><strong class="text-slate-800">Kleidung:</strong> ${esc(o.dresscode)}</div>` : ''}
               ${o.siteContact ? `<div><strong class="text-slate-800">Kontakt vor Ort:</strong> ${esc(o.siteContact)}</div>` : ''}
               ${o.briefing ? `<div><strong class="text-slate-800">Briefing:</strong> ${esc(o.briefing)}</div>` : ''}
@@ -1507,8 +1603,8 @@
             <div class="text-xs text-slate-500 tabular">Umsatz: <strong class="text-slate-900 font-semibold">${eur(fin.rev)}</strong> · Plus: <strong class="${fin.profit>=0?'text-emerald-600':'text-rose-600'} font-semibold">${fin.profit>=0?'+':''}${eur(fin.profit)}</strong></div>
             <div class="flex gap-1.5">
               ${o.assignedIds.length > 0 ? `<button type="button" onclick="openMessageForOrder('${esc(o.id)}')" title="Nachricht an Team dieses Auftrags" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium inline-flex items-center gap-1">${ic('send','w-3 h-3')}<span>Team</span></button>` : ''}
-              <button type="button" onclick="openOrderEditorModal('${esc(o.id)}')" class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-50">Bearbeiten</button>
-              <button type="button" onclick="openOrderDetailModal('${esc(o.id)}')" class="px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium">Öffnen</button>
+              <button type="button" onclick="openOrderEditorModal('${esc(o.id)}')" class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-50">${esc(at('editBtn'))}</button>
+              <button type="button" onclick="openOrderDetailModal('${esc(o.id)}')" class="px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium">${esc(at('openBtn'))}</button>
             </div>
           </div>
         </div>`;
@@ -1542,7 +1638,7 @@
           <section>
             <div class="flex items-center gap-2 mb-3">
               <span class="w-6 h-6 rounded-md bg-amber-100 text-amber-700 flex items-center justify-center">${ic('zap','w-3.5 h-3.5')}</span>
-              <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-700">Spontan-Aufträge</h2>
+              <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-700">${esc(at('secSpontan'))}</h2>
               <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-semibold tabular">${spontanList.length}</span>
             </div>
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">${spontanList.map(renderAdminOrderCard).join('')}</div>
@@ -1553,7 +1649,7 @@
           <section>
             <div class="flex items-center gap-2 mb-3">
               <span class="w-6 h-6 rounded-md bg-slate-200/80 text-slate-700 flex items-center justify-center">${ic('briefcase','w-3.5 h-3.5')}</span>
-              <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-700">Langfristige Aufträge</h2>
+              <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-700">${esc(at('secRegular'))}</h2>
               <span class="px-2 py-0.5 rounded-full bg-slate-200/80 text-slate-700 text-[11px] font-semibold tabular">${regularList.length}</span>
             </div>
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">${regularList.map(renderAdminOrderCard).join('')}</div>
@@ -1621,7 +1717,7 @@
       const hdr = document.getElementById('map-list-hdr'); if (hdr) hdr.textContent = `${list.length} Aufträge`;
       const body = document.getElementById('map-list-body');
       if (body) body.innerHTML = list.map(o => `
-        <div onclick="${ui.mapMode==='leaflet' ? `flyToMapOrder('${esc(o.id)}')` : `openOrderDetailModal('${esc(o.id)}')`}" class="p-3 rounded-xl border ${o.isSpontan?'border-l-4 border-l-amber-500 border-slate-200':'border-slate-200'} hover:border-slate-400 cursor-pointer space-y-1.5 transition-colors">
+        <div onclick="${ui.mapMode==='leaflet' ? `flyToMapOrder('${esc(o.id)}')` : `openOrderDetailModal('${esc(o.id)}')`}" class="p-3 rounded-xl border ${o.isSpontan?'border-s-4 border-s-amber-500 border-slate-200':'border-slate-200'} hover:border-slate-400 cursor-pointer space-y-1.5 transition-colors">
           <div class="flex justify-between items-center gap-2"><div class="flex items-center gap-2 min-w-0">${o.isSpontan?ic('zap','w-3.5 h-3.5 text-amber-600'):`<span class="w-2 h-2 rounded-full shrink-0" style="background:${esc(o.color)};"></span>`}<span class="text-xs font-semibold truncate text-slate-900">${esc(o.title)}</span></div><span class="text-[11px] font-semibold text-slate-600 shrink-0 tabular">${o.assignedIds.length}/${o.neededWorkers}</span></div>
           <div class="text-[11px] text-slate-500 truncate flex items-center gap-1">${ic('mapPin','w-3 h-3 text-slate-400')}<span class="truncate">${esc(o.address || 'Keine Adresse')}</span></div>
           ${o.address ? `<div class="flex gap-1.5 pt-0.5" onclick="event.stopPropagation()"><a href="https://maps.apple.com/?q=${encodeURIComponent(o.address)}" target="_blank" rel="noopener" class="px-2 py-0.5 rounded border border-slate-200 bg-white hover:bg-slate-50 text-[10px] font-medium text-slate-600 inline-flex items-center gap-1"><span>Apple Karten</span>${ic('external','w-2.5 h-2.5')}</a><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(o.address)}" target="_blank" rel="noopener" class="px-2 py-0.5 rounded border border-slate-200 bg-white hover:bg-slate-50 text-[10px] font-medium text-slate-600 inline-flex items-center gap-1"><span>Google Maps</span>${ic('external','w-2.5 h-2.5')}</a></div>` : ''}
@@ -1634,7 +1730,7 @@
       list.forEach(o => {
         if (!o.lat || !o.lng) return;
         const icon = L.divIcon({ className: '', html: `<div class="custom-pin" style="width:34px;height:34px;background:${o.isSpontan?'#D97706':esc(o.color)};">${o.assignedIds.length}/${o.neededWorkers}</div>`, iconSize: [34, 34], iconAnchor: [17, 17] });
-        const popup = `<div style="min-width:190px;font-family:Inter,sans-serif;"><strong style="font-size:13px;">${esc(o.title)}</strong><div style="font-size:11.5px;color:#64748b;margin:4px 0 8px;">${esc(o.address || 'Keine Adresse')}<br/>Chef: ${esc(getChef(o.chefId).name)}</div><div style="display:flex;gap:6px;flex-wrap:wrap;"><button type="button" onclick="openOrderDetailModal('${esc(o.id)}')" style="background:#0f172a;color:#fff;border:none;padding:6px 10px;border-radius:8px;font-size:11px;font-weight:600;cursor:pointer;">Öffnen</button><a href="https://maps.apple.com/?q=${encodeURIComponent(o.address||'')}" target="_blank" style="background:#f8fafc;color:#0f172a;border:1px solid #e2e8f0;text-decoration:none;padding:6px 9px;border-radius:8px;font-size:11px;font-weight:500;">Apple Karten</a></div></div>`;
+        const popup = `<div style="min-width:190px;font-family:Inter,sans-serif;"><strong style="font-size:13px;">${esc(o.title)}</strong><div style="font-size:11.5px;color:#64748b;margin:4px 0 8px;">${esc(o.address || 'Keine Adresse')}<br/>Chef: ${esc(getChef(o.chefId).name)}</div><div style="display:flex;gap:6px;flex-wrap:wrap;"><button type="button" onclick="openOrderDetailModal('${esc(o.id)}')" style="background:#0f172a;color:#fff;border:none;padding:6px 10px;border-radius:8px;font-size:11px;font-weight:600;cursor:pointer;">${esc(at('openBtn'))}</button><a href="https://maps.apple.com/?q=${encodeURIComponent(o.address||'')}" target="_blank" style="background:#f8fafc;color:#0f172a;border:1px solid #e2e8f0;text-decoration:none;padding:6px 9px;border-radius:8px;font-size:11px;font-weight:500;">Apple Karten</a></div></div>`;
         mainMapMarkers[o.id] = L.marker([o.lat, o.lng], { icon }).addTo(mapInstances.main).bindPopup(popup);
       });
     }
@@ -1664,7 +1760,7 @@
         </div>`;
     }
     function flyToMapOrder(id) { const m = mainMapMarkers[id]; if (m && mapInstances.main) { mapInstances.main.flyTo(m.getLatLng(), 14, { duration: 0.5 }); m.openPopup(); } }
-    function fitAllMapPins() { const ms = Object.values(mainMapMarkers); if (ms.length && mapInstances.main) mapInstances.main.fitBounds(L.featureGroup(ms).getBounds().pad(0.2)); }
+    function fitAllMapPins() { const ms = Object.values(mainMapMarkers); if (ms.length && mapInstances.main) mapInstances.main.fitBounds(L.featureGroup(ms).getBounds().pad(0.2), { maxZoom: 15 }); }
 
     // =========================================================================
     // 6. MITARBEITER-POOL, DOKUMENTE, MAHNWESEN, ZEITEN, KUNDEN, FINANZEN, SYSTEM
@@ -1680,8 +1776,8 @@
           <div class="inline-flex bg-white border border-slate-200 rounded-lg p-0.5 text-xs">
             ${[['alle','Alle'],['aktiv','Aktiv'],['gesperrt','Gesperrt'],['freigegeben','Pool-Sharing']].map(([k,l])=>`<button type="button" onclick="ui.filters.emp.pill='${k}'; renderApp()" class="px-2.5 py-1.5 sm:py-1 rounded-md font-medium ${f.pill===k?'bg-slate-900 text-white':'text-slate-600'}">${l}</button>`).join('')}
           </div>
-          <button type="button" onclick="toggleFilterPanel('emp')" class="px-3 py-2 sm:py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-medium inline-flex items-center gap-1.5">${ic('filter','w-3.5 h-3.5 text-slate-400')}<span>Filter</span>${activeExtra?`<span class="px-1.5 rounded-full bg-slate-900 text-white text-[10px] tabular">${activeExtra}</span>`:''}</button>
-          <button type="button" onclick="openEmpEditorModal(null)" class="ml-auto px-3.5 py-2 sm:py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium inline-flex items-center gap-1.5">${ic('plus','w-3.5 h-3.5')}<span>Mitarbeiter</span></button>
+          <button type="button" onclick="toggleFilterPanel('emp')" class="px-3 py-2 sm:py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-medium inline-flex items-center gap-1.5">${ic('filter','w-3.5 h-3.5 text-slate-400')}<span>${esc(at('filterBtn'))}</span>${activeExtra?`<span class="px-1.5 rounded-full bg-slate-900 text-white text-[10px] tabular">${activeExtra}</span>`:''}</button>
+          <button type="button" onclick="openEmpEditorModal(null)" class="ml-auto px-3.5 py-2 sm:py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium inline-flex items-center gap-1.5">${ic('plus','w-3.5 h-3.5')}<span>${esc(at('addEmp'))}</span></button>
         </div>
         ${ui.filterOpen.emp ? `
           <div class="surface-card rounded-xl p-3.5 mb-4 flex flex-wrap items-center gap-2.5 text-xs">
@@ -1723,7 +1819,7 @@
           <td class="px-4 py-3.5">${missDocs.length === 0 ? '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-medium">Vollständig</span>' : `<span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-medium">Fehlt: ${esc(missDocs.join(', '))}</span>`}</td>
           <td class="px-4 py-3.5"><div class="flex flex-wrap gap-1 mb-1">${(e.skills||[]).slice(0,3).map(s=>`<span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-medium">${esc(s)}</span>`).join('') || '<span class="text-slate-400">–</span>'}</div><div class="text-[11px] text-slate-500">Deutsch: ${esc(e.germanLevel)}</div></td>
           <td class="px-4 py-3.5 tabular"><div>${chefBadge(e.ownerChefId)}</div><div class="text-[11px] text-slate-500 mt-1">${eur(e.hourlyRate)}/h · ${esc(e.contractType)}</div></td>
-          <td class="px-4 py-3.5 text-right whitespace-nowrap space-x-1">${e.userId ? `<button type="button" onclick="openMessageForEmp('${esc(e.id)}')" title="App-Nachricht & Push senden" class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 align-middle">${ic('send','w-3.5 h-3.5')}</button>` : ''}${e.phone ? `<a href="${waHref(e.phone)}" target="_blank" rel="noopener" title="WhatsApp" class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 align-middle">${ic('message','w-3.5 h-3.5')}</a>` : ''}<button type="button" onclick="openEmpEditorModal('${esc(e.id)}')" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 font-medium text-slate-700">Bearbeiten</button></td>
+          <td class="px-4 py-3.5 text-right whitespace-nowrap space-x-1">${e.userId ? `<button type="button" onclick="openMessageForEmp('${esc(e.id)}')" title="App-Nachricht & Push senden" class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 align-middle">${ic('send','w-3.5 h-3.5')}</button>` : ''}${e.phone ? `<a href="${waHref(e.phone)}" target="_blank" rel="noopener" title="WhatsApp" class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 align-middle">${ic('message','w-3.5 h-3.5')}</a>` : ''}<button type="button" onclick="openEmpEditorModal('${esc(e.id)}')" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 font-medium text-slate-700">${esc(at('editBtn'))}</button></td>
         </tr>`;
       }).join('') || '<tr><td colspan="6" class="p-10 text-center text-slate-400">Keine Mitarbeiter gefunden.</td></tr>';
       const mc = document.getElementById('emp-mobile-cards');
@@ -1749,7 +1845,7 @@
             <div class="flex gap-1.5">
               ${e.userId ? `<button type="button" onclick="openMessageForEmp('${esc(e.id)}')" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 inline-flex items-center gap-1">${ic('send','w-3.5 h-3.5')}<span>Nachricht</span></button>` : ''}
               ${e.phone ? `<a href="${waHref(e.phone)}" target="_blank" rel="noopener" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 inline-flex items-center gap-1">${ic('message','w-3.5 h-3.5')}<span>WA</span></a>` : ''}
-              <button type="button" onclick="openEmpEditorModal('${esc(e.id)}')" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white font-medium">Bearbeiten</button>
+              <button type="button" onclick="openEmpEditorModal('${esc(e.id)}')" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white font-medium">${esc(at('editBtn'))}</button>
             </div>
           </div>
         </div>`;
@@ -1858,7 +1954,7 @@
             <div class="flex items-center gap-3 min-w-0">
               <div class="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center shrink-0">${ic('send','w-4 h-4')}</div>
               <div class="min-w-0">
-                <h2 class="font-semibold text-sm sm:text-base text-slate-900 tracking-tight">Nachrichten-Center</h2>
+                <h2 class="font-semibold text-sm sm:text-base text-slate-900 tracking-tight">${esc(at('msgTitle'))}</h2>
                 <p class="text-slate-500 mt-0.5">Sende Infos gezielt an alle Mitarbeiter eines Auftrags, alle die an einem bestimmten Tag arbeiten, einen Chef-Pool oder einzelne Personen.</p>
               </div>
             </div>
@@ -1871,11 +1967,11 @@
                 <label class="block text-slate-700 font-semibold mb-2">1. Empfänger-Filter wählen</label>
                 <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
                   ${[
-                    ['order', 'Nach Auftrag', 'Team Auftrag XY'],
-                    ['date', 'Nach Tag', 'Arbeiten am Tag'],
-                    ['all', 'Alle MA', `${activeWithApp.length} aktiv`],
-                    ['chef', 'Chef-Pool', 'Nach Bereich'],
-                    ['selected', 'Auswahl', `${m.selectedIds.length} gewählt`]
+                    ['order', at('msgModeOrder'), 'Team Auftrag XY'],
+                    ['date', at('msgModeDate'), 'Arbeiten am Tag'],
+                    ['all', at('msgModeAll'), `${activeWithApp.length} aktiv`],
+                    ['chef', at('msgModeChef'), 'Nach Bereich'],
+                    ['selected', at('msgModeSel'), `${m.selectedIds.length} gewählt`]
                   ].map(([k, lbl, sub]) => `
                     <button type="button" onclick="ui.msg.mode='${k}'; renderApp()" class="p-2.5 rounded-xl border text-left transition-colors ${m.mode===k?'bg-slate-900 text-white border-slate-900':'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'}">
                       <div class="font-semibold text-xs truncate">${lbl}</div>
@@ -1958,7 +2054,7 @@
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
                 <div class="sm:col-span-2">
                   <label class="block text-slate-700 font-semibold mb-1">2. Betreff / Titel *</label>
-                  <input id="msg-title" required placeholder="${selectedOrder ? 'Info zu ' + esc(selectedOrder.title) : 'z. B. Treffpunkt-Änderung oder Schicht-Hinweis'}" class="field-input px-3 py-2.5" />
+                  <input id="msg-title" required value="${esc(m.title || '')}" oninput="ui.msg.title=this.value" placeholder="${selectedOrder ? 'Info zu ' + esc(selectedOrder.title) : 'z. B. Treffpunkt-Änderung oder Schicht-Hinweis'}" class="field-input px-3 py-2.5" />
                 </div>
                 <div>
                   <label class="block text-slate-700 font-semibold mb-1">Kategorie</label>
@@ -1972,7 +2068,7 @@
 
               <div>
                 <label class="block text-slate-700 font-semibold mb-1">3. Nachricht *</label>
-                <textarea id="msg-body" rows="4" required placeholder="Schreibe hier die Informationen für die ausgewählten Mitarbeiter..." class="field-input px-3 py-2.5"></textarea>
+                <textarea id="msg-body" rows="4" required oninput="ui.msg.body=this.value" placeholder="Schreibe hier die Informationen für die ausgewählten Mitarbeiter..." class="field-input px-3 py-2.5">${esc(m.body || '')}</textarea>
               </div>
 
               <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
@@ -1988,7 +2084,7 @@
 
             <div class="lg:col-span-5 surface-card rounded-2xl p-5 space-y-3">
               <div class="flex items-center justify-between">
-                <h3 class="font-semibold text-sm text-slate-900">Gesendete Nachrichten</h3>
+                <h3 class="font-semibold text-sm text-slate-900">${esc(at('msgSentHdr'))}</h3>
                 <span class="text-[11px] text-slate-400 tabular">${state.sentMessages.length} Einträge</span>
               </div>
               <div class="divide-y divide-slate-100 max-h-[540px] overflow-y-auto">
@@ -2086,6 +2182,7 @@
               showToast(`Nachricht an ${target.emps.length} Mitarbeiter gesendet.`);
             }
           }
+          ui.msg.title = ''; ui.msg.body = '';
           await loadLiveState();
           renderApp();
         } finally {
@@ -2274,8 +2371,8 @@
             ${[['alle','Alle'],['Ausstehend','Ausstehend'],['Freigegeben','Freigegeben']].map(([k,l])=>`<button type="button" onclick="ui.filters.ts.pill='${k}'; renderApp()" class="px-2.5 py-1.5 sm:py-1 rounded-md font-medium ${f.pill===k?'bg-slate-900 text-white':'text-slate-600'}">${l}</button>`).join('')}
           </div>
           <div class="ml-auto flex flex-wrap gap-1.5">
-            ${state.timesheets.filter(t => t.status === 'Ausstehend' && (!getOrder(t.orderId) || isChefScoped(getOrder(t.orderId).chefId))).length > 0 ? `<button type="button" onclick="approveAllPendingTimesheets()" class="px-3 py-2 sm:py-1.5 rounded-lg border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-semibold inline-flex items-center gap-1.5">${ic('check','w-3.5 h-3.5')}<span>Alle freigeben (${state.timesheets.filter(t => t.status === 'Ausstehend' && (!getOrder(t.orderId) || isChefScoped(getOrder(t.orderId).chefId))).length})</span></button>` : ''}
-            <button type="button" onclick="openTsEditorModal(null)" class="px-3.5 py-2 sm:py-1.5 rounded-lg bg-slate-900 text-white text-xs font-medium inline-flex items-center gap-1.5">${ic('plus','w-3.5 h-3.5')}<span>Zeit erfassen</span></button>
+            ${state.timesheets.filter(t => t.status === 'Ausstehend' && (!getOrder(t.orderId) || isChefScoped(getOrder(t.orderId).chefId))).length > 0 ? `<button type="button" onclick="approveAllPendingTimesheets()" class="px-3 py-2 sm:py-1.5 rounded-lg border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-semibold inline-flex items-center gap-1.5">${ic('check','w-3.5 h-3.5')}<span>${esc(at('approveAll'))} (${state.timesheets.filter(t => t.status === 'Ausstehend' && (!getOrder(t.orderId) || isChefScoped(getOrder(t.orderId).chefId))).length})</span></button>` : ''}
+            <button type="button" onclick="openTsEditorModal(null)" class="px-3.5 py-2 sm:py-1.5 rounded-lg bg-slate-900 text-white text-xs font-medium inline-flex items-center gap-1.5">${ic('plus','w-3.5 h-3.5')}<span>${esc(at('addTs'))}</span></button>
           </div>
         </div>
         <div id="ts-mobile-cards" class="md:hidden space-y-3"></div>
@@ -2308,7 +2405,7 @@
           <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-medium ${t.status==='Freigegeben'?'bg-emerald-50 text-emerald-700':t.status==='Abgelehnt'?'bg-rose-50 text-rose-700':'bg-amber-50 text-amber-800'}">${esc(t.status)}</span></td>
           <td class="px-4 py-3 text-right space-x-1 whitespace-nowrap">
             ${t.status!=='Freigegeben'?`<button type="button" onclick="setTsStatus('${esc(t.id)}','Freigegeben')" title="Freigeben" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white align-middle">${ic('check','w-3.5 h-3.5')}</button>`:''}
-            <button type="button" onclick="openTsEditorModal('${esc(t.id)}')" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 font-medium text-slate-700">Bearbeiten</button>
+            <button type="button" onclick="openTsEditorModal('${esc(t.id)}')" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 font-medium text-slate-700">${esc(at('editBtn'))}</button>
           </td>
         </tr>`;
       }).join('') || '<tr><td colspan="7" class="p-10 text-center text-slate-400">Keine Zeiteinträge vorhanden.</td></tr>';
@@ -2333,7 +2430,7 @@
             </div>
             <div class="flex gap-1.5">
               ${t.status!=='Freigegeben'?`<button type="button" onclick="setTsStatus('${esc(t.id)}','Freigegeben')" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-semibold">Freigeben</button>`:''}
-              <button type="button" onclick="openTsEditorModal('${esc(t.id)}')" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white font-medium text-slate-700">Bearbeiten</button>
+              <button type="button" onclick="openTsEditorModal('${esc(t.id)}')" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white font-medium text-slate-700">${esc(at('editBtn'))}</button>
             </div>
           </div>
         </div>`).join('') || '<div class="surface-card rounded-2xl p-10 text-center text-xs text-slate-400">Keine Zeiteinträge vorhanden.</div>';
@@ -2354,7 +2451,7 @@
         <div class="flex flex-wrap items-center gap-2 mb-4">
           <div class="relative flex-1 sm:flex-none sm:w-56 min-w-[150px]"><span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">${ic('search','w-3.5 h-3.5')}</span><input type="text" value="${esc(f.q)}" oninput="ui.filters.cli.q=this.value; updateClientsGrid()" placeholder="Firma oder Kontakt..." class="field-input pl-8 pr-3 py-2 sm:py-1.5 text-xs" /></div>
           <select onchange="ui.filters.cli.chef=this.value; updateClientsGrid()" class="field-input w-auto px-2.5 py-1.5 text-xs"><option value="">Alle Chefs</option>${state.chefs.map(c=>`<option value="${esc(c.id)}" ${f.chef===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select>
-          <button type="button" onclick="openClientEditorModal(null)" class="ml-auto px-3.5 py-2 sm:py-1.5 rounded-lg bg-slate-900 text-white text-xs font-medium inline-flex items-center gap-1.5">${ic('plus','w-3.5 h-3.5')}<span>Kunde</span></button>
+          <button type="button" onclick="openClientEditorModal(null)" class="ml-auto px-3.5 py-2 sm:py-1.5 rounded-lg bg-slate-900 text-white text-xs font-medium inline-flex items-center gap-1.5">${ic('plus','w-3.5 h-3.5')}<span>${esc(at('addClient'))}</span></button>
         </div>
         <div id="cli-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>`;
       updateClientsGrid();
@@ -2373,7 +2470,7 @@
             <div class="flex items-center gap-1.5">${ic('euro','w-3.5 h-3.5 text-slate-400')}<span>Standard: <strong class="text-slate-900">${eur(c.defaultRate)}/h</strong> · ${c.paymentDays} Tage</span></div>
             ${c.notes?`<div class="text-slate-400 italic">${esc(c.notes)}</div>`:''}
           </div>
-          <div class="pt-3 border-t border-slate-100 flex justify-between items-center mt-auto tabular"><span class="text-xs text-slate-500">${ords.length} Aufträge · <strong class="text-slate-900">${eur(rev)}</strong></span><button type="button" onclick="openClientEditorModal('${esc(c.id)}')" class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-medium hover:bg-slate-50">Bearbeiten</button></div>
+          <div class="pt-3 border-t border-slate-100 flex justify-between items-center mt-auto tabular"><span class="text-xs text-slate-500">${ords.length} Aufträge · <strong class="text-slate-900">${eur(rev)}</strong></span><button type="button" onclick="openClientEditorModal('${esc(c.id)}')" class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-medium hover:bg-slate-50">${esc(at('editBtn'))}</button></div>
         </div>`;
       }).join('') || '<div class="col-span-full surface-card rounded-2xl p-12 text-center text-xs text-slate-400">Keine Kunden gefunden.</div>';
     }
@@ -2401,7 +2498,7 @@
         </div>
         <div class="md:hidden space-y-3 tabular">
           ${list.map(o => { const fin = calcFinance(o, f.basis); return `
-            <div class="surface-card rounded-2xl p-4 text-xs space-y-2.5 ${o.isSpontan?'border-l-4 border-l-amber-500':''}">
+            <div class="surface-card rounded-2xl p-4 text-xs space-y-2.5 ${o.isSpontan?'border-s-4 border-s-amber-500':''}">
               <div class="flex justify-between items-start gap-2">
                 <div><div class="font-semibold text-sm text-slate-900">${esc(o.title)}</div><div class="text-[11px] text-slate-500 mt-0.5">${fmtDate(o.startDate)} · ${fin.totalH} Std.</div></div>
                 ${chefBadge(o.chefId)}
@@ -2424,7 +2521,7 @@
               <td class="px-4 py-3 font-medium text-slate-900">${eur(fin.rev)}</td>
               <td class="px-4 py-3 text-slate-600">${eur(fin.pay)}</td>
               <td class="px-4 py-3 font-semibold ${fin.profit>=0?'text-emerald-600':'text-rose-600'}">${fin.profit>=0?'+':''}${eur(fin.profit)} (${fin.margin.toFixed(0)}%)</td>
-              <td class="px-4 py-3 text-right"><button type="button" onclick="openInvoiceModal('${esc(o.id)}')" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 font-medium text-slate-700">Rechnung</button></td>
+              <td class="px-4 py-3 text-right"><button type="button" onclick="openInvoiceModal('${esc(o.id)}')" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 font-medium text-slate-700">${esc(at('invoiceBtn'))}</button></td>
             </tr>`; }).join('')}</tbody>
         </table></div></div>`;
     }
@@ -2491,7 +2588,7 @@
             </div>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">${state.chefs.map(c => `
               <div class="p-4 rounded-xl border border-slate-200 flex flex-col gap-2.5">
-                <div class="flex items-center justify-between"><div class="flex items-center gap-2.5"><div class="w-9 h-9 rounded-lg text-white font-semibold text-xs flex items-center justify-center" style="background:${esc(c.color)};">${esc(c.initials)}</div><div><div class="font-semibold text-sm text-slate-900">${esc(c.name)}</div><div class="text-[11px] text-slate-500">${esc(c.role)} · ${esc(c.dept)}</div></div></div><button type="button" onclick="openChefEditorModal('${esc(c.id)}')" class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-medium hover:bg-slate-50">Bearbeiten</button></div>
+                <div class="flex items-center justify-between"><div class="flex items-center gap-2.5"><div class="w-9 h-9 rounded-lg text-white font-semibold text-xs flex items-center justify-center" style="background:${esc(c.color)};">${esc(c.initials)}</div><div><div class="font-semibold text-sm text-slate-900">${esc(c.name)}</div><div class="text-[11px] text-slate-500">${esc(c.role)} · ${esc(c.dept)}</div></div></div><button type="button" onclick="openChefEditorModal('${esc(c.id)}')" class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-medium hover:bg-slate-50">${esc(at('editBtn'))}</button></div>
                 ${c.email || c.phone ? `<div class="text-[11px] text-slate-500 truncate">${esc(c.email)} ${c.phone ? '· ' + esc(c.phone) : ''}</div>` : ''}
                 <div class="pt-2 border-t border-slate-100 flex justify-between text-[11px] text-slate-500 tabular"><span><strong class="text-slate-900">${state.employees.filter(e=>e.ownerChefId===c.id).length}</strong> MA im Pool</span><span><strong class="text-slate-900">${state.orders.filter(o=>o.chefId===c.id).length}</strong> Aufträge</span></div>
               </div>`).join('')}</div>
@@ -2534,7 +2631,7 @@
       });
     }
     async function saveSystemSettings() {
-      state.settings.companyName = document.getElementById('sys-cname').value.trim();
+      const cn = document.getElementById('sys-cname').value.trim(); if (!cn) { showToast('Bitte Firmenname angeben.', 'danger'); return; } state.settings.companyName = cn;
       state.settings.companyAddress = document.getElementById('sys-caddr').value.trim();
       await dbSaveSettings(); renderApp(); showToast('Einstellungen gespeichert.');
     }
@@ -2574,7 +2671,8 @@
 
       let funkLogs = [];
       if (tab === 'funk') {
-        const { data } = await sb.from('order_logs').select('*').eq('order_id', o.id).order('created_at', { ascending: false }).limit(50);
+        const { data, error: logErr } = await sb.from('order_logs').select('*').eq('order_id', o.id).order('created_at', { ascending: false }).limit(50);
+        if (logErr) showToast('Wachbuch konnte nicht geladen werden: ' + logErr.message, 'danger');
         funkLogs = data || [];
       }
 
@@ -2593,7 +2691,7 @@
             </div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
-            <button type="button" onclick="openOrderEditorModal('${esc(o.id)}')" class="px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-medium text-slate-700">Bearbeiten</button>
+            <button type="button" onclick="openOrderEditorModal('${esc(o.id)}')" class="px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-medium text-slate-700">${esc(at('editBtn'))}</button>
             <button type="button" onclick="duplicateOrder('${esc(o.id)}')" class="hidden sm:inline-flex px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-medium text-slate-700">Duplizieren</button>
             <button type="button" onclick="confirmDeleteOrder('${esc(o.id)}')" class="px-2.5 py-1.5 rounded-lg border border-rose-200 hover:bg-rose-50 text-rose-600 text-xs font-medium">Löschen</button>
             <button type="button" onclick="closeModal()" class="w-8 h-8 rounded-lg border border-slate-200 flex items-center justify-center text-slate-500 hover:bg-slate-50">${ic('x','w-4 h-4')}</button>
@@ -2627,7 +2725,7 @@
                 </div>`; })()}
                 <div class="p-3.5 rounded-xl bg-white border border-slate-200 flex flex-wrap items-center gap-1.5">
                   <span class="text-[11px] font-medium text-slate-500 mr-1">Schnellaktionen:</span>
-                  <button type="button" onclick="toggleOrderSpontanQuick('${esc(o.id)}')" class="px-2.5 py-1.5 rounded-lg border ${o.isSpontan?'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100':'border-amber-200 bg-amber-50 text-amber-900 hover:bg-amber-100'} font-medium inline-flex items-center gap-1">${o.isSpontan ? ic('briefcase','w-3 h-3') + '<span>Zurück zu Normal</span>' : ic('zap','w-3 h-3') + '<span>Zu Spontan</span>'}</button>
+                  <button type="button" onclick="toggleOrderSpontanQuick('${esc(o.id)}')" class="px-2.5 py-1.5 rounded-lg border ${o.isSpontan?'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100':'border-amber-200 bg-amber-50 text-amber-900 hover:bg-amber-100'} font-medium inline-flex items-center gap-1">${o.isSpontan ? ic('briefcase','w-3 h-3') + `<span>${esc(at('backToNormal'))}</span>` : ic('zap','w-3 h-3') + '<span>Zu Spontan</span>'}</button>
                   ${o.status !== 'Abgeschlossen' ? `<button type="button" onclick="setOrderStatusQuick('${esc(o.id)}','Abgeschlossen')" class="px-2.5 py-1.5 rounded-lg border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-medium inline-flex items-center gap-1">${ic('check','w-3 h-3')}<span>Abschließen</span></button>` : `<button type="button" onclick="setOrderStatusQuick('${esc(o.id)}','Offen')" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-medium">Wieder öffnen</button>`}
                   ${o.status !== 'Storniert' ? `<button type="button" onclick="setOrderStatusQuick('${esc(o.id)}','Storniert')" class="px-2.5 py-1.5 rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50 font-medium">Stornieren</button>` : ''}
                 </div>
@@ -2918,10 +3016,10 @@
               <div class="grid grid-cols-3 gap-2">
                 <div><label class="block text-slate-600 font-medium mb-1">Start</label><input type="time" value="${o.startTime}" onchange="ordEd.startTime=this.value" class="field-input px-2 py-2" /></div>
                 <div><label class="block text-slate-600 font-medium mb-1">Ende</label><input type="time" value="${o.endTime}" onchange="ordEd.endTime=this.value" class="field-input px-2 py-2" /></div>
-                <div><label class="block text-slate-600 font-medium mb-1">Pause (m)</label><input type="number" min="0" value="${o.breakMin}" onchange="ordEd.breakMin=Math.max(0,Number(this.value)||0)" class="field-input px-2 py-2" /></div>
+                <div><label class="block text-slate-600 font-medium mb-1">Pause (m)</label><input type="number" min="0" value="${o.breakMin}" oninput="ordEd.breakMin=Math.max(0,Number(this.value)||0)" class="field-input px-2 py-2" /></div>
               </div>
               <div class="grid grid-cols-2 gap-2">
-                <div><label class="block text-slate-600 font-medium mb-1">Benötigte MA</label><input type="number" min="1" value="${o.neededWorkers}" onchange="ordEd.neededWorkers=Math.max(1,Number(this.value)||1)" class="field-input px-3 py-2" /></div>
+                <div><label class="block text-slate-600 font-medium mb-1">Benötigte MA</label><input type="number" min="1" value="${o.neededWorkers}" oninput="ordEd.neededWorkers=Math.max(1,Number(this.value)||1)" class="field-input px-3 py-2" /></div>
                 <div><label class="block text-slate-600 font-medium mb-1">Farbe</label><div class="flex items-center gap-1.5 pt-2">${COLOR_SWATCHES.slice(0,5).map(c=>`<button type="button" onclick="ordEd.color='${c}';renderOrderEditorModal()" class="w-5 h-5 rounded-full border-2 ${o.color===c?'border-slate-900 scale-110':'border-white shadow'}" style="background:${c};"></button>`).join('')}<input type="color" value="${o.color}" onchange="ordEd.color=this.value" class="w-6 h-6 border-0 bg-transparent cursor-pointer" /></div></div>
               </div>
             </div>
@@ -3120,7 +3218,7 @@
           ` : `
             <div class="space-y-4">
               <div>
-                <div class="flex justify-between items-center mb-2"><label class="font-medium text-slate-700">Dokumente</label><button type="button" onclick="empEd.docs.push({id:'d'+Date.now(),doc_type:'sonstiges',name:'Neues Dokument',status:'Geprüft',expiry:''});renderEmpEditorModal()" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 font-medium inline-flex items-center gap-1">${ic('plus','w-3.5 h-3.5')}<span>Dokument</span></button></div>
+                <div class="flex justify-between items-center mb-2"><label class="font-medium text-slate-700">Dokumente</label><button type="button" onclick="empEd.docs=empEd.docs||[];empEd.docs.push({id:'d'+Date.now(),doc_type:'sonstiges',name:'Neues Dokument',status:'Geprüft',expiry:''});renderEmpEditorModal()" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 font-medium inline-flex items-center gap-1">${ic('plus','w-3.5 h-3.5')}<span>Dokument</span></button></div>
                 <div class="space-y-2">${(e.docs||[]).map((d, i) => `
                   <div class="flex flex-wrap items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200">
                     <input value="${esc(d.name)}" oninput="empEd.docs[${i}].name=this.value" class="field-input px-2.5 py-1.5 flex-1 min-w-[120px]" />
