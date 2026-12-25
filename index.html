@@ -26,15 +26,24 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <style>
     :root { --sb-w: 248px; --sb-c: 68px; }
-    * { -webkit-tap-highlight-color: transparent; }
-    html, body { touch-action: manipulation; overflow-x: hidden; overscroll-behavior-y: contain; }
+    * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+    html {
+      overflow-x: clip;
+      overflow-y: auto;
+      height: auto;
+      touch-action: manipulation;
+    }
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
       font-feature-settings: "cv02", "cv03", "cv04", "cv11";
       background-color: #F6F7F9;
       color: #0F172A;
       min-height: 100dvh;
+      overflow-x: clip;
+      overflow-y: visible;
+      margin: 0;
     }
+    body.modal-open { overflow: hidden; }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
     .safe-top { padding-top: env(safe-area-inset-top); }
@@ -124,8 +133,8 @@
 <body class="antialiased selection:bg-slate-900 selection:text-white">
 
   <!-- ADMIN AUTH GATE -->
-  <div id="admin-auth-screen" class="hidden min-h-[100dvh] flex items-center justify-center p-4 safe-top safe-bottom bg-slate-950">
-    <div class="w-full max-w-[400px] bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden animate-modal">
+  <div id="admin-auth-screen" class="hidden min-h-[100dvh] flex items-start sm:items-center justify-center p-4 py-6 safe-top safe-bottom bg-slate-950 overflow-y-auto">
+    <div class="w-full max-w-[400px] bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden animate-modal my-auto">
       <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between gap-2 border-b border-slate-800">
         <div class="flex items-center gap-3 min-w-0">
           <div class="w-9 h-9 rounded-xl bg-white text-slate-900 flex items-center justify-center font-bold text-xs tracking-tight shrink-0">LA</div>
@@ -164,13 +173,13 @@
           <div class="w-8 h-8 rounded-lg bg-slate-900 text-white flex items-center justify-center font-bold text-xs tracking-tight shrink-0">LA</div>
           <div class="sb-hide truncate">
             <div class="font-semibold text-[13px] text-slate-900 leading-tight tracking-tight">LALA Personalvermittlung</div>
-            <div class="text-[11px] text-slate-400">Admin Console · v8.0</div>
+            <div class="text-[11px] text-slate-400">Admin Console · v8.1</div>
           </div>
         </div>
         <button type="button" onclick="closeMobileSidebar()" class="lg:hidden w-8 h-8 rounded-lg border border-slate-200 text-slate-500 flex items-center justify-center shrink-0"><span data-ic="x"></span></button>
       </div>
 
-      <nav id="sidebar-nav" class="flex-1 overflow-y-auto p-2.5 space-y-0.5"></nav>
+      <nav id="sidebar-nav" class="ios-scroll flex-1 overflow-y-auto p-2.5 space-y-0.5"></nav>
 
       <div class="p-3 border-t border-slate-200 space-y-2 text-xs text-slate-500">
         <div class="sb-hide flex items-center justify-between gap-2 px-1">
@@ -191,13 +200,13 @@
         <div class="h-14 px-3.5 sm:px-6 flex items-center justify-between gap-2">
           <div class="flex items-center gap-2.5 min-w-0">
             <button type="button" onclick="toggleSidebar()" title="Menü" class="w-9 h-9 sm:w-8 sm:h-8 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 flex items-center justify-center text-slate-600 shrink-0 transition-colors"><span data-ic="menu"></span></button>
-            <h1 id="topbar-title" class="font-semibold text-sm text-slate-900 truncate hidden lg:block tracking-tight">Kalender</h1>
+            <h1 id="topbar-title" class="font-semibold text-sm text-slate-900 truncate hidden md:block tracking-tight">Kalender</h1>
           </div>
 
           <div class="flex items-center gap-1.5 min-w-0 flex-1 justify-center max-w-[360px]">
             <div class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 min-w-0 max-w-full">
               <span id="chef-dot" class="w-2 h-2 rounded-full bg-slate-900 shrink-0"></span>
-              <select id="chef-switcher" onchange="selectChef(this.value)" class="bg-transparent text-xs font-medium text-slate-800 focus:outline-none pr-1 cursor-pointer truncate max-w-[130px] sm:max-w-[210px]"></select>
+              <select id="chef-switcher" onchange="selectChef(this.value)" class="bg-transparent text-xs font-medium text-slate-800 focus:outline-none pr-1 cursor-pointer truncate max-w-[120px] sm:max-w-[200px]"></select>
             </div>
             <div id="chef-scope-wrap" class="hidden md:flex items-center bg-slate-100 p-0.5 rounded-lg border border-slate-200 text-[11px] shrink-0">
               <button type="button" id="btn-scope-mine" onclick="setChefScope(true)" class="px-2 py-1 rounded-md font-medium">Mein Bereich</button>
@@ -249,7 +258,7 @@
   </div>
 
   <div id="hover-preview" class="hidden fixed z-[1150] pointer-events-none w-72 bg-slate-900 text-white rounded-xl p-3.5 border border-slate-800 shadow-xl text-xs"></div>
-  <div id="modal-root" class="hidden fixed inset-0 z-[1200] bg-slate-950/50 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-5"></div>
+  <div id="modal-root" class="hidden fixed inset-0 z-[1200] bg-slate-950/50 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-5 overflow-y-auto"></div>
   <div id="toast-container" class="fixed bottom-20 md:bottom-5 right-3.5 left-3.5 sm:left-auto z-[1300] flex flex-col items-end gap-2 pointer-events-none"></div>
 
   <script>
@@ -804,12 +813,14 @@
     function openModal(html, maxW = 'max-w-3xl') {
       hideHover(); clearTimeout(ui.hoverTimer); destroyMap('modal'); destroyMap('editor');
       const root = document.getElementById('modal-root');
-      root.innerHTML = `<div class="ios-scroll bg-white rounded-t-2xl sm:rounded-2xl w-full ${maxW} max-h-[92dvh] sm:max-h-[90dvh] overflow-y-auto shadow-2xl border border-slate-200 animate-modal safe-bottom">${html}</div>`;
+      root.innerHTML = `<div class="ios-scroll bg-white rounded-t-2xl sm:rounded-2xl w-full ${maxW} max-h-[92dvh] sm:max-h-[90dvh] overflow-y-auto shadow-2xl border border-slate-200 animate-modal safe-bottom my-auto">${html}</div>`;
       root.classList.remove('hidden');
+      document.body.classList.add('modal-open');
     }
     function closeModal() {
       hideHover(); clearTimeout(ui.hoverTimer); destroyMap('modal'); destroyMap('editor');
       const root = document.getElementById('modal-root'); root.classList.add('hidden'); root.innerHTML = ''; pendingConfirmAction = null;
+      document.body.classList.remove('modal-open');
     }
     function openConfirmModal(title, desc, fn, btnLabel = 'Löschen') {
       pendingConfirmAction = fn;
@@ -839,10 +850,22 @@
 
     function toggleSidebar() {
       const sbEl = document.getElementById('sidebar'), mw = document.getElementById('main-wrap'), bd = document.getElementById('sb-backdrop');
-      if (window.innerWidth <= 1024) { sbEl.classList.toggle('mobile-open'); bd.classList.toggle('hidden'); }
-      else { ui.sidebarCollapsed = !ui.sidebarCollapsed; sbEl.classList.toggle('collapsed', ui.sidebarCollapsed); mw.classList.toggle('collapsed', ui.sidebarCollapsed); setTimeout(() => { if (mapInstances.main) mapInstances.main.invalidateSize(); }, 220); }
+      if (window.innerWidth <= 1024) {
+        const isOpen = sbEl.classList.toggle('mobile-open');
+        bd.classList.toggle('hidden', !isOpen);
+        document.body.classList.toggle('modal-open', isOpen);
+      } else {
+        ui.sidebarCollapsed = !ui.sidebarCollapsed;
+        sbEl.classList.toggle('collapsed', ui.sidebarCollapsed);
+        mw.classList.toggle('collapsed', ui.sidebarCollapsed);
+        setTimeout(() => { if (mapInstances.main) mapInstances.main.invalidateSize(); }, 220);
+      }
     }
-    function closeMobileSidebar() { document.getElementById('sidebar').classList.remove('mobile-open'); document.getElementById('sb-backdrop').classList.add('hidden'); }
+    function closeMobileSidebar() {
+      document.getElementById('sidebar').classList.remove('mobile-open');
+      document.getElementById('sb-backdrop').classList.add('hidden');
+      if (document.getElementById('modal-root').classList.contains('hidden')) document.body.classList.remove('modal-open');
+    }
     function selectChef(id) { ui.activeChefId = id; renderApp(); }
     function setChefScope(onlyMine) { ui.onlyMyScope = onlyMine; renderApp(); }
     function goAdmin(sec) { ui.sec = sec; closeMobileSidebar(); renderApp(); window.scrollTo({ top: 0 }); }
@@ -2424,7 +2447,7 @@
       }
 
       openModal(`
-        <div class="sticky top-0 z-10 bg-white px-4 sm:px-6 py-4 border-b border-slate-200 flex items-start justify-between gap-2">
+        <div class="sticky top-0 z-10 bg-white px-4 sm:px-6 py-3.5 sm:py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-start justify-between gap-2.5">
           <div class="flex items-start gap-2.5 min-w-0">
             <span class="w-2.5 h-2.5 rounded-full mt-1.5 shrink-0" style="background:${o.isSpontan?'#D97706':esc(o.color)};"></span>
             <div class="min-w-0">
@@ -2606,7 +2629,7 @@
           destroyMap('modal');
           const el = document.getElementById('detail-mini-map');
           if (el && typeof L !== 'undefined' && o.lat && o.lng) {
-            const m = L.map(el).setView([o.lat, o.lng], 14);
+            const m = L.map(el, { tap: false, scrollWheelZoom: false }).setView([o.lat, o.lng], 14);
             addTileLayers(m, false); L.marker([o.lat, o.lng]).addTo(m);
             mapInstances.modal = m; setTimeout(() => m.invalidateSize(), 120);
           }
@@ -2827,7 +2850,7 @@
           destroyMap('editor');
           const el = document.getElementById('editor-mini-map');
           if (el && typeof L !== 'undefined') {
-            const m = L.map(el).setView([o.lat || 50.1109, o.lng || 8.6821], 12);
+            const m = L.map(el, { tap: false, scrollWheelZoom: false }).setView([o.lat || 50.1109, o.lng || 8.6821], 12);
             addTileLayers(m, false);
             editorMarker = L.marker([o.lat || 50.1109, o.lng || 8.6821]).addTo(m);
             m.on('click', ev => {
@@ -3160,13 +3183,18 @@
     }
 
     window.addEventListener('DOMContentLoaded', async () => {
-      hydrateStaticIcons();
-      applyAdmLangDom();
-      if ('serviceWorker' in navigator) { try { await navigator.serviceWorker.register('/sw.js'); } catch (e) {} }
-      if (!IS_LIVE) { document.getElementById('admin-auth-screen').classList.remove('hidden'); showToast('Bitte admin/config.js mit Supabase ausfüllen.', 'warning'); return; }
-      const { data: { session } } = await sb.auth.getSession();
-      if (session?.user && await verifyAdminSession(session.user)) { adminUser = session.user; await loadLiveState(); enterAdminShell(); }
-      else { document.getElementById('admin-auth-screen').classList.remove('hidden'); }
+      try {
+        hydrateStaticIcons();
+        applyAdmLangDom();
+        if ('serviceWorker' in navigator) { try { await navigator.serviceWorker.register('/sw.js'); } catch (e) {} }
+        if (!IS_LIVE) { document.getElementById('admin-auth-screen').classList.remove('hidden'); showToast('Bitte admin/config.js mit Supabase ausfüllen.', 'warning'); return; }
+        const { data: { session } } = await sb.auth.getSession();
+        if (session?.user && await verifyAdminSession(session.user)) { adminUser = session.user; await loadLiveState(); enterAdminShell(); }
+        else { document.getElementById('admin-auth-screen').classList.remove('hidden'); }
+      } catch (err) {
+        document.getElementById('admin-auth-screen').classList.remove('hidden');
+        showToast('Startfehler: ' + (err?.message || err), 'danger');
+      }
     });
   </script>
 </body>

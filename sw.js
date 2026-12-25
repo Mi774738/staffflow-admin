@@ -1,4 +1,4 @@
-// LALA Personalvermittlung v8.0 Service Worker — Web Push (iOS 16.4+ PWA & Android)
+// LALA Personalvermittlung v8.1 Service Worker — Web Push (iOS 16.4+ PWA & Android)
 self.addEventListener('install', (event) => {
   self.skipWaiting();
 });
