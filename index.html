@@ -138,7 +138,7 @@
           <div class="w-8 h-8 rounded-lg bg-slate-900 text-white flex items-center justify-center font-bold text-xs tracking-tight shrink-0">SF</div>
           <div class="sb-hide truncate">
             <div class="font-semibold text-[13px] text-slate-900 leading-tight tracking-tight">StaffFlow</div>
-            <div class="text-[11px] text-slate-400">Admin Console · v7.4</div>
+            <div class="text-[11px] text-slate-400">Admin Console · v7.5</div>
           </div>
         </div>
         <button type="button" onclick="closeMobileSidebar()" class="lg:hidden w-8 h-8 rounded-lg border border-slate-200 text-slate-500 flex items-center justify-center shrink-0"><span data-ic="x"></span></button>
@@ -336,7 +336,7 @@
     async function withLock(fn) { if (actionBusy) return; actionBusy = true; try { return await fn(); } finally { actionBusy = false; } }
 
     let state = {
-      settings: { companyName: 'StaffFlow Personalvermittlung GmbH', companyAddress: 'Frankfurt am Main', companyTaxId: '', vatPct: 19, qualifications: ['§34a Sachkunde', 'Gabelstapler', 'Bau-Erfahrung', 'Reinigung', 'Führerschein B', 'Event/Gastro'] },
+      settings: { companyName: 'StaffFlow Personalvermittlung GmbH', companyAddress: 'Frankfurt am Main', companyTaxId: '', qualifications: ['§34a Sachkunde', 'Gabelstapler', 'Bau-Erfahrung', 'Reinigung', 'Führerschein B', 'Event/Gastro'] },
       chefs: [], clients: [], employees: [], orders: [], timesheets: [], notifications: []
     };
     let adminUser = null;
@@ -382,7 +382,7 @@
       if (sRes.data) {
         state.settings = {
           companyName: sRes.data.company_name, companyAddress: sRes.data.company_address,
-          companyTaxId: sRes.data.company_tax_id || '', vatPct: Number(sRes.data.vat_pct) || 19,
+          companyTaxId: sRes.data.company_tax_id || '',
           qualifications: sRes.data.qualifications || []
         };
       }
@@ -411,6 +411,9 @@
         signatureData: t.signature_data || '', signedBy: t.signed_by || '', signedAt: t.signed_at || ''
       }));
       state.notifications = noRes.data || [];
+      if (noRes.error || (orRes.data && orRes.data.length > 0 && !('briefing' in orRes.data[0]))) {
+        showToast('Datenbank-Upgrade v7.3 fehlt im Projekt staffflow-live! Bitte SQL dort im SQL Editor ausführen.', 'danger');
+      }
     }
 
     async function refreshAdminLive() {
@@ -463,7 +466,7 @@
     }
     async function dbSaveSettings() {
       const s = state.settings;
-      const { error } = await sb.from('app_settings').upsert({ id: 1, company_name: s.companyName, company_address: s.companyAddress, company_tax_id: s.companyTaxId || '', ag_cost_pct: 0, vat_pct: s.vatPct, qualifications: s.qualifications });
+      const { error } = await sb.from('app_settings').upsert({ id: 1, company_name: s.companyName, company_address: s.companyAddress, company_tax_id: s.companyTaxId || '', ag_cost_pct: 0, vat_pct: 0, qualifications: s.qualifications });
       if (error) { showToast('DB-Fehler: ' + error.message, 'danger'); return false; }
       return true;
     }
@@ -1424,47 +1427,18 @@
     function renderDocsReviewPage(root) {
       const f = ui.filters.docs, allItems = [];
       state.employees.filter(e => isChefScoped(e.ownerChefId)).forEach(e => { (e.docs || []).forEach((d, idx) => allItems.push({ emp: e, doc: d, idx })); });
-      const shown = allItems.filter(it => {
-        if (f.pill !== 'Alle' && it.doc.status !== f.pill) return false;
-        if (f.q.trim() && !(getEmpName(it.emp).toLowerCase().includes(f.q.toLowerCase()) || (it.doc.name||'').toLowerCase().includes(f.q.toLowerCase()))) return false;
-        return true;
-      });
       const incompleteEmps = state.employees.filter(e => isChefScoped(e.ownerChefId) && empMissingDocs(e).length > 0);
 
       root.innerHTML = `
         <div class="space-y-5">
           <div class="flex flex-wrap items-center gap-2">
-            <div class="relative w-56"><span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">${ic('search','w-3.5 h-3.5')}</span><input type="text" value="${esc(f.q)}" oninput="ui.filters.docs.q=this.value; renderApp()" placeholder="Mitarbeiter oder Dokument..." class="field-input pl-8 pr-3 py-2 sm:py-1.5 text-xs" /></div>
+            <div class="relative w-56"><span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">${ic('search','w-3.5 h-3.5')}</span><input type="text" value="${esc(f.q)}" oninput="ui.filters.docs.q=this.value; updateDocsGrid()" placeholder="Mitarbeiter oder Dokument..." class="field-input pl-8 pr-3 py-2 sm:py-1.5 text-xs" /></div>
             <div class="inline-flex bg-white border border-slate-200 rounded-lg p-0.5 text-xs overflow-x-auto">
               ${['Eingereicht','Geprüft','Abgelehnt','Alle'].map(st => `<button type="button" onclick="ui.filters.docs.pill='${st}'; renderApp()" class="px-3 py-1.5 sm:py-1 rounded-md font-medium tabular ${f.pill===st?'bg-slate-900 text-white':'text-slate-600'}">${st} (${st==='Alle'?allItems.length:allItems.filter(x=>x.doc.status===st).length})</button>`).join('')}
             </div>
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            ${shown.map(it => {
-              const d = it.doc, e = it.emp;
-              const badge = d.status==='Geprüft'?'bg-emerald-50 text-emerald-700 border-emerald-200':d.status==='Eingereicht'?'bg-blue-50 text-blue-700 border-blue-200':'bg-rose-50 text-rose-700 border-rose-200';
-              return `
-                <div class="surface-card rounded-2xl p-4 flex flex-col gap-3 text-xs">
-                  <div class="flex justify-between items-start gap-2">
-                    <div><div class="font-semibold text-sm text-slate-900">${esc(d.name)}</div><div class="text-slate-500 mt-0.5">${esc(getEmpName(e))}</div></div>
-                    <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold border ${badge}">${esc(d.status)}</span>
-                  </div>
-                  ${d.file_data && d.file_data.startsWith('data:image')
-                    ? `<img src="${d.file_data}" onclick="openPhotoPreviewModal('${esc(d.name)} – ${esc(getEmpName(e))}', this.src)" alt="${esc(d.name)}" class="w-full h-40 object-cover rounded-xl border border-slate-200 cursor-zoom-in bg-slate-50" />`
-                    : `<div class="h-24 rounded-xl bg-slate-50 border border-dashed border-slate-200 flex items-center justify-center text-slate-400">${d.file_name ? esc(d.file_name) : 'Kein Bild hinterlegt'}</div>`}
-                  <div class="text-[11px] text-slate-600 space-y-0.5 tabular">
-                    ${d.number_val ? `<div>Nummer: <strong class="text-slate-900">${esc(d.number_val)}</strong></div>` : ''}
-                    ${d.expiry ? `<div>Gültig bis: <strong class="text-slate-900">${fmtDate(d.expiry)}</strong></div>` : ''}
-                    ${d.note ? `<div class="text-rose-600">Hinweis: ${esc(d.note)}</div>` : ''}
-                  </div>
-                  <div class="flex gap-2 mt-auto pt-2.5 border-t border-slate-100">
-                    <button type="button" onclick="reviewEmployeeDoc('${esc(e.id)}', ${it.idx}, 'Geprüft')" class="flex-1 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold inline-flex items-center justify-center gap-1">${ic('check','w-3.5 h-3.5')}<span>Freigeben</span></button>
-                    <button type="button" onclick="rejectEmployeeDocPrompt('${esc(e.id)}', ${it.idx})" class="flex-1 py-2 rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50 font-semibold inline-flex items-center justify-center gap-1">${ic('x','w-3.5 h-3.5')}<span>Ablehnen</span></button>
-                  </div>
-                </div>`;
-            }).join('') || '<div class="col-span-full surface-card rounded-2xl p-12 text-center text-xs text-slate-400">Keine Dokumente in diesem Filter.</div>'}
-          </div>
+          <div id="docs-review-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
 
           ${incompleteEmps.length > 0 ? `
             <div class="surface-card rounded-2xl p-5 text-xs">
@@ -1481,6 +1455,41 @@
               </div>
             </div>` : ''}
         </div>`;
+      updateDocsGrid();
+    }
+
+    function updateDocsGrid() {
+      const grid = document.getElementById('docs-review-grid'); if (!grid) return;
+      const f = ui.filters.docs, q = f.q.trim().toLowerCase(), allItems = [];
+      state.employees.filter(e => isChefScoped(e.ownerChefId)).forEach(e => { (e.docs || []).forEach((d, idx) => allItems.push({ emp: e, doc: d, idx })); });
+      const shown = allItems.filter(it => {
+        if (f.pill !== 'Alle' && it.doc.status !== f.pill) return false;
+        if (q && !(getEmpName(it.emp).toLowerCase().includes(q) || (it.doc.name||'').toLowerCase().includes(q))) return false;
+        return true;
+      });
+      grid.innerHTML = shown.map(it => {
+        const d = it.doc, e = it.emp;
+        const badge = d.status==='Geprüft'?'bg-emerald-50 text-emerald-700 border-emerald-200':d.status==='Eingereicht'?'bg-blue-50 text-blue-700 border-blue-200':'bg-rose-50 text-rose-700 border-rose-200';
+        return `
+          <div class="surface-card rounded-2xl p-4 flex flex-col gap-3 text-xs">
+            <div class="flex justify-between items-start gap-2">
+              <div><div class="font-semibold text-sm text-slate-900">${esc(d.name)}</div><div class="text-slate-500 mt-0.5">${esc(getEmpName(e))}</div></div>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold border ${badge}">${esc(d.status)}</span>
+            </div>
+            ${d.file_data && d.file_data.startsWith('data:image')
+              ? `<img src="${d.file_data}" data-title="${esc(d.name)} – ${esc(getEmpName(e))}" onclick="openPhotoPreviewModal(this.dataset.title, this.src)" alt="${esc(d.name)}" class="w-full h-40 object-cover rounded-xl border border-slate-200 cursor-zoom-in bg-slate-50" />`
+              : `<div class="h-24 rounded-xl bg-slate-50 border border-dashed border-slate-200 flex items-center justify-center text-slate-400">${d.file_name ? esc(d.file_name) : 'Kein Bild hinterlegt'}</div>`}
+            <div class="text-[11px] text-slate-600 space-y-0.5 tabular">
+              ${d.number_val ? `<div>Nummer: <strong class="text-slate-900">${esc(d.number_val)}</strong></div>` : ''}
+              ${d.expiry ? `<div>Gültig bis: <strong class="text-slate-900">${fmtDate(d.expiry)}</strong></div>` : ''}
+              ${d.note ? `<div class="text-rose-600">Hinweis: ${esc(d.note)}</div>` : ''}
+            </div>
+            <div class="flex gap-2 mt-auto pt-2.5 border-t border-slate-100">
+              <button type="button" onclick="reviewEmployeeDoc('${esc(e.id)}', ${it.idx}, 'Geprüft')" class="flex-1 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold inline-flex items-center justify-center gap-1">${ic('check','w-3.5 h-3.5')}<span>Freigeben</span></button>
+              <button type="button" onclick="rejectEmployeeDocPrompt('${esc(e.id)}', ${it.idx})" class="flex-1 py-2 rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50 font-semibold inline-flex items-center justify-center gap-1">${ic('x','w-3.5 h-3.5')}<span>Ablehnen</span></button>
+            </div>
+          </div>`;
+      }).join('') || '<div class="col-span-full surface-card rounded-2xl p-12 text-center text-xs text-slate-400">Keine Dokumente in diesem Filter.</div>';
     }
 
     function openPhotoPreviewModal(title, src) {
@@ -1727,7 +1736,7 @@
 
     function openInvoiceModal(oid) {
       const o = getOrder(oid); if (!o) return;
-      const fin = calcFinance(o, ui.filters.fin.basis), vat = fin.rev * (state.settings.vatPct / 100);
+      const fin = calcFinance(o, ui.filters.fin.basis);
       const signedTs = state.timesheets.find(t => t.orderId === o.id && t.signatureData);
       openModal(`
         <div id="print-area" class="p-6 sm:p-7 text-xs tabular">
@@ -1736,12 +1745,10 @@
             <div class="text-right"><strong class="text-base">RECHNUNG</strong><div class="text-slate-500 mt-0.5">${fmtDate(todayIso())}</div></div>
           </div>
           <div class="mb-5"><strong class="text-sm">${esc(getClient(o.clientId).name)}</strong><div class="text-slate-500 mt-0.5">${esc(o.title)} · ${esc(o.address)}</div></div>
-          <div class="space-y-1.5 border-t border-slate-200 pt-3">
+          <div class="space-y-2 border-t border-slate-200 pt-3">
             <div class="flex justify-between"><span>Dienstleistung (${fin.totalH} Std. × ${eur(o.clientRate)}):</span><strong>${eur(fin.baseRev)}</strong></div>
             ${fin.bonus > 0 ? `<div class="flex justify-between"><span>Pauschale / Zuschlag:</span><strong>${eur(fin.bonus)}</strong></div>` : ''}
-            <div class="flex justify-between border-t border-slate-100 pt-1.5"><span>Zwischensumme Netto:</span><strong>${eur(fin.rev)}</strong></div>
-            <div class="flex justify-between"><span>${state.settings.vatPct}% MwSt.:</span><span>${eur(vat)}</span></div>
-            <div class="flex justify-between text-base font-bold border-t border-slate-900 pt-2"><span>Gesamtbetrag:</span><span>${eur(fin.rev + vat)}</span></div>
+            <div class="flex justify-between text-base font-bold border-t border-slate-900 pt-2.5"><span>Gesamtbetrag:</span><span>${eur(fin.rev)}</span></div>
           </div>
           ${signedTs ? `<div class="mt-6 pt-4 border-t border-slate-200"><div class="text-[11px] font-medium text-slate-600 mb-1.5">Leistungsnachweis digital unterschrieben von ${esc(signedTs.signedBy || 'Kunde')}:</div><img src="${signedTs.signatureData}" class="h-20 object-contain border border-slate-200 rounded-lg p-1 bg-slate-50" /></div>` : ''}
         </div>
@@ -1785,11 +1792,10 @@
           </div>
 
           <div class="surface-card rounded-2xl p-5 text-xs">
-            <h2 class="font-semibold text-sm text-slate-900 mb-3">Firmendaten, MwSt. & Backup</h2>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+            <h2 class="font-semibold text-sm text-slate-900 mb-3">Firmendaten & Backup</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
               <div><label class="block text-slate-600 font-medium mb-1">Firmenname</label><input id="sys-cname" value="${esc(s.companyName)}" class="field-input px-3 py-2" /></div>
               <div><label class="block text-slate-600 font-medium mb-1">Adresse</label><input id="sys-caddr" value="${esc(s.companyAddress)}" class="field-input px-3 py-2" /></div>
-              <div><label class="block text-slate-600 font-medium mb-1">MwSt. (%)</label><input id="sys-vat" type="number" value="${s.vatPct}" class="field-input px-3 py-2" /></div>
             </div>
             <div class="flex flex-wrap justify-between gap-2 pt-3 border-t border-slate-100">
               <div class="flex gap-2">
@@ -1816,7 +1822,6 @@
     async function saveSystemSettings() {
       state.settings.companyName = document.getElementById('sys-cname').value.trim();
       state.settings.companyAddress = document.getElementById('sys-caddr').value.trim();
-      state.settings.vatPct = Math.max(0, Number(document.getElementById('sys-vat').value) || 19);
       await dbSaveSettings(); renderApp(); showToast('Einstellungen gespeichert.');
     }
     function exportJSON() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' })); a.download = `StaffFlow_Backup_${todayIso()}.json`; a.click(); }
@@ -1976,7 +1981,7 @@
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 ${photoEntries.map(([eid, ph]) => `
                   <div class="border border-slate-200 rounded-xl overflow-hidden bg-white">
-                    <img src="${ph.data_url}" onclick="openPhotoPreviewModal('Einsatzfoto – ${esc(getEmpName(getEmp(eid)))}', this.src)" class="w-full h-48 object-cover cursor-zoom-in bg-slate-100" />
+                    <img src="${ph.data_url}" data-title="Einsatzfoto – ${esc(getEmpName(getEmp(eid)))}" onclick="openPhotoPreviewModal(this.dataset.title, this.src)" class="w-full h-48 object-cover cursor-zoom-in bg-slate-100" />
                     <div class="p-3 space-y-1 tabular">
                       <div class="flex justify-between items-center"><strong class="text-slate-900">${esc(getEmpName(getEmp(eid)))}</strong><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold border ${ph.gps_ok?'bg-emerald-50 text-emerald-700 border-emerald-200':'bg-amber-50 text-amber-800 border-amber-200'}">${ph.distance_m!=null ? `GPS: ${ph.distance_m} m` : 'Ohne GPS'}</span></div>
                       <div class="text-[11px] text-slate-400">Gesendet: ${fmtDateTime(ph.uploaded_at)}</div>
@@ -2116,17 +2121,43 @@
       });
     }
 
+    const LAST_RATES_KEY = 'staffflow_last_order_rates_v1';
+    function getSavedOrderRates() {
+      try {
+        const raw = localStorage.getItem(LAST_RATES_KEY);
+        if (raw) {
+          const p = JSON.parse(raw);
+          if (typeof p.workerRate === 'number' && !isNaN(p.workerRate)) {
+            return {
+              workerRate: p.workerRate,
+              clientRate: (typeof p.clientRate === 'number' && !isNaN(p.clientRate)) ? p.clientRate : 28
+            };
+          }
+        }
+      } catch (e) {}
+      // Geraeteuebergreifender Fallback: zuletzt angelegter Auftrag aus Supabase
+      if (state.orders.length > 0) {
+        const latest = [...state.orders].sort((a, b) => String(b.id).localeCompare(String(a.id)))[0];
+        if (latest) return { workerRate: Number(latest.workerRate) || 16, clientRate: Number(latest.clientRate) || 28 };
+      }
+      return { workerRate: 16, clientRate: 28 };
+    }
+    function saveLastOrderRates(workerRate, clientRate) {
+      try { localStorage.setItem(LAST_RATES_KEY, JSON.stringify({ workerRate: Number(workerRate) || 0, clientRate: Number(clientRate) || 0 })); } catch (e) {}
+    }
+
     let ordEd = null, ordEdTab = 'basis', editorMarker = null, addrTimer = null, addrReqId = 0;
     function openOrderEditorModal(oid, presetDate = null, presetSpontan = false) {
       const o = oid ? getOrder(oid) : null;
       const defChef = ui.activeChefId !== 'all' ? ui.activeChefId : (state.chefs[0]?.id || 'chef-1');
       const dStart = presetDate || todayIso();
+      const savedRates = getSavedOrderRates();
       ordEd = o ? JSON.parse(JSON.stringify(o)) : {
         id: null, title: '', clientId: '', chefId: defChef, status: 'Offen', color: presetSpontan ? '#D97706' : '#0F172A',
         startDate: dStart, endDate: dStart, startTime: '08:00', endTime: '16:30', breakMin: 30, neededWorkers: 2,
         address: '', lat: 50.1109, lng: 8.6821, requiredSkills: [], minGerman: 'B1', assignedIds: [], sickIds: [], waitlistIds: [], checkinPhotos: {},
         requirePhoto: true, isSpontan: presetSpontan, spontanBonus: presetSpontan ? 2 : 0, briefing: '',
-        clientRate: 28, workerRate: 16, fixedBonus: 0, adminNotes: ''
+        clientRate: savedRates.clientRate, workerRate: savedRates.workerRate, fixedBonus: 0, adminNotes: ''
       };
       ordEdTab = 'basis'; renderOrderEditorModal();
     }
@@ -2188,9 +2219,9 @@
           ` : `
             <div class="space-y-4">
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div><label class="block text-slate-600 font-medium mb-1">Kundensatz (€/h)</label><input type="number" min="0" step="0.5" value="${o.clientRate}" oninput="ordEd.clientRate=Math.max(0,Number(this.value)||0);updateOrderEditorLiveCalc()" class="field-input px-3 py-2" /></div>
-                <div><label class="block text-slate-600 font-medium mb-1">MA-Lohn (€/h)</label><input type="number" min="0" step="0.5" value="${o.workerRate}" oninput="ordEd.workerRate=Math.max(0,Number(this.value)||0);updateOrderEditorLiveCalc()" class="field-input px-3 py-2" /></div>
-                <div><label class="block text-slate-600 font-medium mb-1">Zuschlag/Fest (€)</label><input type="number" value="${o.fixedBonus||0}" oninput="ordEd.fixedBonus=Number(this.value)||0;updateOrderEditorLiveCalc()" class="field-input px-3 py-2" /></div>
+                <div><label class="block text-slate-600 font-medium mb-1">Kundensatz (€/h)</label><input type="number" min="0" step="0.25" value="${o.clientRate}" oninput="ordEd.clientRate=Math.max(0,Number(this.value)||0);updateOrderEditorLiveCalc()" class="field-input px-3 py-2" /></div>
+                <div><label class="block text-slate-600 font-medium mb-1">MA-Lohn / Gehalt (€/h)</label><input type="number" min="0" step="0.25" value="${o.workerRate}" oninput="ordEd.workerRate=Math.max(0,Number(this.value)||0);updateOrderEditorLiveCalc()" class="field-input px-3 py-2" /><div class="text-[10px] text-slate-400 mt-1">Wird automatisch für den nächsten Auftrag gemerkt.</div></div>
+                <div><label class="block text-slate-600 font-medium mb-1">Zuschlag/Fest (€)</label><input type="number" step="0.5" value="${o.fixedBonus||0}" oninput="ordEd.fixedBonus=Number(this.value)||0;updateOrderEditorLiveCalc()" class="field-input px-3 py-2" /></div>
               </div>
               <div id="oe-live-calc" class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap justify-between items-center gap-2"></div>
               <div><label class="block text-slate-600 font-medium mb-1">Einsatz-Briefing (sichtbar für Mitarbeiter)</label><textarea rows="2" oninput="ordEd.briefing=this.value" class="field-input px-3 py-2">${esc(o.briefing||'')}</textarea></div>
@@ -2279,6 +2310,7 @@
         const doPush = document.getElementById('oe-auto-push')?.checked;
         const isEdit = Boolean(ordEd.id), payload = { ...JSON.parse(JSON.stringify(ordEd)), id: ordEd.id || ('ord-' + Date.now()) };
         if (!await dbUpsertOrder(payload)) return;
+        saveLastOrderRates(payload.workerRate, payload.clientRate);
         if (isEdit) Object.assign(getOrder(payload.id), payload); else state.orders.push(payload);
         closeModal(); renderApp(); showToast('Auftrag gespeichert.');
         if (doPush) sendOrderPush(payload.id);
@@ -2448,7 +2480,7 @@
     async function submitClientEditor(ev, id) {
       ev.preventDefault();
       await withLock(async () => {
-        const p = { id: id || 'cli-' + Date.now(), name: document.getElementById('ce-name').value.trim(), chefId: document.getElementById('ce-chef').value, contact: document.getElementById('ce-cont').value.trim(), phone: document.getElementById('ce-phone').value.trim(), email: document.getElementById('ce-email').value.trim(), defaultRate: Math.max(0, Number(document.getElementById('ce-rate').value) || 26), paymentDays: Math.max(0, Number(document.getElementById('ce-days').value) || 14), address: document.getElementById('ce-addr').value.trim(), notes: document.getElementById('ce-note').value.trim() };
+        const p = { id: id || 'cli-' + Date.now(), name: document.getElementById('ce-name').value.trim(), chefId: document.getElementById('ce-chef').value, contact: document.getElementById('ce-cont').value.trim(), phone: document.getElementById('ce-phone').value.trim(), email: document.getElementById('ce-email').value.trim(), defaultRate: Math.max(0, parseFloat(document.getElementById('ce-rate').value) || 0), paymentDays: Math.max(0, parseInt(document.getElementById('ce-days').value, 10) || 0), address: document.getElementById('ce-addr').value.trim(), notes: document.getElementById('ce-note').value.trim() };
         if (!await dbUpsertClient(p)) return;
         if (id) Object.assign(getClient(id), p); else state.clients.push(p);
         closeModal(); renderApp(); showToast('Kunde gespeichert.');
