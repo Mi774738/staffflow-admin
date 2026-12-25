@@ -38,6 +38,8 @@
     ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
     .safe-top { padding-top: env(safe-area-inset-top); }
     .safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     .tabular { font-variant-numeric: tabular-nums; }
     .surface-card {
       background: #FFFFFF;
@@ -138,7 +140,7 @@
           <div class="w-8 h-8 rounded-lg bg-slate-900 text-white flex items-center justify-center font-bold text-xs tracking-tight shrink-0">SF</div>
           <div class="sb-hide truncate">
             <div class="font-semibold text-[13px] text-slate-900 leading-tight tracking-tight">StaffFlow</div>
-            <div class="text-[11px] text-slate-400">Admin Console · v7.5</div>
+            <div class="text-[11px] text-slate-400">Admin Console · v7.6</div>
           </div>
         </div>
         <button type="button" onclick="closeMobileSidebar()" class="lg:hidden w-8 h-8 rounded-lg border border-slate-200 text-slate-500 flex items-center justify-center shrink-0"><span data-ic="x"></span></button>
@@ -166,7 +168,7 @@
           <div class="flex items-center gap-1.5 min-w-0 flex-1 justify-center max-w-[360px]">
             <div class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 min-w-0 max-w-full">
               <span id="chef-dot" class="w-2 h-2 rounded-full bg-slate-900 shrink-0"></span>
-              <select id="chef-switcher" onchange="selectChef(this.value)" class="bg-transparent text-xs font-medium text-slate-800 focus:outline-none pr-1 cursor-pointer truncate max-w-[155px] sm:max-w-[210px]"></select>
+              <select id="chef-switcher" onchange="selectChef(this.value)" class="bg-transparent text-xs font-medium text-slate-800 focus:outline-none pr-1 cursor-pointer truncate max-w-[130px] sm:max-w-[210px]"></select>
             </div>
             <div id="chef-scope-wrap" class="hidden md:flex items-center bg-slate-100 p-0.5 rounded-lg border border-slate-200 text-[11px] shrink-0">
               <button type="button" id="btn-scope-mine" onclick="setChefScope(true)" class="px-2 py-1 rounded-md font-medium">Mein Bereich</button>
@@ -175,7 +177,7 @@
           </div>
 
           <div class="flex items-center gap-1.5 shrink-0">
-            <button id="btn-adm-refresh" type="button" onclick="refreshAdminLive()" title="Aktualisieren" class="hidden w-9 h-9 sm:w-8 sm:h-8 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 flex items-center justify-center text-slate-600 transition-colors"><span data-ic="refresh"></span></button>
+            <button id="btn-adm-refresh" type="button" onclick="refreshAdminLive()" title="Aktualisieren" class="hidden sm:flex w-8 h-8 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 items-center justify-center text-slate-600 transition-colors"><span data-ic="refresh"></span></button>
 
             <button type="button" onclick="enableAdminPush()" title="Admin Push aktivieren" class="hidden md:inline-flex h-8 px-2.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium items-center gap-1.5 transition-colors">
               <span data-ic="bellRing"></span><span id="btn-adm-push-txt">Push</span>
@@ -197,20 +199,23 @@
         </div>
       </header>
 
-      <div id="adm-ios-banner" class="hidden bg-slate-900 text-slate-100 px-4 py-2.5 text-xs flex items-center justify-between gap-2 border-b border-slate-800">
-        <span><strong>iPhone Admin-Push:</strong> In Safari auf <strong>Teilen</strong> tippen und <strong>„Zum Home-Bildschirm“</strong> wählen, dann über das SF-Admin-Icon öffnen.</span>
-        <button type="button" onclick="sessionStorage.setItem('sf_adm_ios','1');this.parentElement.classList.add('hidden')" class="text-slate-400 hover:text-white w-8 h-8 flex items-center justify-center shrink-0"><span data-ic="x"></span></button>
+      <div id="adm-ios-banner" class="hidden bg-slate-900 text-slate-100 px-3.5 py-2.5 text-xs flex items-center justify-between gap-2 border-b border-slate-800">
+        <div class="leading-snug min-w-0"><strong>iPhone-Push einrichten:</strong> Erst als App speichern.</div>
+        <div class="flex items-center gap-1 shrink-0">
+          <button type="button" onclick="openIosPushGuideModal()" class="px-2.5 py-1 rounded-md bg-white text-slate-900 font-semibold text-[11px]">Anleitung</button>
+          <button type="button" onclick="sessionStorage.setItem('sf_adm_ios','1');this.parentElement.parentElement.classList.add('hidden')" class="text-slate-400 hover:text-white w-7 h-7 flex items-center justify-center"><span data-ic="x"></span></button>
+        </div>
       </div>
 
       <main id="app-content" class="flex-1 p-3.5 sm:p-6 max-w-[1520px] w-full mx-auto"></main>
     </div>
 
     <nav class="md:hidden fixed bottom-0 left-0 right-0 z-[1020] bg-white/95 backdrop-blur-md border-t border-slate-200 grid grid-cols-5 safe-bottom">
-      <button type="button" onclick="goAdmin('calendar')" id="mb-calendar" class="py-2 min-h-[58px] flex flex-col items-center justify-center gap-1 text-[10px] font-medium"><span data-ic="calendar"></span><span>Kalender</span></button>
-      <button type="button" onclick="goAdmin('spontan')" id="mb-spontan" class="py-2 min-h-[58px] flex flex-col items-center justify-center gap-1 text-[10px] font-medium"><span data-ic="zap"></span><span>Spontan</span></button>
-      <button type="button" onclick="goAdmin('docs')" id="mb-docs" class="py-2 min-h-[58px] flex flex-col items-center justify-center gap-1 text-[10px] font-medium"><span data-ic="fileText"></span><span>Dokumente</span></button>
-      <button type="button" onclick="goAdmin('warnings')" id="mb-warnings" class="py-2 min-h-[58px] flex flex-col items-center justify-center gap-1 text-[10px] font-medium"><span data-ic="alertTriangle"></span><span>Mahnwesen</span></button>
-      <button type="button" onclick="toggleSidebar()" id="mb-more" class="py-2 min-h-[58px] flex flex-col items-center justify-center gap-1 text-[10px] font-medium text-slate-400"><span data-ic="menu"></span><span>Menü</span></button>
+      <button type="button" onclick="goAdmin('calendar')" id="mb-calendar" class="relative py-2 min-h-[58px] flex flex-col items-center justify-center gap-1 text-[10px] font-medium"><span data-ic="calendar"></span><span>Start</span></button>
+      <button type="button" onclick="goAdmin('current')" id="mb-orders" class="relative py-2 min-h-[58px] flex flex-col items-center justify-center gap-1 text-[10px] font-medium"><span data-ic="briefcase"></span><span>Aufträge</span></button>
+      <button type="button" onclick="goAdmin('spontan')" id="mb-spontan" class="relative py-2 min-h-[58px] flex flex-col items-center justify-center gap-1 text-[10px] font-medium"><span data-ic="zap"></span><span>Spontan</span><span id="mb-spontan-cnt" class="hidden absolute top-1.5 right-3 min-w-[16px] h-4 px-1 rounded-full bg-amber-600 text-white text-[9px] font-semibold flex items-center justify-center tabular">0</span></button>
+      <button type="button" onclick="goAdmin('employees')" id="mb-employees" class="relative py-2 min-h-[58px] flex flex-col items-center justify-center gap-1 text-[10px] font-medium"><span data-ic="users"></span><span>Team</span><span id="mb-team-dot" class="hidden absolute top-2 right-4 w-2 h-2 rounded-full bg-rose-600"></span></button>
+      <button type="button" onclick="toggleSidebar()" id="mb-more" class="relative py-2 min-h-[58px] flex flex-col items-center justify-center gap-1 text-[10px] font-medium text-slate-400"><span data-ic="menu"></span><span>Menü</span><span id="mb-more-dot" class="hidden absolute top-2 right-4 w-2 h-2 rounded-full bg-rose-600"></span></button>
     </nav>
   </div>
 
@@ -522,10 +527,44 @@
         }} catch (e) {}
       }
     }
+    function openIosPushGuideModal() {
+      const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      const perm = ('Notification' in window) ? Notification.permission : 'unsupported';
+      openModal(`
+        <div class="p-5 sm:p-6 text-xs space-y-4">
+          <div class="flex justify-between items-start gap-2 border-b border-slate-100 pb-3">
+            <div><h3 class="font-semibold text-sm text-slate-900">iPhone & Android Push-Benachrichtigungen</h3><p class="text-slate-500 mt-0.5">Apple erlaubt Push-Meldungen nur über das Home-Bildschirm-Icon (nicht im normalen Safari-Tab).</p></div>
+            <button type="button" onclick="closeModal()" class="w-8 h-8 rounded-lg border border-slate-200 flex items-center justify-center text-slate-500 shrink-0">${ic('x','w-4 h-4')}</button>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5 text-[11px]">
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><div class="text-slate-500">App-Modus (Home-Screen)</div><div class="font-semibold mt-0.5 ${isStandalone?'text-emerald-700':'text-rose-600'}">${isStandalone ? 'Aktiv' : 'Noch im Browser-Tab'}</div></div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><div class="text-slate-500">Push-Berechtigung</div><div class="font-semibold mt-0.5 ${perm==='granted'?'text-emerald-700':'text-amber-700'}">${perm==='granted'?'Erlaubt':perm==='denied'?'Blockiert (iOS Settings)':'Noch nicht erteilt'}</div></div>
+          </div>
+          ${isIos && !isStandalone ? `
+            <ol class="space-y-2.5 text-slate-700 list-decimal pl-4 leading-relaxed">
+              <li>Tippe in Safari unten rechts auf das Menü <strong>(…)</strong> und dort ganz oben auf <strong>„Teilen“</strong>.</li>
+              <li>Scrolle im Teilen-Menü nach unten und tippe auf <strong>„Zum Home-Bildschirm“</strong> → <strong>„Hinzufügen“</strong>.</li>
+              <li>Schließe Safari und öffne das neue <strong>SF Admin</strong>-Icon direkt auf deinem Home-Bildschirm.</li>
+              <li>Tippe dort im Menü auf <strong>Push aktivieren</strong> → <strong>Erlauben</strong>.</li>
+            </ol>` : `
+            <div class="text-slate-600 leading-relaxed">Falls du Benachrichtigungen vorher abgelehnt hast: Öffne auf dem iPhone <strong>Einstellungen → Apps → SF Admin → Mitteilungen</strong> und schalte Mitteilungen ein.</div>`}
+          <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-lg border border-slate-200 font-medium">Schließen</button>
+            ${(!isIos || isStandalone) ? `<button type="button" onclick="closeModal(); enableAdminPush();" class="px-4 py-2 rounded-lg bg-slate-900 text-white font-semibold">Jetzt aktivieren</button>` : ''}
+          </div>
+        </div>`, 'max-w-md');
+    }
+
     async function enableAdminPush() {
-      if (!('Notification' in window) || !('serviceWorker' in navigator) || !('PushManager' in window)) { showToast('Auf dem iPhone zuerst über Safari → „Zum Home-Bildschirm“ speichern.', 'warning'); return; }
+      const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      if ((isIos && !isStandalone) || !('Notification' in window) || !('serviceWorker' in navigator) || !('PushManager' in window)) {
+        openIosPushGuideModal();
+        return;
+      }
       const perm = await Notification.requestPermission();
-      if (perm !== 'granted') { showToast('Benachrichtigungen abgelehnt', 'danger'); return; }
+      if (perm !== 'granted') { openIosPushGuideModal(); return; }
       try {
         const reg = await navigator.serviceWorker.ready;
         let sub = await reg.pushManager.getSubscription();
@@ -535,7 +574,8 @@
         if (error) throw error;
         const l = document.getElementById('btn-adm-push-txt'), s = document.getElementById('btn-sb-push');
         if (l) l.textContent = 'Push aktiv'; if (s) s.innerHTML = ic('bellRing','w-3.5 h-3.5') + '<span>Push aktiv</span>';
-        showToast('Admin-Push aktiviert.');
+        showToast('Admin-Push aktiviert. Sende Test-Push...');
+        await sendPushNotification('test_self', 'StaffFlow Admin-Push aktiv', 'Benachrichtigungen auf diesem Gerät funktionieren.', 'admin');
       } catch (err) { showToast('Push-Fehler: ' + (err.message || err), 'danger'); }
     }
     async function sendPushNotification(type, title, message, target_role, extra = {}) {
@@ -692,12 +732,20 @@
       document.getElementById('btn-scope-mine').className = ui.onlyMyScope ? 'px-2 py-1 rounded-md font-semibold bg-white text-slate-900 shadow-sm' : 'px-2 py-1 rounded-md font-medium text-slate-500';
       document.getElementById('btn-scope-all').className = !ui.onlyMyScope ? 'px-2 py-1 rounded-md font-semibold bg-white text-slate-900 shadow-sm' : 'px-2 py-1 rounded-md font-medium text-slate-500';
 
-      const mbMap = { calendar: 'mb-calendar', spontan: 'mb-spontan', docs: 'mb-docs', warnings: 'mb-warnings' };
-      ['mb-calendar', 'mb-spontan', 'mb-docs', 'mb-warnings'].forEach(id => {
+      const mbMap = { calendar: 'mb-calendar', current: 'mb-orders', upcoming: 'mb-orders', spontan: 'mb-spontan', employees: 'mb-employees' };
+      ['mb-calendar', 'mb-orders', 'mb-spontan', 'mb-employees'].forEach(id => {
         const el = document.getElementById(id); if (!el) return;
         const active = mbMap[ui.sec] === id;
-        el.className = `py-2 min-h-[58px] flex flex-col items-center justify-center gap-1 text-[10px] ${active ? 'font-semibold text-slate-900' : 'font-medium text-slate-400'}`;
+        el.className = `relative py-2 min-h-[58px] flex flex-col items-center justify-center gap-1 text-[10px] ${active ? 'font-semibold text-slate-900' : 'font-medium text-slate-400'}`;
       });
+      const spEl = document.getElementById('mb-spontan-cnt');
+      const spCnt = state.orders.filter(o => isChefScoped(o.chefId) && o.isSpontan && o.status !== 'Abgeschlossen' && o.status !== 'Storniert').length;
+      if (spEl) { spEl.textContent = spCnt; spEl.classList.toggle('hidden', spCnt === 0); }
+      const moreDot = document.getElementById('mb-more-dot');
+      const hasMenuTasks = getPendingDocsList().length > 0 || state.timesheets.some(t => t.status === 'Ausstehend');
+      if (moreDot) moreDot.classList.toggle('hidden', !hasMenuTasks);
+      const teamDot = document.getElementById('mb-team-dot');
+      if (teamDot) teamDot.classList.toggle('hidden', !state.employees.some(e => isChefScoped(e.ownerChefId) && e.status === 'Gesperrt'));
     }
 
     function updateBell() {
@@ -833,7 +881,7 @@
               </div>` : ''}
           </div>` : ''}
 
-        <div id="cal-kpis" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-5"></div>
+        <div id="cal-kpis" class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4 mb-4 sm:mb-5"></div>
 
         <div class="flex flex-wrap items-center gap-2 mb-3.5">
           <div class="relative flex-1 sm:flex-none sm:w-52 min-w-[150px]">
@@ -893,24 +941,24 @@
 
       const kpi = document.getElementById('cal-kpis');
       if (kpi) kpi.innerHTML = `
-        <div class="surface-card rounded-2xl p-4">
-          <div class="flex items-center justify-between text-xs text-slate-500 font-medium"><span>Umsatz (${ui.filters.fin.basis==='ist'?'Ist':'Soll'})</span><span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center">${ic('euro','w-3.5 h-3.5')}</span></div>
-          <div class="text-xl font-bold text-slate-900 mt-2 tabular tracking-tight">${eur(sumRev)}</div>
+        <div class="surface-card rounded-xl sm:rounded-2xl p-3 sm:p-4">
+          <div class="flex items-center justify-between text-[11px] sm:text-xs text-slate-500 font-medium"><span>Umsatz (${ui.filters.fin.basis==='ist'?'Ist':'Soll'})</span><span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center">${ic('euro','w-3.5 h-3.5')}</span></div>
+          <div class="text-lg sm:text-xl font-bold text-slate-900 mt-1 sm:mt-2 tabular tracking-tight">${eur(sumRev)}</div>
           <div class="text-[11px] text-slate-400 mt-0.5 tabular">${orders.length} Aufträge gesamt</div>
         </div>
-        <div class="surface-card rounded-2xl p-4">
-          <div class="flex items-center justify-between text-xs text-slate-500 font-medium"><span>Netto-Plus</span><span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">${ic('activity','w-3.5 h-3.5')}</span></div>
-          <div class="text-xl font-bold ${sumProfit>=0?'text-emerald-600':'text-rose-600'} mt-2 tabular tracking-tight">${sumProfit>=0?'+':''}${eur(sumProfit)}</div>
+        <div class="surface-card rounded-xl sm:rounded-2xl p-3 sm:p-4">
+          <div class="flex items-center justify-between text-[11px] sm:text-xs text-slate-500 font-medium"><span>Netto-Plus</span><span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">${ic('activity','w-3.5 h-3.5')}</span></div>
+          <div class="text-lg sm:text-xl font-bold ${sumProfit>=0?'text-emerald-600':'text-rose-600'} mt-1 sm:mt-2 tabular tracking-tight">${sumProfit>=0?'+':''}${eur(sumProfit)}</div>
           <div class="text-[11px] text-slate-400 mt-0.5">Umsatz minus MA-Lohn</div>
         </div>
-        <div class="surface-card rounded-2xl p-4">
-          <div class="flex items-center justify-between text-xs text-slate-500 font-medium"><span>Offene Plätze</span><span class="w-7 h-7 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">${ic('users','w-3.5 h-3.5')}</span></div>
-          <div class="text-xl font-bold ${openSlots>0?'text-amber-600':'text-slate-900'} mt-2 tabular tracking-tight">${openSlots} frei</div>
+        <div class="surface-card rounded-xl sm:rounded-2xl p-3 sm:p-4">
+          <div class="flex items-center justify-between text-[11px] sm:text-xs text-slate-500 font-medium"><span>Offene Plätze</span><span class="w-7 h-7 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">${ic('users','w-3.5 h-3.5')}</span></div>
+          <div class="text-lg sm:text-xl font-bold ${openSlots>0?'text-amber-600':'text-slate-900'} mt-1 sm:mt-2 tabular tracking-tight">${openSlots} frei</div>
           <div class="text-[11px] text-slate-400 mt-0.5 tabular">${running.length} laufen heute</div>
         </div>
-        <div class="surface-card rounded-2xl p-4">
-          <div class="flex items-center justify-between text-xs text-slate-500 font-medium"><span>Einsatz-Fotos heute</span><span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center">${ic('camera','w-3.5 h-3.5')}</span></div>
-          <div class="text-xl font-bold text-slate-900 mt-2 tabular tracking-tight">${photosDone} / ${photosExpected}</div>
+        <div class="surface-card rounded-xl sm:rounded-2xl p-3 sm:p-4">
+          <div class="flex items-center justify-between text-[11px] sm:text-xs text-slate-500 font-medium"><span>Einsatz-Fotos heute</span><span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center">${ic('camera','w-3.5 h-3.5')}</span></div>
+          <div class="text-lg sm:text-xl font-bold text-slate-900 mt-1 sm:mt-2 tabular tracking-tight">${photosDone} / ${photosExpected}</div>
           <div class="text-[11px] text-slate-400 mt-0.5">Vor-Ort-Nachweise</div>
         </div>`;
 
@@ -1389,7 +1437,8 @@
             <select onchange="ui.filters.emp.minGerman=this.value; renderApp()" class="field-input w-auto px-2.5 py-1.5"><option value="">Deutsch: Alle</option>${GERMAN_LEVELS.map(g=>`<option value="${g.code}" ${f.minGerman===g.code?'selected':''}>Mind. ${g.code}</option>`).join('')}</select>
             <button type="button" onclick="ui.filters.emp={q:'',pill:'alle',chef:'',skill:'',minGerman:''}; renderApp()" class="ml-auto text-slate-500 font-medium">Zurücksetzen</button>
           </div>` : ''}
-        <div class="surface-card rounded-2xl overflow-hidden"><div class="overflow-x-auto"><table class="w-full text-left text-xs min-w-[780px]">
+        <div id="emp-mobile-cards" class="md:hidden space-y-3"></div>
+        <div class="hidden md:block surface-card rounded-2xl overflow-hidden"><div class="overflow-x-auto"><table class="w-full text-left text-xs min-w-[780px]">
           <thead class="bg-slate-50 border-b border-slate-200 text-[11px] text-slate-500 uppercase tracking-wider"><tr><th class="px-4 py-3 font-semibold">Mitarbeiter</th><th class="px-4 py-3 font-semibold">Score & Mahnungen</th><th class="px-4 py-3 font-semibold">Dokumente</th><th class="px-4 py-3 font-semibold">Qualifikationen</th><th class="px-4 py-3 font-semibold">Lohn & Pool</th><th class="px-4 py-3 text-right font-semibold">Aktion</th></tr></thead>
           <tbody id="emp-tbody" class="divide-y divide-slate-100"></tbody>
         </table></div></div>`;
@@ -1422,6 +1471,33 @@
           <td class="px-4 py-3.5 text-right whitespace-nowrap space-x-1">${e.phone ? `<a href="${waHref(e.phone)}" target="_blank" rel="noopener" title="WhatsApp" class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 align-middle">${ic('message','w-3.5 h-3.5')}</a>` : ''}<button type="button" onclick="openEmpEditorModal('${esc(e.id)}')" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 font-medium text-slate-700">Bearbeiten</button></td>
         </tr>`;
       }).join('') || '<tr><td colspan="6" class="p-10 text-center text-slate-400">Keine Mitarbeiter gefunden.</td></tr>';
+      const mc = document.getElementById('emp-mobile-cards');
+      if (mc) mc.innerHTML = list.map(e => {
+        const score = calcReliabilityScore(e), missDocs = empMissingDocs(e);
+        const scoreCls = score >= 80 ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : score >= 55 ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-rose-50 text-rose-700 border-rose-200';
+        return `<div class="surface-card rounded-2xl p-4 text-xs space-y-3">
+          <div class="flex justify-between items-start gap-2">
+            <div>
+              <div class="font-semibold text-sm text-slate-900 flex items-center gap-1.5">${esc(getEmpName(e))} ${e.status!=='Aktiv'?`<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[10px] font-semibold">${esc(e.status)}</span>`:''}</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">${esc(e.location || '–')} · ${esc(e.phone || '–')}</div>
+            </div>
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold border tabular ${scoreCls}">${score}%</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            ${chefBadge(e.ownerChefId)}
+            <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[11px] tabular">${eur(e.hourlyRate)}/h</span>
+            <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[11px]">Deutsch ${esc(e.germanLevel)}</span>
+            ${missDocs.length === 0 ? '<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px]">Dokus OK</span>' : `<span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[11px]">Fehlt: ${esc(missDocs.join(', '))}</span>`}
+          </div>
+          <div class="pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
+            <span class="text-[11px] text-slate-500 tabular">Mahnungen: ${e.warningsSmall}/3 · ${e.warningsMajor}/1</span>
+            <div class="flex gap-1.5">
+              ${e.phone ? `<a href="${waHref(e.phone)}" target="_blank" rel="noopener" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 inline-flex items-center gap-1">${ic('message','w-3.5 h-3.5')}<span>WhatsApp</span></a>` : ''}
+              <button type="button" onclick="openEmpEditorModal('${esc(e.id)}')" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white font-medium">Bearbeiten</button>
+            </div>
+          </div>
+        </div>`;
+      }).join('') || '<div class="surface-card rounded-2xl p-10 text-center text-xs text-slate-400">Keine Mitarbeiter gefunden.</div>';
     }
 
     function renderDocsReviewPage(root) {
@@ -1605,7 +1681,8 @@
           </div>
           <button type="button" onclick="openTsEditorModal(null)" class="ml-auto px-3.5 py-2 sm:py-1.5 rounded-lg bg-slate-900 text-white text-xs font-medium inline-flex items-center gap-1.5">${ic('plus','w-3.5 h-3.5')}<span>Zeit erfassen</span></button>
         </div>
-        <div class="surface-card rounded-2xl overflow-hidden"><div class="overflow-x-auto"><table class="w-full text-left text-xs min-w-[760px]">
+        <div id="ts-mobile-cards" class="md:hidden space-y-3"></div>
+        <div class="hidden md:block surface-card rounded-2xl overflow-hidden"><div class="overflow-x-auto"><table class="w-full text-left text-xs min-w-[760px]">
           <thead class="bg-slate-50 border-b border-slate-200 text-[11px] text-slate-500 uppercase tracking-wider"><tr><th class="px-4 py-3 font-semibold">Datum</th><th class="px-4 py-3 font-semibold">Mitarbeiter</th><th class="px-4 py-3 font-semibold">Auftrag</th><th class="px-4 py-3 font-semibold">Zeit & Std.</th><th class="px-4 py-3 font-semibold">GPS & Signatur</th><th class="px-4 py-3 font-semibold">Status</th><th class="px-4 py-3 text-right font-semibold">Aktion</th></tr></thead>
           <tbody id="ts-tbody" class="divide-y divide-slate-100"></tbody>
         </table></div></div>`;
@@ -1638,6 +1715,31 @@
           </td>
         </tr>`;
       }).join('') || '<tr><td colspan="7" class="p-10 text-center text-slate-400">Keine Zeiteinträge vorhanden.</td></tr>';
+      const tmc = document.getElementById('ts-mobile-cards');
+      if (tmc) tmc.innerHTML = list.map(t => `
+        <div class="surface-card rounded-2xl p-4 text-xs space-y-2.5 tabular">
+          <div class="flex justify-between items-start gap-2">
+            <div>
+              <div class="font-semibold text-sm text-slate-900">${esc(getEmpName(getEmp(t.empId)))}</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">${esc(getOrder(t.orderId)?.title || 'Kein Auftrag')}</div>
+            </div>
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-medium ${t.status==='Freigegeben'?'bg-emerald-50 text-emerald-700':t.status==='Abgelehnt'?'bg-rose-50 text-rose-700':'bg-amber-50 text-amber-800'}">${esc(t.status)}</span>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 text-slate-600">
+            <span>${fmtDate(t.date)} · ${esc(t.checkIn)}–${esc(t.checkOut)}</span>
+            <strong class="text-slate-900 text-sm">${t.hours} h</strong>
+          </div>
+          <div class="pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5">
+              ${t.gpsStatus==='ok'?`<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px]">GPS ${t.gpsDistanceM!=null?t.gpsDistanceM+'m':'OK'}</span>`:t.gpsStatus==='fern'?`<span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-[10px]">GPS Fern</span>`:''}
+              ${t.signatureData ? `<button type="button" onclick="openSignatureViewModal('${esc(t.id)}')" class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200 text-[10px] font-medium inline-flex items-center gap-1">${ic('pen','w-3 h-3')}<span>Signatur</span></button>` : ''}
+            </div>
+            <div class="flex gap-1.5">
+              ${t.status!=='Freigegeben'?`<button type="button" onclick="setTsStatus('${esc(t.id)}','Freigegeben')" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-semibold">Freigeben</button>`:''}
+              <button type="button" onclick="openTsEditorModal('${esc(t.id)}')" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white font-medium text-slate-700">Bearbeiten</button>
+            </div>
+          </div>
+        </div>`).join('') || '<div class="surface-card rounded-2xl p-10 text-center text-xs text-slate-400">Keine Zeiteinträge vorhanden.</div>';
     }
     function openSignatureViewModal(tsId) {
       const t = state.timesheets.find(x => x.id === tsId); if (!t?.signatureData) return;
@@ -1700,7 +1802,22 @@
           <div class="surface-card rounded-2xl p-4"><div class="text-xs text-slate-500 font-medium">MA-Lohnkosten (direkt)</div><div class="text-xl font-bold text-slate-900 mt-1.5">${eur(totPay)}</div></div>
           <div class="surface-card rounded-2xl p-4"><div class="text-xs text-slate-500 font-medium">Netto-Plus / Marge</div><div class="text-xl font-bold ${totProf>=0?'text-emerald-600':'text-rose-600'} mt-1.5">${totProf>=0?'+':''}${eur(totProf)}</div></div>
         </div>
-        <div class="surface-card rounded-2xl overflow-hidden"><div class="overflow-x-auto"><table class="w-full text-left text-xs min-w-[640px]">
+        <div class="md:hidden space-y-3 tabular">
+          ${list.map(o => { const fin = calcFinance(o, f.basis); return `
+            <div class="surface-card rounded-2xl p-4 text-xs space-y-2.5 ${o.isSpontan?'border-l-4 border-l-amber-500':''}">
+              <div class="flex justify-between items-start gap-2">
+                <div><div class="font-semibold text-sm text-slate-900">${esc(o.title)}</div><div class="text-[11px] text-slate-500 mt-0.5">${fmtDate(o.startDate)} · ${fin.totalH} Std.</div></div>
+                ${chefBadge(o.chefId)}
+              </div>
+              <div class="grid grid-cols-3 gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 text-center">
+                <div><div class="text-[10px] text-slate-500">Umsatz</div><div class="font-semibold text-slate-900">${eur(fin.rev)}</div></div>
+                <div><div class="text-[10px] text-slate-500">MA-Lohn</div><div class="font-semibold text-slate-700">${eur(fin.pay)}</div></div>
+                <div><div class="text-[10px] text-slate-500">Plus</div><div class="font-bold ${fin.profit>=0?'text-emerald-600':'text-rose-600'}">${fin.profit>=0?'+':''}${eur(fin.profit)}</div></div>
+              </div>
+              <button type="button" onclick="openInvoiceModal('${esc(o.id)}')" class="w-full py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 font-medium text-slate-800">Rechnung öffnen</button>
+            </div>`; }).join('') || '<div class="surface-card rounded-2xl p-10 text-center text-xs text-slate-400">Keine Aufträge vorhanden.</div>'}
+        </div>
+        <div class="hidden md:block surface-card rounded-2xl overflow-hidden"><div class="overflow-x-auto"><table class="w-full text-left text-xs min-w-[640px]">
           <thead class="bg-slate-50 border-b border-slate-200 text-[11px] text-slate-500 uppercase tracking-wider"><tr><th class="px-4 py-3 font-semibold">Auftrag</th><th class="px-4 py-3 font-semibold">Chef</th><th class="px-4 py-3 font-semibold">Std.</th><th class="px-4 py-3 font-semibold">Umsatz</th><th class="px-4 py-3 font-semibold">MA-Lohn</th><th class="px-4 py-3 font-semibold">Netto-Plus</th><th class="px-4 py-3 text-right font-semibold">Rechnung</th></tr></thead>
           <tbody class="divide-y divide-slate-100 tabular">${list.map(o => { const fin = calcFinance(o, f.basis); return `
             <tr class="hover:bg-slate-50/70">
