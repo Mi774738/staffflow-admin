@@ -472,7 +472,7 @@
           <div class="w-8 h-8 rounded-lg brand-mark text-white flex items-center justify-center font-bold text-xs tracking-tight shrink-0">LA</div>
           <div class="sb-hide truncate">
             <div class="sb-brand-title font-semibold text-[13px] leading-tight tracking-tight">LALA Personalvermittlung</div>
-            <div class="sb-brand-sub text-[10px] font-medium">Admin Console · v9.2</div>
+            <div class="sb-brand-sub text-[10px] font-medium">Admin Console · v9.3</div>
           </div>
         </div>
         <button type="button" onclick="closeMobileSidebar()" class="sb-mob-btn lg:hidden w-8 h-8 rounded-lg border flex items-center justify-center shrink-0"><span data-ic="x"></span></button>
@@ -1000,7 +1000,7 @@
       state.notifications = noRes.data || [];
       state.sentMessages = sentRes.data || [];
       if (noRes.error || (orRes.data && orRes.data.length > 0 && (!('briefing' in orRes.data[0]) || !('is_preannounce' in orRes.data[0]) || !('extra_info' in orRes.data[0]) || !('extras' in orRes.data[0])))) {
-        showToast('Datenbank-Upgrade v9.2 fehlt im Supabase-Projekt! Bitte supabase/lala-v9.2-upgrade.sql im SQL Editor ausführen.', 'danger');
+        showToast('Datenbank-Upgrade v9.3 fehlt im Supabase-Projekt! Bitte supabase/lala-v9.3-upgrade.sql im SQL Editor ausführen.', 'danger');
       }
     }
 
@@ -1021,10 +1021,11 @@
         is_spontan: Boolean(o.isSpontan), spontan_bonus: Number(o.spontanBonus || 0), is_preannounce: Boolean(o.isPreannounce), preannounce_hint: o.preannounceHint || '', enrolled_ids: o.enrolledIds || [], callout_active: Boolean(o.calloutActive), callout_date: o.calloutDate || null, callout_time: o.calloutTime || '', callout_note: o.calloutNote || '', callout_responses: o.calloutResponses || {}, meeting_point: o.meetingPoint || '', dresscode: o.dresscode || '', site_contact: o.siteContact || '', extra_info: o.extraInfo || '', briefing: o.briefing || '', extras: normalizeOrderExtras(o.extras), admin_notes: o.adminNotes || ''
       });
       if (error) {
-        if (String(error.message || '').includes('extras')) {
-          showToast('Spalte "extras" fehlt in Supabase! Bitte supabase/lala-v8.6-upgrade.sql im SQL Editor ausführen.', 'danger');
+        const em = String(error.message || '');
+        if (em.includes('extras') || em.includes('is_preannounce') || em.includes('extra_info')) {
+          showToast('Neue Datenbank-Spalten fehlen in Supabase! Bitte supabase/lala-v9.3-upgrade.sql im SQL Editor ausführen.', 'danger');
         } else {
-          showToast('DB-Fehler: ' + error.message, 'danger');
+          showToast('DB-Fehler: ' + em, 'danger');
         }
         return false;
       }
@@ -3617,7 +3618,7 @@
               </div>
             </div>`;
           })()
-          ` : tab === 'team' ? `
+          : tab === 'team' ? `
             <div class="space-y-5">
               <div>
                 <div class="flex flex-wrap justify-between items-center gap-2 mb-2.5">
@@ -4790,7 +4791,8 @@ Bitte nach dem Login sicher aufbewahren.`;
         hydrateStaticIcons();
         applyAdmLangDom();
         if ('serviceWorker' in navigator) { try { await navigator.serviceWorker.register('/sw.js'); } catch (e) {} }
-        if (!IS_LIVE) { document.getElementById('admin-auth-screen').classList.remove('hidden'); showToast('Bitte admin/config.js mit Supabase ausfüllen.', 'warning'); return; }
+        window.__lalaBooted = true;
+        if (!IS_LIVE || !sb) { document.getElementById('admin-auth-screen').classList.remove('hidden'); setAdmThemeColor('#020617'); showToast(!window.supabase ? 'Supabase-Bibliothek konnte nicht geladen werden (Internet/Adblocker prüfen).' : 'Bitte admin/config.js mit Supabase ausfüllen.', 'warning'); return; }
         const { data: { session } } = await sb.auth.getSession();
         if (session?.user && await verifyAdminSession(session.user)) { adminUser = session.user; await loadLiveState(); enterAdminShell(); }
         else { document.getElementById('admin-auth-screen').classList.remove('hidden'); setAdmThemeColor('#020617'); }
@@ -4799,6 +4801,29 @@ Bitte nach dem Login sicher aufbewahren.`;
         showToast('Startfehler: ' + (err?.message || err), 'danger');
       }
     });
+  </script>
+  <script>
+    (function(){
+      var lastErr = '';
+      window.addEventListener('error', function(e){
+        if (e && e.message) lastErr = e.message + (e.lineno ? ' (Zeile ' + e.lineno + ')' : '');
+      });
+      window.addEventListener('unhandledrejection', function(e){
+        if (e && e.reason) lastErr = String(e.reason.message || e.reason);
+      });
+      setTimeout(function(){
+        var auth = document.getElementById('admin-auth-screen');
+        var shell = document.getElementById('admin-shell');
+        if (auth && shell && auth.classList.contains('hidden') && shell.classList.contains('hidden')) {
+          auth.classList.remove('hidden');
+          var errBox = document.getElementById('adm-login-err');
+          if (errBox) {
+            errBox.textContent = 'Startproblem erkannt: ' + (lastErr || 'App konnte nicht initialisiert werden. Bitte Seite mit Strg+Shift+R neu laden.');
+            errBox.classList.remove('hidden');
+          }
+        }
+      }, 3000);
+    })();
   </script>
 </body>
 </html>
