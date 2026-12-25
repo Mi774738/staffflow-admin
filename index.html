@@ -7,9 +7,10 @@
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>LALA Personalvermittlung – Admin</title>
   <link rel="manifest" href="/manifest.json" />
-  <meta name="theme-color" content="#0F172A" />
+  <meta name="theme-color" content="#FFFFFF" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="LALA Admin" />
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
   <link rel="icon" type="image/png" href="/assets/icon-192.png" />
@@ -58,10 +59,28 @@
       border-color: #0F172A;
       box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.08);
     }
+    input[type="date"], input[type="time"], select.field-input {
+      -webkit-appearance: none;
+      appearance: none;
+      min-width: 0;
+      max-width: 100%;
+    }
+    select.field-input {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2364748B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      padding-right: 30px;
+    }
+    [dir="rtl"] select.field-input {
+      background-position: left 10px center;
+      padding-right: 12px;
+      padding-left: 30px;
+    }
+    .ios-scroll { -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
     @media (max-width: 767px) {
       input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),
       select, textarea { font-size: 16px !important; }
-      body.app-logged-in { padding-bottom: calc(70px + env(safe-area-inset-bottom)); }
+      body.app-logged-in { padding-bottom: calc(82px + env(safe-area-inset-bottom)); }
     }
     .leaflet-container { isolation: isolate; z-index: 1 !important; }
     .sidebar { width: var(--sb-w); transition: width 0.18s ease, transform 0.2s ease; }
@@ -107,12 +126,17 @@
   <!-- ADMIN AUTH GATE -->
   <div id="admin-auth-screen" class="hidden min-h-[100dvh] flex items-center justify-center p-4 safe-top safe-bottom bg-slate-950">
     <div class="w-full max-w-[400px] bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden animate-modal">
-      <div class="px-6 py-5 bg-slate-900 text-white flex items-center gap-3.5 border-b border-slate-800">
-        <div class="w-10 h-10 rounded-xl bg-white text-slate-900 flex items-center justify-center font-bold text-sm tracking-tight shrink-0">LA</div>
-        <div>
-          <h1 class="font-semibold text-[15px] leading-tight tracking-tight">LALA Personalvermittlung</h1>
-          <p class="text-xs text-slate-400 mt-0.5">Dispo-, Compliance- & Finanzzentrale</p>
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between gap-2 border-b border-slate-800">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-white text-slate-900 flex items-center justify-center font-bold text-xs tracking-tight shrink-0">LA</div>
+          <div class="min-w-0">
+            <h1 class="font-semibold text-sm leading-tight tracking-tight truncate">LALA Personalvermittlung</h1>
+            <p class="text-[11px] text-slate-400 mt-0.5 truncate" data-at="authSub">Dispo-, Compliance- & Finanzzentrale</p>
+          </div>
         </div>
+        <select id="adm-auth-lang" onchange="setAdmLang(this.value)" aria-label="Sprache" class="bg-slate-800 text-white border border-slate-700 rounded-lg px-2 py-1.5 text-[11px] font-semibold shrink-0 focus:outline-none">
+          <option value="de">DE</option><option value="en">EN</option><option value="tr">TR</option><option value="ar">AR</option>
+        </select>
       </div>
       <form onsubmit="handleAdminLogin(event)" class="p-6 space-y-4 text-xs">
         <div>
@@ -140,7 +164,7 @@
           <div class="w-8 h-8 rounded-lg bg-slate-900 text-white flex items-center justify-center font-bold text-xs tracking-tight shrink-0">LA</div>
           <div class="sb-hide truncate">
             <div class="font-semibold text-[13px] text-slate-900 leading-tight tracking-tight">LALA Personalvermittlung</div>
-            <div class="text-[11px] text-slate-400">Admin Console · v7.7</div>
+            <div class="text-[11px] text-slate-400">Admin Console · v8.0</div>
           </div>
         </div>
         <button type="button" onclick="closeMobileSidebar()" class="lg:hidden w-8 h-8 rounded-lg border border-slate-200 text-slate-500 flex items-center justify-center shrink-0"><span data-ic="x"></span></button>
@@ -149,7 +173,12 @@
       <nav id="sidebar-nav" class="flex-1 overflow-y-auto p-2.5 space-y-0.5"></nav>
 
       <div class="p-3 border-t border-slate-200 space-y-2 text-xs text-slate-500">
-        <div class="sb-hide truncate text-[11px] px-1 text-slate-500" id="sb-user-mail">Admin-Bereich</div>
+        <div class="sb-hide flex items-center justify-between gap-2 px-1">
+          <span class="truncate text-[11px] text-slate-500" id="sb-user-mail">Admin-Bereich</span>
+          <select id="adm-sb-lang" onchange="setAdmLang(this.value)" aria-label="Sprache" class="bg-slate-50 border border-slate-200 rounded-md px-1.5 py-0.5 text-[10px] font-semibold text-slate-700 shrink-0 focus:outline-none">
+            <option value="de">DE</option><option value="en">EN</option><option value="tr">TR</option><option value="ar">AR</option>
+          </select>
+        </div>
         <div class="flex items-center gap-1.5">
           <button id="btn-sb-push" type="button" onclick="enableAdminPush()" class="md:hidden flex-1 px-2.5 py-2 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 font-medium text-xs inline-flex items-center justify-center gap-1.5"><span data-ic="bellRing"></span><span>Push</span></button>
           <button id="btn-sb-logout" type="button" onclick="handleAdminLogout()" class="hidden md:hidden flex-1 px-2.5 py-2 rounded-lg border border-slate-200 text-slate-700 font-medium text-xs inline-flex items-center justify-center gap-1.5"><span data-ic="logOut"></span><span>Abmelden</span></button>
@@ -211,11 +240,11 @@
     </div>
 
     <nav class="md:hidden fixed bottom-0 left-0 right-0 z-[1020] bg-white/95 backdrop-blur-md border-t border-slate-200 grid grid-cols-5 safe-bottom">
-      <button type="button" onclick="goAdmin('calendar')" id="mb-calendar" class="relative py-2 min-h-[58px] flex flex-col items-center justify-center gap-1 text-[10px] font-medium"><span data-ic="calendar"></span><span>Start</span></button>
-      <button type="button" onclick="goAdmin('current')" id="mb-orders" class="relative py-2 min-h-[58px] flex flex-col items-center justify-center gap-1 text-[10px] font-medium"><span data-ic="briefcase"></span><span>Aufträge</span></button>
-      <button type="button" onclick="goAdmin('spontan')" id="mb-spontan" class="relative py-2 min-h-[58px] flex flex-col items-center justify-center gap-1 text-[10px] font-medium"><span data-ic="zap"></span><span>Spontan</span><span id="mb-spontan-cnt" class="hidden absolute top-1.5 right-3 min-w-[16px] h-4 px-1 rounded-full bg-amber-600 text-white text-[9px] font-semibold flex items-center justify-center tabular">0</span></button>
-      <button type="button" onclick="goAdmin('employees')" id="mb-employees" class="relative py-2 min-h-[58px] flex flex-col items-center justify-center gap-1 text-[10px] font-medium"><span data-ic="users"></span><span>Team</span><span id="mb-team-dot" class="hidden absolute top-2 right-4 w-2 h-2 rounded-full bg-rose-600"></span></button>
-      <button type="button" onclick="toggleSidebar()" id="mb-more" class="relative py-2 min-h-[58px] flex flex-col items-center justify-center gap-1 text-[10px] font-medium text-slate-400"><span data-ic="menu"></span><span>Menü</span><span id="mb-more-dot" class="hidden absolute top-2 right-4 w-2 h-2 rounded-full bg-rose-600"></span></button>
+      <button type="button" onclick="goAdmin('calendar')" id="mb-calendar" class="relative py-2 min-h-[58px] flex flex-col items-center justify-center gap-1 text-[10px] font-medium"><span data-ic="calendar"></span><span data-at="mbStart">Start</span></button>
+      <button type="button" onclick="goAdmin('current')" id="mb-orders" class="relative py-2 min-h-[58px] flex flex-col items-center justify-center gap-1 text-[10px] font-medium"><span data-ic="briefcase"></span><span data-at="mbOrders">Aufträge</span></button>
+      <button type="button" onclick="goAdmin('spontan')" id="mb-spontan" class="relative py-2 min-h-[58px] flex flex-col items-center justify-center gap-1 text-[10px] font-medium"><span data-ic="zap"></span><span data-at="mbSpontan">Spontan</span><span id="mb-spontan-cnt" class="hidden absolute top-1.5 right-3 min-w-[16px] h-4 px-1 rounded-full bg-amber-600 text-white text-[9px] font-semibold flex items-center justify-center tabular">0</span></button>
+      <button type="button" onclick="goAdmin('employees')" id="mb-employees" class="relative py-2 min-h-[58px] flex flex-col items-center justify-center gap-1 text-[10px] font-medium"><span data-ic="users"></span><span data-at="mbTeam">Team</span><span id="mb-team-dot" class="hidden absolute top-2 right-4 w-2 h-2 rounded-full bg-rose-600"></span></button>
+      <button type="button" onclick="toggleSidebar()" id="mb-more" class="relative py-2 min-h-[58px] flex flex-col items-center justify-center gap-1 text-[10px] font-medium text-slate-400"><span data-ic="menu"></span><span data-at="mbMenu">Menü</span><span id="mb-more-dot" class="hidden absolute top-2 right-4 w-2 h-2 rounded-full bg-rose-600"></span></button>
     </nav>
   </div>
 
@@ -283,6 +312,76 @@
       });
     }
 
+    const ADM_LANG_KEY = 'lala_adm_lang_v1';
+    const NATIONALITY_GROUPS = [
+      { code: '', label: 'Keine Angabe' },
+      { code: 'Deutschland', label: 'Deutschland' },
+      { code: 'EU / EWR', label: 'EU / EWR' },
+      { code: 'Türkei', label: 'Türkei' },
+      { code: 'Nordafrika / Arabischer Raum', label: 'Nordafrika / Arabischer Raum' },
+      { code: 'Osteuropa (Nicht-EU)', label: 'Osteuropa / Balkan (Nicht-EU)' },
+      { code: 'Naher Osten / Asien', label: 'Naher Osten / Asien' },
+      { code: 'Sonstige', label: 'Sonstige' }
+    ];
+    const ADM_I18N = {
+      de: {
+        authSub: 'Dispo-, Compliance- & Finanzzentrale',
+        gDispo: 'Disposition', gTeam: 'Team & Kommunikation', gBiz: 'Geschäft & System',
+        calendar: 'Dashboard & Kalender', board: 'Wochen-Dispo-Board', spontan: 'Spontan-Aufträge',
+        current: 'Aktuelle Aufträge', upcoming: 'Zukünftige Aufträge', map: 'Auftragskarte',
+        employees: 'Mitarbeiter-Pool', messages: 'Nachrichten', docs: 'Dokumente prüfen',
+        warnings: 'Mahnwesen (3+1)', timesheets: 'Zeiten & Signaturen', clients: 'Kunden',
+        finance: 'Finanzen & Export', system: 'Chefs & System',
+        mbStart: 'Start', mbOrders: 'Aufträge', mbSpontan: 'Spontan', mbTeam: 'Team', mbMenu: 'Menü'
+      },
+      en: {
+        authSub: 'Dispatch, Compliance & Finance',
+        gDispo: 'Dispatch', gTeam: 'Team & Comms', gBiz: 'Business & System',
+        calendar: 'Dashboard & Calendar', board: 'Weekly Board', spontan: 'Urgent Shifts',
+        current: 'Active Orders', upcoming: 'Upcoming Orders', map: 'Order Map',
+        employees: 'Staff Pool', messages: 'Messages', docs: 'Review Docs',
+        warnings: 'Warnings (3+1)', timesheets: 'Timesheets & Signs', clients: 'Clients',
+        finance: 'Finance & Export', system: 'Managers & System',
+        mbStart: 'Home', mbOrders: 'Orders', mbSpontan: 'Urgent', mbTeam: 'Team', mbMenu: 'Menu'
+      },
+      tr: {
+        authSub: 'Planlama, Uyum ve Finans Merkezi',
+        gDispo: 'Planlama', gTeam: 'Ekip & İletişim', gBiz: 'İşletme & Sistem',
+        calendar: 'Panel & Takvim', board: 'Haftalık Tablo', spontan: 'Acil İşler',
+        current: 'Aktif İşler', upcoming: 'Gelecek İşler', map: 'İş Haritası',
+        employees: 'Çalışan Havuzu', messages: 'Mesajlar', docs: 'Belge Onayı',
+        warnings: 'Uyarılar (3+1)', timesheets: 'Mesai & İmzalar', clients: 'Müşteriler',
+        finance: 'Finans & Dışa Aktar', system: 'Yöneticiler & Sistem',
+        mbStart: 'Ana Sayfa', mbOrders: 'İşler', mbSpontan: 'Acil', mbTeam: 'Ekip', mbMenu: 'Menü'
+      },
+      ar: {
+        authSub: 'مركز التخطيط والامتثال والمالية',
+        gDispo: 'التخطيط', gTeam: 'الفريق والتواصل', gBiz: 'الأعمال والنظام',
+        calendar: 'لوحة التحكم والتقويم', board: 'جدول الأسبوع', spontan: 'مهام عاجلة',
+        current: 'المهام الحالية', upcoming: 'المهام القادمة', map: 'خريطة المهام',
+        employees: 'فريق العمل', messages: 'الرسائل', docs: 'مراجعة المستندات',
+        warnings: 'الإنذارات (3+1)', timesheets: 'الساعات والتوقيعات', clients: 'العملاء',
+        finance: 'المالية والتصدير', system: 'الإدارة والنظام',
+        mbStart: 'الرئيسية', mbOrders: 'المهام', mbSpontan: 'عاجل', mbTeam: 'الفريق', mbMenu: 'القائمة'
+      }
+    };
+    let admLang = (localStorage.getItem(ADM_LANG_KEY) && ADM_I18N[localStorage.getItem(ADM_LANG_KEY)]) ? localStorage.getItem(ADM_LANG_KEY) : 'de';
+    function at(k) { return (ADM_I18N[admLang] && ADM_I18N[admLang][k]) || ADM_I18N.de[k] || k; }
+    function applyAdmLangDom() {
+      document.documentElement.lang = admLang;
+      document.documentElement.dir = admLang === 'ar' ? 'rtl' : 'ltr';
+      ['adm-auth-lang', 'adm-sb-lang'].forEach(id => { const el = document.getElementById(id); if (el) el.value = admLang; });
+      document.querySelectorAll('[data-at]').forEach(el => { el.textContent = at(el.getAttribute('data-at')); });
+    }
+    function setAdmLang(lang) {
+      if (!ADM_I18N[lang]) return;
+      admLang = lang;
+      try { localStorage.setItem(ADM_LANG_KEY, lang); } catch (e) {}
+      applyAdmLangDom();
+      if (adminUser) renderApp();
+    }
+
+
     const CFG = window.LALA_CONFIG || window.STAFFFLOW_CONFIG || {};
     const IS_LIVE = Boolean(CFG.SUPABASE_URL && CFG.SUPABASE_ANON_KEY && !CFG.SUPABASE_ANON_KEY.includes('DEIN_SUPABASE'));
     const sb = (IS_LIVE && window.supabase) ? window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY) : null;
@@ -328,6 +427,29 @@
       return `<span class="inline-flex items-center gap-0.5">${[1,2,3,4,5].map(i => ic('star', `w-3.5 h-3.5 ${i<=v?'text-amber-500':'text-slate-300'}`, i<=v)).join('')}</span>`;
     }
     const canHover = () => window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+    function copyText(txt, okMsg = 'Adresse kopiert.') {
+      if (!txt) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => showToast(okMsg, 'info')).catch(() => showToast(txt, 'info'));
+      } else {
+        const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); showToast(okMsg, 'info'); } catch (e) {}
+        ta.remove();
+      }
+    }
+    function buildRouteUrls(o) {
+      const hasCoords = o.lat != null && o.lng != null && !isNaN(Number(o.lat)) && !isNaN(Number(o.lng));
+      const dest = hasCoords ? `${Number(o.lat).toFixed(6)},${Number(o.lng).toFixed(6)}` : encodeURIComponent(o.address || '');
+      const apple = hasCoords
+        ? `https://maps.apple.com/?daddr=${dest}&q=${encodeURIComponent(o.address || o.title || 'Einsatzort')}`
+        : `https://maps.apple.com/?daddr=${encodeURIComponent(o.address || '')}`;
+      const google = hasCoords
+        ? `https://www.google.com/maps/dir/?api=1&destination=${dest}`
+        : `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(o.address || '')}`;
+      return { apple, google, hasCoords, coordsText: hasCoords ? `${Number(o.lat).toFixed(5)}, ${Number(o.lng).toFixed(5)}` : '' };
+    }
+
     const waHref = (phone, txt = '') => {
       const clean = String(phone || '').replace(/[^0-9+]/g, '').replace(/^0/, '49').replace(/^\+/, '');
       return clean ? `https://wa.me/${clean}${txt ? '?text=' + encodeURIComponent(txt) : ''}` : '#';
@@ -354,7 +476,7 @@
         cal: { q: '', pill: 'alle', client: '', skill: '', chef: '' },
         orders: { q: '', pill: 'alle', client: '', skill: '', chef: '', sort: 'date' },
         map: { q: '', pill: 'alle', chef: '' },
-        emp: { q: '', pill: 'alle', chef: '', skill: '', minGerman: '' },
+        emp: { q: '', pill: 'alle', chef: '', skill: '', minGerman: '', nat: '' },
         docs: { pill: 'Eingereicht', q: '' },
         ts: { q: '', pill: 'alle' },
         cli: { q: '', chef: '' },
@@ -396,7 +518,7 @@
       state.chefs = (chRes.data || []).map(c => ({ id: c.id, name: c.name, initials: c.initials, role: c.role, dept: c.dept, color: c.color, email: c.email, phone: c.phone, notes: c.notes }));
       state.clients = (clRes.data || []).map(c => ({ id: c.id, name: c.name, chefId: c.chef_id, contact: c.contact, phone: c.phone, email: c.email, address: c.address, defaultRate: Number(c.default_rate), paymentDays: Number(c.payment_days), notes: c.notes }));
       state.employees = (emRes.data || []).map(e => ({
-        id: e.id, userId: e.user_id || null, firstName: e.first_name, lastName: e.last_name, phone: e.phone, email: e.email,
+        id: e.id, userId: e.user_id || null, firstName: e.first_name, lastName: e.last_name, age: (e.age != null ? Number(e.age) : null), nationalityGroup: e.nationality_group || '', phone: e.phone, email: e.email,
         location: e.location, status: e.status, ownerChefId: e.owner_chef_id, sharedPool: e.shared_pool, contractType: e.contract_type,
         hourlyRate: Number(e.hourly_rate), skills: e.skills || [], germanLevel: e.german_level, selfRating: e.self_rating,
         adminRating: e.admin_rating, adminNotes: e.admin_notes, docs: e.docs || [], availability: e.availability || {},
@@ -409,7 +531,7 @@
         checkinPhotos: o.checkin_photos || {}, requirePhoto: o.require_photo !== false,
         color: o.color, status: o.status, requiredSkills: o.required_skills || [], minGerman: o.min_german,
         clientRate: Number(o.client_rate), workerRate: Number(o.worker_rate), fixedBonus: Number(o.fixed_bonus || 0),
-        isSpontan: Boolean(o.is_spontan), spontanBonus: Number(o.spontan_bonus || 0), briefing: o.briefing || '', adminNotes: o.admin_notes || ''
+        isSpontan: Boolean(o.is_spontan), spontanBonus: Number(o.spontan_bonus || 0), meetingPoint: o.meeting_point || '', dresscode: o.dresscode || '', siteContact: o.site_contact || '', briefing: o.briefing || '', adminNotes: o.admin_notes || ''
       }));
       state.timesheets = (tsRes.data || []).map(t => ({
         id: t.id, orderId: t.order_id || '', empId: t.emp_id || '', date: t.work_date, checkIn: t.check_in, checkOut: t.check_out,
@@ -419,8 +541,8 @@
       }));
       state.notifications = noRes.data || [];
       state.sentMessages = sentRes.data || [];
-      if (noRes.error || (orRes.data && orRes.data.length > 0 && !('briefing' in orRes.data[0]))) {
-        showToast('Datenbank-Upgrade v7.7 fehlt im Supabase-Projekt! Bitte lala-v7.7-upgrade.sql im SQL Editor ausführen.', 'danger');
+      if (noRes.error || (orRes.data && orRes.data.length > 0 && (!('briefing' in orRes.data[0]) || !('meeting_point' in orRes.data[0])))) {
+        showToast('Datenbank-Upgrade v7.7 fehlt im Supabase-Projekt! Bitte lala-v8.0-upgrade.sql im SQL Editor ausführen.', 'danger');
       }
     }
 
@@ -438,14 +560,14 @@
         checkin_photos: o.checkinPhotos || {}, require_photo: o.requirePhoto !== false,
         color: o.color, status: o.status, required_skills: o.requiredSkills || [], min_german: o.minGerman,
         client_rate: o.clientRate, worker_rate: o.workerRate, ag_factor: 0, fixed_bonus: o.fixedBonus || 0,
-        is_spontan: Boolean(o.isSpontan), spontan_bonus: Number(o.spontanBonus || 0), briefing: o.briefing || '', admin_notes: o.adminNotes || ''
+        is_spontan: Boolean(o.isSpontan), spontan_bonus: Number(o.spontanBonus || 0), meeting_point: o.meetingPoint || '', dresscode: o.dresscode || '', site_contact: o.siteContact || '', briefing: o.briefing || '', admin_notes: o.adminNotes || ''
       });
       if (error) { showToast('DB-Fehler: ' + error.message, 'danger'); return false; }
       return true;
     }
     async function dbUpsertEmployee(e) {
       const payload = {
-        id: e.id, first_name: e.firstName, last_name: e.lastName, phone: e.phone, email: e.email,
+        id: e.id, first_name: e.firstName, last_name: e.lastName, age: (e.age != null && e.age !== '' ? Number(e.age) : null), nationality_group: e.nationalityGroup || '', phone: e.phone, email: e.email,
         location: e.location, status: e.status, owner_chef_id: e.ownerChefId || null, shared_pool: e.sharedPool,
         contract_type: e.contractType, hourly_rate: e.hourlyRate, skills: e.skills || [], german_level: e.germanLevel,
         self_rating: e.selfRating, admin_rating: e.adminRating, admin_notes: e.adminNotes || '',
@@ -682,7 +804,7 @@
     function openModal(html, maxW = 'max-w-3xl') {
       hideHover(); clearTimeout(ui.hoverTimer); destroyMap('modal'); destroyMap('editor');
       const root = document.getElementById('modal-root');
-      root.innerHTML = `<div class="bg-white rounded-t-2xl sm:rounded-2xl w-full ${maxW} max-h-[92dvh] sm:max-h-[90dvh] overflow-y-auto shadow-2xl border border-slate-200 animate-modal safe-bottom">${html}</div>`;
+      root.innerHTML = `<div class="ios-scroll bg-white rounded-t-2xl sm:rounded-2xl w-full ${maxW} max-h-[92dvh] sm:max-h-[90dvh] overflow-y-auto shadow-2xl border border-slate-200 animate-modal safe-bottom">${html}</div>`;
       root.classList.remove('hidden');
     }
     function closeModal() {
@@ -704,8 +826,8 @@
     function runPendingConfirm() { const fn = pendingConfirmAction; pendingConfirmAction = null; if (fn) fn(); }
 
     const modalRootEl = document.getElementById('modal-root');
-    modalRootEl.addEventListener('mousedown', e => { modalMouseDownBg = (e.target.id === 'modal-root'); });
-    modalRootEl.addEventListener('mouseup', e => { if (modalMouseDownBg && e.target.id === 'modal-root') closeModal(); modalMouseDownBg = false; });
+    modalRootEl.addEventListener('pointerdown', e => { modalMouseDownBg = (e.target.id === 'modal-root'); });
+    modalRootEl.addEventListener('pointerup', e => { if (modalMouseDownBg && e.target.id === 'modal-root') closeModal(); modalMouseDownBg = false; });
     document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal(); document.getElementById('bell-dropdown').classList.add('hidden'); } });
     document.addEventListener('click', e => {
       const bw = document.getElementById('bell-wrap'); if (bw && !bw.contains(e.target)) document.getElementById('bell-dropdown').classList.add('hidden');
@@ -713,6 +835,7 @@
     });
     window.addEventListener('scroll', hideHover, { passive: true });
     window.addEventListener('resize', () => { if (window.innerWidth > 1024) closeMobileSidebar(); if (mapInstances.main) mapInstances.main.invalidateSize(); });
+    window.addEventListener('orientationchange', () => setTimeout(() => { if (mapInstances.main) mapInstances.main.invalidateSize(); }, 250));
 
     function toggleSidebar() {
       const sbEl = document.getElementById('sidebar'), mw = document.getElementById('main-wrap'), bd = document.getElementById('sb-backdrop');
@@ -781,25 +904,25 @@
       const blockedCnt = state.employees.filter(e => isChefScoped(e.ownerChefId) && e.status === 'Gesperrt').length;
       const pendTs = state.timesheets.filter(t => t.status === 'Ausstehend' && isChefScoped(getOrder(t.orderId)?.chefId)).length;
       const groups = [
-        { title: 'Disposition', items: [
-          { id: 'calendar', icon: 'calendar', label: 'Dashboard & Kalender', badge: scopedOrders.length },
-          { id: 'board', icon: 'grid', label: 'Wochen-Dispo-Board', badge: '' },
-          { id: 'spontan', icon: 'zap', label: 'Spontan-Aufträge', badge: spCnt || '', alert: spCnt > 0 },
-          { id: 'current', icon: 'activity', label: 'Aktuelle Aufträge', badge: scopedOrders.filter(isOrderCurrent).length },
-          { id: 'upcoming', icon: 'briefcase', label: 'Zukünftige Aufträge', badge: scopedOrders.filter(isOrderUpcoming).length },
-          { id: 'map', icon: 'map', label: 'Auftragskarte', badge: '' }
+        { title: at('gDispo'), items: [
+          { id: 'calendar', icon: 'calendar', label: at('calendar'), badge: scopedOrders.length },
+          { id: 'board', icon: 'grid', label: at('board'), badge: '' },
+          { id: 'spontan', icon: 'zap', label: at('spontan'), badge: spCnt || '', alert: spCnt > 0 },
+          { id: 'current', icon: 'activity', label: at('current'), badge: scopedOrders.filter(isOrderCurrent).length },
+          { id: 'upcoming', icon: 'briefcase', label: at('upcoming'), badge: scopedOrders.filter(isOrderUpcoming).length },
+          { id: 'map', icon: 'map', label: at('map'), badge: '' }
         ]},
-        { title: 'Team & Kommunikation', items: [
-          { id: 'employees', icon: 'users', label: 'Mitarbeiter-Pool', badge: state.employees.filter(e => isChefScoped(e.ownerChefId)).length },
-          { id: 'messages', icon: 'send', label: 'Nachrichten', badge: '' },
-          { id: 'docs', icon: 'fileText', label: 'Dokumente prüfen', badge: pendDocsCnt || '', alert: pendDocsCnt > 0 },
-          { id: 'warnings', icon: 'alertTriangle', label: 'Mahnwesen (3+1)', badge: blockedCnt || '', alert: blockedCnt > 0 },
-          { id: 'timesheets', icon: 'clock', label: 'Zeiten & Signaturen', badge: pendTs || '', alert: pendTs > 0 }
+        { title: at('gTeam'), items: [
+          { id: 'employees', icon: 'users', label: at('employees'), badge: state.employees.filter(e => isChefScoped(e.ownerChefId)).length },
+          { id: 'messages', icon: 'send', label: at('messages'), badge: '' },
+          { id: 'docs', icon: 'fileText', label: at('docs'), badge: pendDocsCnt || '', alert: pendDocsCnt > 0 },
+          { id: 'warnings', icon: 'alertTriangle', label: at('warnings'), badge: blockedCnt || '', alert: blockedCnt > 0 },
+          { id: 'timesheets', icon: 'clock', label: at('timesheets'), badge: pendTs || '', alert: pendTs > 0 }
         ]},
-        { title: 'Geschäft & System', items: [
-          { id: 'clients', icon: 'building', label: 'Kunden', badge: state.clients.filter(c => isChefScoped(c.chefId)).length },
-          { id: 'finance', icon: 'euro', label: 'Finanzen & Export', badge: '' },
-          { id: 'system', icon: 'settings', label: 'Chefs & System', badge: state.chefs.length }
+        { title: at('gBiz'), items: [
+          { id: 'clients', icon: 'building', label: at('clients'), badge: state.clients.filter(c => isChefScoped(c.chefId)).length },
+          { id: 'finance', icon: 'euro', label: at('finance'), badge: '' },
+          { id: 'system', icon: 'settings', label: at('system'), badge: state.chefs.length }
         ]}
       ];
       document.getElementById('sidebar-nav').innerHTML = groups.map(g => `
@@ -810,8 +933,7 @@
             <span class="sb-hide flex-1 text-left truncate">${it.label}</span>
             ${it.badge !== '' ? `<span class="sb-hide px-1.5 py-0.5 rounded-full text-[10px] font-semibold tabular ${it.alert?'bg-rose-600 text-white':(ui.sec===it.id?'bg-white/15 text-white':'bg-slate-100 text-slate-600')}">${it.badge}</span>` : ''}
           </button>`).join('')}`).join('');
-      const titles = { calendar:'Dashboard & Kalender', board:'Wochen-Dispo-Board', spontan:'Spontan-Aufträge', current:'Aktuelle Aufträge', upcoming:'Zukünftige Aufträge', map:'Auftragskarte', employees:'Mitarbeiter-Pool', messages:'Nachrichten-Center', docs:'Dokumente prüfen', warnings:'Mahnwesen (3+1)', timesheets:'Zeiten & Signaturen', clients:'Kunden', finance:'Finanzen & Export', system:'Chefs & System' };
-      document.getElementById('topbar-title').textContent = titles[ui.sec] || 'Disposition';
+      document.getElementById('topbar-title').textContent = at(ui.sec) || at('gDispo');
     }
 
     function renderApp() {
@@ -1001,7 +1123,7 @@
                   <div class="min-w-0">
                     <div class="font-semibold text-xs sm:text-sm text-slate-900 flex items-center gap-1.5 flex-wrap"><span>${esc(o.title)}</span>${o.isSpontan?`<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-semibold uppercase">${ic('zap','w-3 h-3')}Spontan</span>`:''}</div>
                     <div class="text-[11px] text-slate-500 mt-1 inline-flex items-center gap-1.5 tabular">${ic('calendar','w-3 h-3 text-slate-400')}<span>${fmtDate(o.startDate)}${o.endDate!==o.startDate?' – '+fmtDate(o.endDate):''} · ${esc(o.startTime)}–${esc(o.endTime)}</span></div>
-                    <div class="text-[11px] text-slate-500 truncate mt-0.5 flex items-center gap-1.5">${ic('mapPin','w-3 h-3 text-slate-400')}<span class="truncate">${esc(o.address || 'Keine Adresse')}</span></div>
+                    <div class="text-[11px] text-slate-700 font-medium mt-1 flex items-start gap-1.5">${ic('mapPin','w-3.5 h-3.5 text-slate-400 mt-0.5')}<span>${esc(o.address || 'Keine Adresse')}${o.meetingPoint ? ` · Treffpunkt: ${esc(o.meetingPoint)}` : ''}</span></div>
                     <div class="flex flex-wrap items-center gap-1.5 mt-2">${chefBadge(o.chefId)}<span class="px-2 py-0.5 rounded-full text-[10px] font-medium border ${st.cls}">${st.text}</span></div>
                   </div>
                 </div>
@@ -1159,7 +1281,8 @@
                     <div>
                       <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-semibold uppercase tracking-wide">${ic('zap','w-3 h-3')}<span>Spontan${o.spontanBonus>0?' +' + eur(o.spontanBonus) + '/h':''}</span></span>
                       <h4 class="font-semibold text-sm text-slate-900 mt-1.5">${esc(o.title)}</h4>
-                      <div class="text-xs text-slate-500 mt-1 tabular">${fmtDate(o.startDate)} · ${esc(o.startTime)}–${esc(o.endTime)} · ${esc(o.address || 'Keine Adresse')}</div>
+                      <div class="text-xs text-slate-700 font-medium mt-1.5 flex items-start gap-1.5">${ic('mapPin','w-3.5 h-3.5 text-slate-400 mt-0.5')}<span>${esc(o.address || 'Keine Adresse')}${o.meetingPoint ? ` · Treffpunkt: ${esc(o.meetingPoint)}` : ''}</span></div>
+                      <div class="text-[11px] text-slate-500 mt-1 tabular">${fmtDate(o.startDate)}${o.endDate!==o.startDate?' – '+fmtDate(o.endDate):''} · ${esc(o.startTime)}–${esc(o.endTime)} Uhr (${o.breakMin||0}m Pause · ${fin.shiftH} h/Schicht) · Deutsch ${esc(o.minGerman)}</div>
                     </div>
                     <span class="text-xs font-semibold tabular ${o.assignedIds.length<o.neededWorkers?'text-amber-600':'text-emerald-600'}">${o.assignedIds.length}/${o.neededWorkers} MA</span>
                   </div>
@@ -1277,28 +1400,79 @@
 
     function renderAdminOrderCard(o) {
       const fin = calcFinance(o), st = getOrderStatusBadge(o), phCnt = Object.keys(o.checkinPhotos || {}).length;
+      const routes = buildRouteUrls(o);
       return `
-        <div class="surface-card rounded-2xl p-4 sm:p-5 flex flex-col gap-3 ${o.isSpontan?'border-l-4 border-l-amber-500':''}">
+        <div class="surface-card rounded-2xl p-4 sm:p-5 flex flex-col gap-3.5 ${o.isSpontan?'border-l-4 border-l-amber-500':''}">
+          <!-- Kopfzeile -->
           <div class="flex items-start justify-between gap-2">
             <div class="flex items-start gap-2.5 min-w-0">
               <span class="w-2.5 h-2.5 rounded-full mt-1.5 shrink-0" style="background:${o.isSpontan?'#D97706':esc(o.color)};"></span>
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5 flex-wrap">
-                  <h3 class="font-semibold text-sm text-slate-900 truncate tracking-tight">${esc(o.title)}</h3>
-                  ${o.isSpontan?`<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-semibold uppercase">${ic('zap','w-3 h-3')}Spontan</span>`:''}
+                  <h3 class="font-semibold text-sm text-slate-900 tracking-tight">${esc(o.title)}</h3>
+                  ${o.isSpontan?`<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-semibold uppercase">${ic('zap','w-3 h-3')}Spontan${o.spontanBonus>0?' +' + eur(o.spontanBonus) + '/h':''}</span>`:''}
                 </div>
                 <div class="text-xs text-slate-500 mt-0.5">${esc(getClient(o.clientId).name)}</div>
               </div>
             </div>
-            <div class="flex items-center gap-1.5 shrink-0">${chefBadge(o.chefId)}<span class="px-2 py-0.5 rounded-full text-[11px] font-medium border ${st.cls}">${st.text}</span></div>
+            <div class="flex items-center gap-1.5 shrink-0 flex-wrap justify-end">${chefBadge(o.chefId)}<span class="px-2 py-0.5 rounded-full text-[11px] font-medium border ${st.cls}">${st.text}</span></div>
           </div>
-          <div class="text-xs text-slate-600 space-y-1.5">
-            <div class="flex items-center gap-1.5 truncate">${ic('mapPin','w-3.5 h-3.5 text-slate-400')}<span class="truncate">${esc(o.address || 'Keine Adresse')}</span></div>
-            <div class="flex items-center gap-1.5 tabular">${ic('calendar','w-3.5 h-3.5 text-slate-400')}<span>${fmtDate(o.startDate)} – ${fmtDate(o.endDate)} · ${esc(o.startTime)}–${esc(o.endTime)} Uhr</span></div>
-            ${(phCnt > 0 || (o.waitlistIds||[]).length > 0) ? `<div class="flex flex-wrap gap-1.5 pt-0.5">${phCnt > 0 ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-medium">${ic('camera','w-3 h-3')}<span>${phCnt} Foto(s)</span></span>` : ''}${(o.waitlistIds||[]).length > 0 ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-medium">${ic('clock','w-3 h-3')}<span>${o.waitlistIds.length} Warteliste</span></span>` : ''}</div>` : ''}
+
+          <!-- GENAUER STANDORT (UNGEKUERZT + TREFFPUNKT + GPS + ROUTE + KOPIEREN) -->
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/90 text-xs space-y-2">
+            <div class="flex items-start gap-2">
+              <span class="text-slate-600 mt-0.5 shrink-0">${ic('mapPin','w-4 h-4')}</span>
+              <div class="min-w-0 flex-1">
+                <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Genauer Standort</div>
+                <div class="font-semibold text-slate-900 leading-snug break-words mt-0.5">${esc(o.address || 'Keine Adresse hinterlegt')}</div>
+                ${o.meetingPoint ? `<div class="text-[11px] text-slate-700 mt-1"><strong class="text-slate-900">Treffpunkt:</strong> ${esc(o.meetingPoint)}</div>` : ''}
+                ${routes.coordsText ? `<div class="text-[10px] text-slate-400 tabular mt-0.5">GPS: ${routes.coordsText}</div>` : ''}
+              </div>
+            </div>
+            ${(o.address || routes.hasCoords) ? `
+              <div class="flex flex-wrap gap-1.5 pt-1 border-t border-slate-200/70">
+                <button type="button" onclick="openOrderDetailModal('${esc(o.id)}','map')" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-[11px] font-medium inline-flex items-center gap-1">${ic('map','w-3 h-3')}<span>Karte</span></button>
+                <a href="${routes.apple}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-[11px] font-medium inline-flex items-center gap-1">${ic('navigation','w-3 h-3')}<span>Apple Route</span></a>
+                <a href="${routes.google}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-[11px] font-medium inline-flex items-center gap-1">${ic('external','w-3 h-3')}<span>Google Route</span></a>
+                ${o.address ? `<button type="button" data-copy="${esc(o.address + (o.meetingPoint ? ' (' + o.meetingPoint + ')' : ''))}" onclick="copyText(this.dataset.copy)" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-600 text-[11px] font-medium inline-flex items-center gap-1">${ic('clipboard','w-3 h-3')}<span>Kopieren</span></button>` : ''}
+              </div>` : ''}
           </div>
+
+          <!-- ALLE UEBRIGEN INFORMATIONEN (DATUM, ZEIT, PAUSE, STUNDEN, ANFORDERUNGEN, FINANZEN) -->
+          <div class="grid grid-cols-2 gap-2 text-[11px] tabular">
+            <div class="p-2.5 rounded-xl bg-white border border-slate-200/80">
+              <div class="text-[10px] text-slate-400">Zeitraum (${fin.days} ${fin.days===1?'Tag':'Tage'})</div>
+              <div class="font-semibold text-slate-900 mt-0.5">${fmtDate(o.startDate)}${o.endDate!==o.startDate?' – '+fmtDate(o.endDate):''}</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-white border border-slate-200/80">
+              <div class="text-[10px] text-slate-400">${esc(o.startTime)}–${esc(o.endTime)} Uhr</div>
+              <div class="font-semibold text-slate-900 mt-0.5">Pause: ${o.breakMin||0} Min. · ${fin.shiftH} h/Schicht</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-white border border-slate-200/80">
+              <div class="text-[10px] text-slate-400">Team & Fotos</div>
+              <div class="font-semibold text-slate-900 mt-0.5">${o.assignedIds.length}/${o.neededWorkers} MA · ${phCnt} Foto(s)${(o.waitlistIds||[]).length>0?` · ${o.waitlistIds.length} WL`:''}</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-white border border-slate-200/80">
+              <div class="text-[10px] text-slate-400">Sätze (${fin.totalH} Std.)</div>
+              <div class="font-semibold text-slate-900 mt-0.5">Kunde ${eur(o.clientRate)} · MA ${eur(fin.effWorkerRate)}</div>
+            </div>
+          </div>
+
+          ${(o.dresscode || o.siteContact || o.briefing) ? `
+            <div class="p-2.5 rounded-xl bg-slate-50/70 border border-slate-200/80 text-[11px] text-slate-700 space-y-1 leading-relaxed">
+              ${o.dresscode ? `<div><strong class="text-slate-900">Kleidung/Ausrüstung:</strong> ${esc(o.dresscode)}</div>` : ''}
+              ${o.siteContact ? `<div><strong class="text-slate-900">Ansprechpartner vor Ort:</strong> ${esc(o.siteContact)}</div>` : ''}
+              ${o.briefing ? `<div><strong class="text-slate-900">Briefing:</strong> ${esc(o.briefing)}</div>` : ''}
+            </div>` : ''}
+
+          <div class="flex flex-wrap gap-1.5">
+            ${(o.requiredSkills||[]).map(s => `<span class="px-2 py-0.5 rounded-md bg-slate-50 border border-slate-200 text-slate-700 text-[10px] font-medium">${esc(s)}</span>`).join('')}
+            <span class="px-2 py-0.5 rounded-md bg-slate-50 border border-slate-200 text-slate-600 text-[10px]">Deutsch mind. ${esc(o.minGerman)}</span>
+            <span class="px-2 py-0.5 rounded-md bg-slate-50 border border-slate-200 text-slate-600 text-[10px]">${o.requirePhoto!==false?'Pflicht-Foto aktiv':'Ohne Foto-Pflicht'}</span>
+          </div>
+
           <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 mt-auto">
-            <div class="text-xs text-slate-500 tabular">Team: <strong class="text-slate-900 font-semibold">${o.assignedIds.length}/${o.neededWorkers}</strong> · Plus: <strong class="text-emerald-600 font-semibold">+${eur(fin.profit)}</strong></div>
+            <div class="text-xs text-slate-500 tabular">Umsatz: <strong class="text-slate-900 font-semibold">${eur(fin.rev)}</strong> · Plus: <strong class="${fin.profit>=0?'text-emerald-600':'text-rose-600'} font-semibold">${fin.profit>=0?'+':''}${eur(fin.profit)}</strong></div>
             <div class="flex gap-1.5">
               <button type="button" onclick="openOrderEditorModal('${esc(o.id)}')" class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-50">Bearbeiten</button>
               <button type="button" onclick="openOrderDetailModal('${esc(o.id)}')" class="px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium">Öffnen</button>
@@ -1401,7 +1575,7 @@
         </div>`;
 
       if (ui.mapMode === 'leaflet' && typeof L !== 'undefined') {
-        const map = L.map(document.getElementById('main-map-host')).setView([50.1109, 8.6821], 11);
+        const map = L.map(document.getElementById('main-map-host'), { tap: false }).setView([50.1109, 8.6821], 11);
         addTileLayers(map, true);
         mapInstances.main = map;
         setTimeout(() => map.invalidateSize(), 180);
@@ -1463,12 +1637,12 @@
     // 6. MITARBEITER-POOL, DOKUMENTE, MAHNWESEN, ZEITEN, KUNDEN, FINANZEN, SYSTEM
     // =========================================================================
     function renderEmployeesPage(root) {
-      const f = ui.filters.emp, activeExtra = [f.chef, f.skill, f.minGerman].filter(Boolean).length;
+      const f = ui.filters.emp, activeExtra = [f.chef, f.skill, f.minGerman, f.nat].filter(Boolean).length;
       root.innerHTML = `
         <div class="flex flex-wrap items-center gap-2 mb-4">
           <div class="relative flex-1 sm:flex-none sm:w-52 min-w-[150px]">
             <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">${ic('search','w-3.5 h-3.5')}</span>
-            <input type="text" value="${esc(f.q)}" oninput="ui.filters.emp.q=this.value; updateEmpTable()" placeholder="Name oder Ort..." class="field-input pl-8 pr-3 py-2 sm:py-1.5 text-xs" />
+            <input type="text" value="${esc(f.q)}" oninput="ui.filters.emp.q=this.value; updateEmpTable()" placeholder="Name, Ortschaft, Herkunft..." class="field-input pl-8 pr-3 py-2 sm:py-1.5 text-xs" />
           </div>
           <div class="inline-flex bg-white border border-slate-200 rounded-lg p-0.5 text-xs">
             ${[['alle','Alle'],['aktiv','Aktiv'],['gesperrt','Gesperrt'],['freigegeben','Pool-Sharing']].map(([k,l])=>`<button type="button" onclick="ui.filters.emp.pill='${k}'; renderApp()" class="px-2.5 py-1.5 sm:py-1 rounded-md font-medium ${f.pill===k?'bg-slate-900 text-white':'text-slate-600'}">${l}</button>`).join('')}
@@ -1481,7 +1655,8 @@
             <select onchange="ui.filters.emp.chef=this.value; renderApp()" class="field-input w-auto px-2.5 py-1.5"><option value="">Alle Chef-Pools</option>${state.chefs.map(c=>`<option value="${esc(c.id)}" ${f.chef===c.id?'selected':''}>Pool: ${esc(c.name)}</option>`).join('')}</select>
             <select onchange="ui.filters.emp.skill=this.value; renderApp()" class="field-input w-auto px-2.5 py-1.5"><option value="">Alle Qualifikationen</option>${state.settings.qualifications.map(q=>`<option value="${esc(q)}" ${f.skill===q?'selected':''}>${esc(q)}</option>`).join('')}</select>
             <select onchange="ui.filters.emp.minGerman=this.value; renderApp()" class="field-input w-auto px-2.5 py-1.5"><option value="">Deutsch: Alle</option>${GERMAN_LEVELS.map(g=>`<option value="${g.code}" ${f.minGerman===g.code?'selected':''}>Mind. ${g.code}</option>`).join('')}</select>
-            <button type="button" onclick="ui.filters.emp={q:'',pill:'alle',chef:'',skill:'',minGerman:''}; renderApp()" class="ml-auto text-slate-500 font-medium">Zurücksetzen</button>
+            <select onchange="ui.filters.emp.nat=this.value; renderApp()" class="field-input w-auto px-2.5 py-1.5"><option value="">Herkunft: Alle</option>${NATIONALITY_GROUPS.filter(n=>n.code).map(n=>`<option value="${esc(n.code)}" ${f.nat===n.code?'selected':''}>${esc(n.label)}</option>`).join('')}</select>
+            <button type="button" onclick="ui.filters.emp={q:'',pill:'alle',chef:'',skill:'',minGerman:'',nat:''}; renderApp()" class="ml-auto text-slate-500 font-medium">Zurücksetzen</button>
           </div>` : ''}
         <div id="emp-mobile-cards" class="md:hidden space-y-3"></div>
         <div class="hidden md:block surface-card rounded-2xl overflow-hidden"><div class="overflow-x-auto"><table class="w-full text-left text-xs min-w-[780px]">
@@ -1495,7 +1670,8 @@
       const f = ui.filters.emp, q = f.q.trim().toLowerCase();
       const list = state.employees.filter(e => {
         if (!isChefScoped(e.ownerChefId)) return false;
-        if (q && !(getEmpName(e).toLowerCase().includes(q) || (e.location||'').toLowerCase().includes(q))) return false;
+        if (q && !(getEmpName(e).toLowerCase().includes(q) || (e.location||'').toLowerCase().includes(q) || (e.nationalityGroup||'').toLowerCase().includes(q) || String(e.age||'').includes(q))) return false;
+        if (f.nat && e.nationalityGroup !== f.nat) return false;
         if (f.pill === 'aktiv' && e.status !== 'Aktiv') return false;
         if (f.pill === 'gesperrt' && e.status !== 'Gesperrt') return false;
         if (f.pill === 'freigegeben' && !e.sharedPool) return false;
@@ -1509,7 +1685,7 @@
         const score = calcReliabilityScore(e), missDocs = empMissingDocs(e);
         const scoreCls = score >= 80 ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : score >= 55 ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-rose-50 text-rose-700 border-rose-200';
         return `<tr class="hover:bg-slate-50/70">
-          <td class="px-4 py-3.5"><div class="font-semibold text-slate-900 flex items-center gap-1.5">${esc(getEmpName(e))} ${e.status!=='Aktiv'?`<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[10px] font-semibold">${esc(e.status)}</span>`:''}</div><div class="text-[11px] text-slate-400 mt-0.5">${esc(e.location)} · ${esc(e.phone)}</div></td>
+          <td class="px-4 py-3.5"><div class="font-semibold text-slate-900 flex items-center gap-1.5 flex-wrap"><span>${esc(getEmpName(e))}</span>${e.age ? `<span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-medium tabular">${e.age} J.</span>` : ''} ${e.status!=='Aktiv'?`<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[10px] font-semibold">${esc(e.status)}</span>`:''}</div><div class="text-[11px] text-slate-500 mt-0.5">${esc(e.location || 'Keine Ortschaft')}${e.nationalityGroup ? ` · ${esc(e.nationalityGroup)}` : ''} · ${esc(e.phone || '–')}</div></td>
           <td class="px-4 py-3.5 tabular"><span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border ${scoreCls}">${score}%</span><div class="text-[11px] text-slate-500 mt-1">${e.warningsSmall}/3 klein · ${e.warningsMajor}/1 groß</div></td>
           <td class="px-4 py-3.5">${missDocs.length === 0 ? '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-medium">Vollständig</span>' : `<span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-medium">Fehlt: ${esc(missDocs.join(', '))}</span>`}</td>
           <td class="px-4 py-3.5"><div class="flex flex-wrap gap-1 mb-1">${(e.skills||[]).slice(0,3).map(s=>`<span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-medium">${esc(s)}</span>`).join('') || '<span class="text-slate-400">–</span>'}</div><div class="text-[11px] text-slate-500">Deutsch: ${esc(e.germanLevel)}</div></td>
@@ -1524,8 +1700,8 @@
         return `<div class="surface-card rounded-2xl p-4 text-xs space-y-3">
           <div class="flex justify-between items-start gap-2">
             <div>
-              <div class="font-semibold text-sm text-slate-900 flex items-center gap-1.5">${esc(getEmpName(e))} ${e.status!=='Aktiv'?`<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[10px] font-semibold">${esc(e.status)}</span>`:''}</div>
-              <div class="text-[11px] text-slate-500 mt-0.5">${esc(e.location || '–')} · ${esc(e.phone || '–')}</div>
+              <div class="font-semibold text-sm text-slate-900 flex items-center gap-1.5 flex-wrap"><span>${esc(getEmpName(e))}</span>${e.age ? `<span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-medium tabular">${e.age} J.</span>` : ''} ${e.status!=='Aktiv'?`<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[10px] font-semibold">${esc(e.status)}</span>`:''}</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">${esc(e.location || 'Keine Ortschaft')}${e.nationalityGroup ? ` · ${esc(e.nationalityGroup)}` : ''} · ${esc(e.phone || '–')}</div>
             </div>
             <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold border tabular ${scoreCls}">${score}%</span>
           </div>
@@ -1689,7 +1865,7 @@
             <input type="checkbox" ${checked?'checked':''} onchange="toggleMsgEmp('${esc(e.id)}')" />
             <div class="min-w-0">
               <div class="font-medium text-slate-900 truncate">${esc(getEmpName(e))}</div>
-              <div class="text-[10px] text-slate-400">${esc(getChef(e.ownerChefId).name)} · ${esc(e.status)}</div>
+              <div class="text-[10px] text-slate-400">${e.age ? `${e.age} J. · ` : ''}${e.location ? `${esc(e.location)} · ` : ''}${esc(getChef(e.ownerChefId).name)} · ${esc(e.status)}</div>
             </div>
           </div>
           <span class="px-2 py-0.5 rounded-full text-[10px] font-medium shrink-0 ${e.userId?'bg-emerald-50 text-emerald-700 border border-emerald-200':'bg-slate-100 text-slate-400'}">${e.userId?'App-Konto':'Kein App-Login'}</span>
@@ -2275,13 +2451,25 @@
           ${tab === 'overview' ? `
             <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
               <div class="space-y-3">
-                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2 tabular">
-                  <div class="flex items-center gap-1.5">${ic('mapPin','w-3.5 h-3.5 text-slate-400')}<strong class="text-slate-900">${esc(o.address || 'Keine Adresse')}</strong></div>
-                  <div class="flex items-center gap-1.5">${ic('calendar','w-3.5 h-3.5 text-slate-400')}<span>${fmtDate(o.startDate)} – ${fmtDate(o.endDate)} (${esc(o.startTime)}–${esc(o.endTime)}, ${o.breakMin||0}m Pause)</span></div>
-                  <div class="flex items-center gap-1.5">${ic('globe','w-3.5 h-3.5 text-slate-400')}<span>Deutsch: <strong class="text-slate-900">${esc(o.minGerman)}</strong> · Pflicht-Foto: <strong class="text-slate-900">${o.requirePhoto?'Ja':'Nein'}</strong></span></div>
-                  ${o.briefing ? `<div class="p-2.5 rounded-lg bg-white border border-slate-200 text-slate-700 mt-1"><strong class="text-slate-900">Einsatz-Briefing (sichtbar für MA):</strong><br/>${esc(o.briefing)}</div>` : ''}
+                ${(() => { const r = buildRouteUrls(o); return `
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5 tabular">
+                  <div class="flex items-start gap-2">
+                    <span class="text-slate-600 mt-0.5">${ic('mapPin','w-4 h-4')}</span>
+                    <div class="min-w-0 flex-1">
+                      <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Genauer Standort</div>
+                      <strong class="text-slate-900 text-[13px] leading-snug block mt-0.5">${esc(o.address || 'Keine Adresse')}</strong>
+                      ${o.meetingPoint ? `<div class="text-slate-700 mt-1"><strong class="text-slate-900">Treffpunkt:</strong> ${esc(o.meetingPoint)}</div>` : ''}
+                      ${r.coordsText ? `<div class="text-[10px] text-slate-400 mt-0.5">GPS: ${r.coordsText}</div>` : ''}
+                    </div>
+                  </div>
+                  ${(o.address || r.hasCoords) ? `<div class="flex flex-wrap gap-1.5 pt-1"><a href="${r.apple}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-[11px] font-medium inline-flex items-center gap-1">${ic('navigation','w-3 h-3')}<span>Apple Route</span></a><a href="${r.google}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-[11px] font-medium inline-flex items-center gap-1">${ic('external','w-3 h-3')}<span>Google Route</span></a>${o.address ? `<button type="button" data-copy="${esc(o.address + (o.meetingPoint ? ' (' + o.meetingPoint + ')' : ''))}" onclick="copyText(this.dataset.copy)" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-600 text-[11px] font-medium inline-flex items-center gap-1">${ic('clipboard','w-3 h-3')}<span>Kopieren</span></button>` : ''}</div>` : ''}
+                  <div class="pt-2 border-t border-slate-200/80 space-y-1.5">
+                    <div class="flex items-center gap-1.5">${ic('calendar','w-3.5 h-3.5 text-slate-400')}<span>${fmtDate(o.startDate)} – ${fmtDate(o.endDate)} (${fin.days} ${fin.days===1?'Tag':'Tage'}) · ${esc(o.startTime)}–${esc(o.endTime)} Uhr (${o.breakMin||0}m Pause, ${fin.shiftH} h/Schicht)</span></div>
+                    <div class="flex items-center gap-1.5">${ic('globe','w-3.5 h-3.5 text-slate-400')}<span>Deutsch: <strong class="text-slate-900">${esc(o.minGerman)}</strong> · Pflicht-Foto: <strong class="text-slate-900">${o.requirePhoto?'Ja':'Nein'}</strong></span></div>
+                  </div>
+                  ${(o.dresscode || o.siteContact || o.briefing) ? `<div class="p-2.5 rounded-lg bg-white border border-slate-200 text-slate-700 space-y-1">${o.dresscode ? `<div><strong class="text-slate-900">Kleidung/Ausrüstung:</strong> ${esc(o.dresscode)}</div>` : ''}${o.siteContact ? `<div><strong class="text-slate-900">Ansprechpartner vor Ort:</strong> ${esc(o.siteContact)}</div>` : ''}${o.briefing ? `<div><strong class="text-slate-900">Briefing (sichtbar für MA):</strong> ${esc(o.briefing)}</div>` : ''}</div>` : ''}
                   <div class="flex flex-wrap gap-1 pt-1">${(o.requiredSkills||[]).map(s=>`<span class="px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-700">${esc(s)}</span>`).join('') || '<span class="text-slate-400">Keine Pflicht-Qualifikation</span>'}</div>
-                </div>
+                </div>`; })()}
                 <div class="p-3.5 rounded-xl bg-white border border-slate-200 flex flex-wrap items-center gap-1.5">
                   <span class="text-[11px] font-medium text-slate-500 mr-1">Schnellaktionen:</span>
                   <button type="button" onclick="toggleOrderSpontanQuick('${esc(o.id)}')" class="px-2.5 py-1.5 rounded-lg border ${o.isSpontan?'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100':'border-amber-200 bg-amber-50 text-amber-900 hover:bg-amber-100'} font-medium inline-flex items-center gap-1">${o.isSpontan ? ic('briefcase','w-3 h-3') + '<span>Zurück zu Normal</span>' : ic('zap','w-3 h-3') + '<span>Zu Spontan</span>'}</button>
@@ -2342,7 +2530,7 @@
                   const avTxt = av?.status==='kann'?'Verfügbar':av?.status==='spontan'?'Spontan':av?.status==='nicht'?'Nicht frei':'Offen';
                   return `<div class="flex flex-wrap justify-between items-center px-3.5 py-2.5 rounded-xl border border-slate-200 gap-2">
                     <div>
-                      <div class="flex items-center gap-2 flex-wrap tabular"><strong class="text-slate-900">${esc(getEmpName(e))}</strong><span class="inline-flex items-center gap-1 text-slate-600"><span class="w-1.5 h-1.5 rounded-full ${avDot}"></span>${avTxt}</span><span class="px-1.5 py-0.5 rounded bg-slate-100 text-[10px] font-semibold text-slate-700">Score ${calcReliabilityScore(e)}%</span></div>
+                      <div class="flex items-center gap-2 flex-wrap tabular"><strong class="text-slate-900">${esc(getEmpName(e))}</strong>${e.age ? `<span class="text-[11px] text-slate-500">${e.age} J.</span>` : ''}${e.location ? `<span class="text-[11px] text-slate-500">· ${esc(e.location)}</span>` : ''}<span class="inline-flex items-center gap-1 text-slate-600"><span class="w-1.5 h-1.5 rounded-full ${avDot}"></span>${avTxt}</span><span class="px-1.5 py-0.5 rounded bg-slate-100 text-[10px] font-semibold text-slate-700">Score ${calcReliabilityScore(e)}%</span></div>
                       ${conf?'<div class="text-rose-600 font-medium mt-0.5">Zeitkonflikt mit anderem Auftrag</div>':''}
                     </div>
                     <div class="flex items-center gap-1.5">
@@ -2545,7 +2733,7 @@
         id: null, title: '', clientId: '', chefId: defChef, status: 'Offen', color: presetSpontan ? '#D97706' : '#0F172A',
         startDate: dStart, endDate: dStart, startTime: '08:00', endTime: '16:30', breakMin: 30, neededWorkers: 2,
         address: '', lat: 50.1109, lng: 8.6821, requiredSkills: [], minGerman: 'B1', assignedIds: [], sickIds: [], waitlistIds: [], checkinPhotos: {},
-        requirePhoto: true, isSpontan: presetSpontan, spontanBonus: presetSpontan ? 2 : 0, briefing: '',
+        requirePhoto: true, isSpontan: presetSpontan, spontanBonus: presetSpontan ? 2 : 0, meetingPoint: '', dresscode: '', siteContact: '', briefing: '',
         clientRate: savedRates.clientRate, workerRate: savedRates.workerRate, fixedBonus: 0, adminNotes: ''
       };
       ordEdTab = 'basis'; renderOrderEditorModal();
@@ -2589,9 +2777,13 @@
           ` : ordEdTab==='ort' ? `
             <div class="space-y-3">
               <div id="oe-addr-wrap" class="relative z-[1250]">
-                <label class="block text-slate-600 font-medium mb-1">Adresse</label>
-                <input id="oe-addr" autocomplete="off" value="${esc(o.address)}" oninput="ordEd.address=this.value; onAddrInput(this.value)" placeholder="Straße, Hausnummer, Ort..." class="field-input px-3 py-2" />
+                <label class="block text-slate-600 font-medium mb-1">Genaue Adresse (Straße, Hausnummer, PLZ, Ort)</label>
+                <input id="oe-addr" autocomplete="off" value="${esc(o.address)}" oninput="ordEd.address=this.value; onAddrInput(this.value)" placeholder="z. B. Tituscorso 6, 60439 Frankfurt am Main" class="field-input px-3 py-2" />
                 <div id="oe-addr-dd" class="hidden absolute left-0 right-0 top-full mt-1 bg-white border border-slate-200 rounded-xl shadow-2xl z-[1250] max-h-48 overflow-y-auto"></div>
+              </div>
+              <div>
+                <label class="block text-slate-600 font-medium mb-1">Genauer Treffpunkt / Eingang (sichtbar für Mitarbeiter)</label>
+                <input value="${esc(o.meetingPoint||'')}" oninput="ordEd.meetingPoint=this.value" placeholder="z. B. Haupteingang Tor Ost, beim Pförtner melden" class="field-input px-3 py-2" />
               </div>
               <div class="grid grid-cols-2 gap-3">
                 <div><label class="block text-slate-600 font-medium mb-1">Breitengrad (Lat)</label><input id="oe-lat" type="number" step="0.0001" value="${o.lat}" onchange="ordEd.lat=Number(this.value)||50.1109; syncEdMap()" class="field-input px-3 py-2" /></div>
@@ -2613,6 +2805,10 @@
                 <div><label class="block text-slate-600 font-medium mb-1">Zuschlag/Fest (€)</label><input type="number" step="0.5" value="${o.fixedBonus||0}" oninput="ordEd.fixedBonus=Number(this.value)||0;updateOrderEditorLiveCalc()" class="field-input px-3 py-2" /></div>
               </div>
               <div id="oe-live-calc" class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap justify-between items-center gap-2"></div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div><label class="block text-slate-600 font-medium mb-1">Kleidung / Ausrüstung (sichtbar für MA)</label><input value="${esc(o.dresscode||'')}" oninput="ordEd.dresscode=this.value" placeholder="z. B. Schwarzer Anzug, Sicherheitsschuhe S3" class="field-input px-3 py-2" /></div>
+                <div><label class="block text-slate-600 font-medium mb-1">Ansprechpartner vor Ort (sichtbar für MA)</label><input value="${esc(o.siteContact||'')}" oninput="ordEd.siteContact=this.value" placeholder="z. B. Herr Lindner · 0176 1234567" class="field-input px-3 py-2" /></div>
+              </div>
               <div><label class="block text-slate-600 font-medium mb-1">Einsatz-Briefing (sichtbar für Mitarbeiter)</label><textarea rows="2" oninput="ordEd.briefing=this.value" class="field-input px-3 py-2">${esc(o.briefing||'')}</textarea></div>
               <div><label class="block text-slate-600 font-medium mb-1">Interne Admin-Notizen (vertraulich)</label><textarea rows="2" oninput="ordEd.adminNotes=this.value" class="field-input px-3 py-2">${esc(o.adminNotes||'')}</textarea></div>
             </div>`}
@@ -2719,7 +2915,7 @@
     let empEd = null, empEdTab = 'stammdaten';
     function openEmpEditorModal(empId) {
       const e = empId ? getEmp(empId) : null, defChef = ui.activeChefId !== 'all' ? ui.activeChefId : (state.chefs[0]?.id || 'chef-1');
-      empEd = e ? JSON.parse(JSON.stringify(e)) : { id: null, userId: null, firstName: '', lastName: '', phone: '', email: '', location: 'Frankfurt am Main', status: 'Aktiv', ownerChefId: defChef, sharedPool: true, contractType: 'Teilzeit', hourlyRate: 15.0, skills: [], germanLevel: 'B1', selfRating: 4, adminRating: 4, adminNotes: '', docs: [], availability: {}, warningsSmall: 0, warningsMajor: 0, warningsLog: [] };
+      empEd = e ? JSON.parse(JSON.stringify(e)) : { id: null, userId: null, firstName: '', lastName: '', age: null, nationalityGroup: '', phone: '', email: '', location: '', status: 'Aktiv', ownerChefId: defChef, sharedPool: true, contractType: 'Teilzeit', hourlyRate: 15.0, skills: [], germanLevel: 'B1', selfRating: 4, adminRating: 4, adminNotes: '', docs: [], availability: {}, warningsSmall: 0, warningsMajor: 0, warningsLog: [] };
       empEdTab = 'stammdaten'; renderEmpEditorModal();
     }
     function removeEmpEdAvail(k) { if (empEd?.availability) delete empEd.availability[k]; renderEmpEditorModal(); }
@@ -2735,9 +2931,11 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div><label class="block text-slate-600 font-medium mb-1">Vorname *</label><input value="${esc(e.firstName)}" oninput="empEd.firstName=this.value" class="field-input px-3 py-2" /></div>
               <div><label class="block text-slate-600 font-medium mb-1">Nachname</label><input value="${esc(e.lastName)}" oninput="empEd.lastName=this.value" class="field-input px-3 py-2" /></div>
+              <div><label class="block text-slate-600 font-medium mb-1">Alter (Jahre)</label><input type="number" min="16" max="99" value="${e.age ?? ''}" placeholder="z. B. 22" oninput="empEd.age=this.value===''?null:parseInt(this.value,10)" class="field-input px-3 py-2" /></div>
+              <div><label class="block text-slate-600 font-medium mb-1">Ortschaft / Wohnort</label><input value="${esc(e.location)}" placeholder="z. B. Frankfurt am Main" oninput="empEd.location=this.value" class="field-input px-3 py-2" /></div>
+              <div><label class="block text-slate-600 font-medium mb-1">Herkunft / Nationalität (grob)</label><select onchange="empEd.nationalityGroup=this.value" class="field-input px-3 py-2">${NATIONALITY_GROUPS.map(n=>`<option value="${esc(n.code)}" ${(e.nationalityGroup||'')===n.code?'selected':''}>${esc(n.label)}</option>`).join('')}</select></div>
               <div><label class="block text-slate-600 font-medium mb-1">Telefon</label><input type="tel" value="${esc(e.phone)}" oninput="empEd.phone=this.value" class="field-input px-3 py-2" /></div>
               <div><label class="block text-slate-600 font-medium mb-1">E-Mail</label><input type="email" value="${esc(e.email)}" oninput="empEd.email=this.value" class="field-input px-3 py-2" /></div>
-              <div><label class="block text-slate-600 font-medium mb-1">Ort</label><input value="${esc(e.location)}" oninput="empEd.location=this.value" class="field-input px-3 py-2" /></div>
               <div><label class="block text-slate-600 font-medium mb-1">Status</label><select onchange="empEd.status=this.value" class="field-input px-3 py-2">${['Aktiv','Pausiert','Gesperrt'].map(s=>`<option value="${s}" ${e.status===s?'selected':''}>${s}</option>`).join('')}</select></div>
               <div><label class="block text-slate-600 font-medium mb-1">Chef-Pool</label><select onchange="empEd.ownerChefId=this.value" class="field-input px-3 py-2">${state.chefs.map(c=>`<option value="${esc(c.id)}" ${e.ownerChefId===c.id?'selected':''}>Pool: ${esc(c.name)}</option>`).join('')}</select></div>
               <label class="flex items-center gap-2 py-2 sm:pt-5 cursor-pointer text-slate-700"><input type="checkbox" ${e.sharedPool?'checked':''} onchange="empEd.sharedPool=this.checked" /><span>Für andere Chefs freigeben</span></label>
@@ -2963,6 +3161,7 @@
 
     window.addEventListener('DOMContentLoaded', async () => {
       hydrateStaticIcons();
+      applyAdmLangDom();
       if ('serviceWorker' in navigator) { try { await navigator.serviceWorker.register('/sw.js'); } catch (e) {} }
       if (!IS_LIVE) { document.getElementById('admin-auth-screen').classList.remove('hidden'); showToast('Bitte admin/config.js mit Supabase ausfüllen.', 'warning'); return; }
       const { data: { session } } = await sb.auth.getSession();
