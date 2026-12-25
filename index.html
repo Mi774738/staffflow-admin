@@ -32,7 +32,9 @@
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
       font-feature-settings: "cv02", "cv03", "cv04", "cv11";
-      background-color: #F8FAFC;
+      background-color: #F3F5F8;
+      background-image: radial-gradient(ellipse 80% 35% at 60% -6%, rgba(15, 23, 42, 0.045), transparent 70%);
+      background-repeat: no-repeat;
       color: #0F172A;
       min-height: 100dvh;
       margin: 0;
@@ -50,9 +52,11 @@
     .tabular { font-variant-numeric: tabular-nums; }
     .surface-card {
       background: #FFFFFF;
-      border: 1px solid #E2E8F0;
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      border: 1px solid rgba(15, 23, 42, 0.085);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.035), 0 6px 20px -8px rgba(15, 23, 42, 0.06);
+      transition: box-shadow 0.18s ease, border-color 0.18s ease;
     }
+    .surface-card:hover { border-color: rgba(15, 23, 42, 0.14); }
     .field-input {
       width: 100%;
       background: #FFFFFF;
@@ -144,7 +148,275 @@
       #print-area { position: fixed; inset: 0; width: 100%; padding: 28px; background: #fff; }
       .no-print { display: none !important; }
     }
+
+    /* =========================================================================
+       DUAL-THEME ENGINE (LIGHT EXECUTIVE + MODERN OBSIDIAN DARK MODE)
+       ========================================================================= */
+    .theme-toggle-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      height: 34px; padding: 0 10px; border-radius: 10px;
+      border: 1px solid #E2E8F0; background: #FFFFFF; color: #334155;
+      font-size: 11px; font-weight: 600; cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    .theme-toggle-btn:hover { background: #F8FAFC; border-color: #CBD5E1; color: #0F172A; }
+
+    /* Executive Light Mode polish */
+    .brand-mark {
+      background: linear-gradient(135deg, #10B981 0%, #059669 55%, #047857 100%) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 3px 10px rgba(5, 150, 105, 0.30) !important;
+    }
+    .kpi-card {
+      position: relative;
+      overflow: hidden;
+    }
+    .kpi-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, rgba(16,185,129,0.55), rgba(15,23,42,0.12));
+      opacity: 0.7;
+    }
+
+    /* DARK MODE OVERRIDES ([data-theme="dark"]) */
+    [data-theme="dark"] { color-scheme: dark; }
+    [data-theme="dark"] body {
+      background-color: #090D16 !important;
+      background-image: radial-gradient(ellipse 80% 42% at 50% -10%, rgba(16, 185, 129, 0.11), transparent 65%) !important;
+      color: #F1F5F9 !important;
+    }
+    [data-theme="dark"] ::-webkit-scrollbar-thumb { background: #334155; }
+    [data-theme="dark"] .surface-card {
+      background: #111827 !important;
+      border-color: rgba(255, 255, 255, 0.085) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 8px 24px -10px rgba(0, 0, 0, 0.55) !important;
+    }
+    [data-theme="dark"] .surface-card:hover {
+      border-color: rgba(255, 255, 255, 0.15) !important;
+    }
+    [data-theme="dark"] .kpi-card::before {
+      background: linear-gradient(90deg, rgba(16,185,129,0.7), rgba(99,102,241,0.35));
+    }
+    [data-theme="dark"] header,
+    [data-theme="dark"] nav.fixed {
+      background-color: rgba(11, 17, 32, 0.90) !important;
+      border-color: rgba(255, 255, 255, 0.08) !important;
+    }
+    [data-theme="dark"] .theme-toggle-btn {
+      background: #162032; border-color: rgba(255, 255, 255, 0.12); color: #FDE68A;
+    }
+    [data-theme="dark"] .theme-toggle-btn:hover {
+      background: #1E293B; border-color: rgba(255, 255, 255, 0.22); color: #FEF3C7;
+    }
+
+    /* Core Backgrounds */
+    [data-theme="dark"] .bg-white,
+    [data-theme="dark"] .bg-white\/95,
+    [data-theme="dark"] .bg-white\/90,
+    [data-theme="dark"] .bg-white\/88 { background-color: #111827 !important; }
+    [data-theme="dark"] .bg-slate-50,
+    [data-theme="dark"] .bg-slate-50\/90,
+    [data-theme="dark"] .bg-slate-50\/80,
+    [data-theme="dark"] .bg-slate-50\/70,
+    [data-theme="dark"] .bg-slate-50\/60 { background-color: #162032 !important; }
+    [data-theme="dark"] .bg-slate-100,
+    [data-theme="dark"] .bg-slate-100\/90 { background-color: #1E293B !important; }
+    [data-theme="dark"] .bg-slate-200,
+    [data-theme="dark"] .bg-slate-200\/80 { background-color: #263348 !important; }
+    [data-theme="dark"] .hover\:bg-slate-50:hover,
+    [data-theme="dark"] .hover\:bg-slate-50\/80:hover,
+    [data-theme="dark"] .hover\:bg-slate-50\/70:hover { background-color: #1B273C !important; }
+    [data-theme="dark"] .hover\:bg-slate-100:hover,
+    [data-theme="dark"] .hover\:bg-slate-200\/80:hover { background-color: #243249 !important; }
+
+    /* Borders & Dividers */
+    [data-theme="dark"] .border-slate-100,
+    [data-theme="dark"] .border-slate-200,
+    [data-theme="dark"] .border-slate-200\/90,
+    [data-theme="dark"] .border-slate-200\/80,
+    [data-theme="dark"] .border-slate-200\/70,
+    [data-theme="dark"] .border-slate-300 { border-color: rgba(255, 255, 255, 0.09) !important; }
+    [data-theme="dark"] .divide-slate-100 > :not([hidden]) ~ :not([hidden]),
+    [data-theme="dark"] .divide-slate-200\/70 > :not([hidden]) ~ :not([hidden]) { border-color: rgba(255, 255, 255, 0.07) !important; }
+
+    /* Text Hierarchy */
+    [data-theme="dark"] .text-slate-900 { color: #F8FAFC !important; }
+    [data-theme="dark"] .text-slate-800 { color: #E2E8F0 !important; }
+    [data-theme="dark"] .text-slate-700 { color: #CBD5E1 !important; }
+    [data-theme="dark"] .text-slate-600 { color: #94A3B8 !important; }
+    [data-theme="dark"] .text-slate-500 { color: #94A3B8 !important; }
+    [data-theme="dark"] .text-slate-400 { color: #64748B !important; }
+    [data-theme="dark"] .hover\:text-slate-900:hover,
+    [data-theme="dark"] .hover\:text-slate-800:hover,
+    [data-theme="dark"] .hover\:text-slate-700:hover { color: #FFFFFF !important; }
+
+    /* Primary Buttons & Active Pills Pop in Emerald in Dark Mode */
+    [data-theme="dark"] .btn-primary,
+    [data-theme="dark"] button.bg-slate-900,
+    [data-theme="dark"] a.bg-slate-900,
+    [data-theme="dark"] label.bg-slate-900 {
+      background: linear-gradient(180deg, #10B981 0%, #059669 100%) !important;
+      color: #FFFFFF !important;
+      border-color: #10B981 !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 2px 10px rgba(16, 185, 129, 0.25) !important;
+    }
+    [data-theme="dark"] .btn-primary:hover,
+    [data-theme="dark"] button.bg-slate-900:hover {
+      opacity: 0.94;
+    }
+    [data-theme="dark"] .border-slate-900 { border-color: #10B981 !important; }
+    [data-theme="dark"] .ring-slate-900 { --tw-ring-color: #10B981 !important; }
+    [data-theme="dark"] div.bg-slate-900 {
+      background-color: #0B1120 !important;
+      border-color: rgba(255, 255, 255, 0.1) !important;
+    }
+    [data-theme="dark"] .bg-slate-900 .text-white,
+    [data-theme="dark"] .btn-primary,
+    [data-theme="dark"] button.bg-slate-900 { color: #FFFFFF !important; }
+
+    /* Inputs & Form Controls */
+    [data-theme="dark"] .field-input,
+    [data-theme="dark"] select,
+    [data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),
+    [data-theme="dark"] textarea {
+      background-color: #0B1120 !important;
+      border-color: #293548 !important;
+      color: #F8FAFC !important;
+    }
+    [data-theme="dark"] #chef-switcher { background-color: transparent !important; border-color: transparent !important; }
+    [data-theme="dark"] .field-input:focus {
+      border-color: #10B981 !important;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.20) !important;
+    }
+    [data-theme="dark"] ::placeholder { color: #64748B !important; }
+    [data-theme="dark"] option { background-color: #0F172A; color: #F8FAFC; }
+
+    /* Semantic Dark-Glass Tints (Emerald, Amber, Rose, Indigo, Sky, Blue) */
+    [data-theme="dark"] .bg-emerald-50, [data-theme="dark"] .bg-emerald-50\/80, [data-theme="dark"] .bg-emerald-50\/70, [data-theme="dark"] .bg-emerald-50\/50 { background-color: rgba(16, 185, 129, 0.13) !important; }
+    [data-theme="dark"] .border-emerald-200, [data-theme="dark"] .border-emerald-200\/80 { border-color: rgba(16, 185, 129, 0.30) !important; }
+    [data-theme="dark"] .text-emerald-700, [data-theme="dark"] .text-emerald-800, [data-theme="dark"] .text-emerald-900 { color: #6EE7B7 !important; }
+    [data-theme="dark"] .text-emerald-600 { color: #34D399 !important; }
+
+    [data-theme="dark"] .bg-amber-50, [data-theme="dark"] .bg-amber-50\/80, [data-theme="dark"] .bg-amber-50\/70, [data-theme="dark"] .bg-amber-50\/50, [data-theme="dark"] .bg-amber-100 { background-color: rgba(245, 158, 11, 0.14) !important; }
+    [data-theme="dark"] .border-amber-200, [data-theme="dark"] .border-amber-200\/80, [data-theme="dark"] .border-amber-300 { border-color: rgba(245, 158, 11, 0.32) !important; }
+    [data-theme="dark"] .text-amber-700, [data-theme="dark"] .text-amber-800, [data-theme="dark"] .text-amber-900, [data-theme="dark"] .text-amber-950 { color: #FCD34D !important; }
+
+    [data-theme="dark"] .bg-rose-50, [data-theme="dark"] .bg-rose-50\/80, [data-theme="dark"] .bg-rose-50\/70, [data-theme="dark"] .bg-rose-50\/60, [data-theme="dark"] .bg-rose-50\/50, [data-theme="dark"] .bg-rose-100 { background-color: rgba(244, 63, 94, 0.14) !important; }
+    [data-theme="dark"] .border-rose-200, [data-theme="dark"] .border-rose-200\/90, [data-theme="dark"] .border-rose-200\/80, [data-theme="dark"] .border-rose-300 { border-color: rgba(244, 63, 94, 0.34) !important; }
+    [data-theme="dark"] .text-rose-600, [data-theme="dark"] .text-rose-700, [data-theme="dark"] .text-rose-800, [data-theme="dark"] .text-rose-900 { color: #FDA4AF !important; }
+
+    [data-theme="dark"] .bg-indigo-50, [data-theme="dark"] .bg-indigo-50\/90, [data-theme="dark"] .bg-indigo-50\/80, [data-theme="dark"] .bg-indigo-50\/70, [data-theme="dark"] .bg-indigo-50\/50, [data-theme="dark"] .bg-indigo-100 { background-color: rgba(99, 102, 241, 0.16) !important; }
+    [data-theme="dark"] .border-indigo-200, [data-theme="dark"] .border-indigo-200\/80, [data-theme="dark"] .border-indigo-200\/70 { border-color: rgba(129, 140, 248, 0.35) !important; }
+    [data-theme="dark"] .text-indigo-700, [data-theme="dark"] .text-indigo-800, [data-theme="dark"] .text-indigo-900, [data-theme="dark"] .text-indigo-950 { color: #C7D2FE !important; }
+
+    [data-theme="dark"] .bg-sky-50, [data-theme="dark"] .bg-sky-50\/70, [data-theme="dark"] .bg-blue-50 { background-color: rgba(14, 165, 233, 0.14) !important; }
+    [data-theme="dark"] .border-sky-200, [data-theme="dark"] .border-sky-200\/80, [data-theme="dark"] .border-blue-200 { border-color: rgba(56, 189, 248, 0.30) !important; }
+    [data-theme="dark"] .text-sky-700, [data-theme="dark"] .text-blue-700 { color: #7DD3FC !important; }
+
+    /* Dark Mode Maps & Canvas */
+    [data-theme="dark"] .map-box {
+      background-color: #0F172A !important;
+      background-image: linear-gradient(to right, rgba(148,163,184,0.08) 1px, transparent 1px),
+                        linear-gradient(to bottom, rgba(148,163,184,0.08) 1px, transparent 1px) !important;
+    }
+    [data-theme="dark"] .leaflet-tile-pane {
+      filter: brightness(0.76) contrast(1.08) saturate(0.85) invert(0.92) hue-rotate(180deg);
+    }
+    [data-theme="dark"] .leaflet-popup-content-wrapper,
+    [data-theme="dark"] .leaflet-popup-tip {
+      background: #111827 !important; color: #F8FAFC !important; border: 1px solid rgba(255,255,255,0.12);
+    }
+    [data-theme="dark"] .sig-canvas { background-color: #F8FAFC !important; }
+
+    /* Print stays clean white paper even in Dark Mode */
+    @media print {
+      [data-theme="dark"] #print-area, [data-theme="dark"] #print-area * {
+        background: #FFFFFF !important; color: #0F172A !important; border-color: #CBD5E1 !important;
+      }
+    }
+
+
+    /* Executive Dark Navy Sidebar (signature contrast in Light AND Dark Mode!) */
+    #sidebar {
+      background: linear-gradient(180deg, #0B1120 0%, #0F172A 100%) !important;
+      border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
+      color: #CBD5E1 !important;
+    }
+    [dir="rtl"] #sidebar { border-right: 0 !important; border-left: 1px solid rgba(255, 255, 255, 0.08) !important; }
+    #sidebar .sb-hdr { border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important; }
+    #sidebar .sb-ftr { border-top: 1px solid rgba(255, 255, 255, 0.08) !important; }
+    #sidebar .sb-brand-title { color: #FFFFFF !important; }
+    #sidebar .sb-brand-sub { color: #64748B !important; }
+    #sidebar .sb-group-lbl { color: #64748B !important; }
+    #sidebar .sb-item { color: #94A3B8 !important; position: relative; }
+    #sidebar .sb-item:hover { background: rgba(255, 255, 255, 0.06) !important; color: #F8FAFC !important; }
+    #sidebar .sb-item.sb-active {
+      background: rgba(16, 185, 129, 0.16) !important;
+      color: #FFFFFF !important;
+      font-weight: 600;
+      box-shadow: inset 3px 0 0 #10B981;
+    }
+    [dir="rtl"] #sidebar .sb-item.sb-active { box-shadow: inset -3px 0 0 #10B981; }
+    #sidebar .sb-item.sb-active .sb-ic { color: #34D399 !important; }
+    #sidebar .sb-badge { background: rgba(255, 255, 255, 0.09); color: #CBD5E1; }
+    #sidebar .sb-item.sb-active .sb-badge { background: rgba(16, 185, 129, 0.25); color: #6EE7B7; }
+    #sidebar .sb-badge-alert { background: #E11D48 !important; color: #FFFFFF !important; }
+    #sidebar select { background: #162032 !important; border-color: rgba(255,255,255,0.12) !important; color: #E2E8F0 !important; }
+    #sidebar .sb-mob-btn { background: rgba(255,255,255,0.06) !important; border-color: rgba(255,255,255,0.12) !important; color: #E2E8F0 !important; }
+
+
+    /* V9.2 Merged Dark Mode Polish for v8.4-v8.6 Components */
+    [data-theme="dark"] select.compact-select {
+      background-color: #162032 !important;
+      border-color: rgba(255, 255, 255, 0.12) !important;
+      color: #F1F5F9 !important;
+    }
+    [data-theme="dark"] #chef-switcher.compact-select {
+      background-color: transparent !important;
+      border-color: transparent !important;
+    }
+    [data-theme="dark"] .nick-badge {
+      background-color: #10B981 !important;
+      color: #022C22 !important;
+      font-weight: 700 !important;
+    }
+    [data-theme="dark"] #bell-dropdown,
+    [data-theme="dark"] #emp-bell-dd {
+      background-color: #111827 !important;
+      border-color: rgba(255, 255, 255, 0.12) !important;
+    }
+    [data-theme="dark"] .sticky-col {
+      background-color: #111827 !important;
+    }
+    [data-theme="dark"] thead .sticky-col {
+      background-color: #162032 !important;
+    }
+    .brand-mark {
+      background: linear-gradient(135deg, #10B981 0%, #059669 55%, #047857 100%) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 3px 10px rgba(5, 150, 105, 0.30) !important;
+    }
+    .btn-primary {
+      background: linear-gradient(180deg, #1E293B 0%, #0F172A 100%);
+      color: #FFFFFF;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 1px 2px rgba(15, 23, 42, 0.18);
+      transition: transform 0.12s ease, opacity 0.12s ease, box-shadow 0.15s ease;
+    }
+    .btn-primary:hover { opacity: 0.94; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 4px 10px -2px rgba(15, 23, 42, 0.24); }
+    .btn-primary:active { transform: scale(0.985); }
+    @keyframes pulseDot { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.85); } }
+    .pulse-dot { animation: pulseDot 1.6s ease-in-out infinite; }
+
   </style>
+  <script>
+    (function(){
+      try {
+        var t = localStorage.getItem('lala_theme_v1');
+        if (t !== 'dark' && t !== 'light') {
+          t = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+        }
+        document.documentElement.setAttribute('data-theme', t);
+      } catch(e) { document.documentElement.setAttribute('data-theme', 'light'); }
+    })();
+  </script>
 </head>
 <body class="antialiased selection:bg-slate-900 selection:text-white">
 
@@ -153,15 +425,18 @@
     <div class="w-full max-w-[400px] bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden animate-modal my-auto">
       <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between gap-2 border-b border-slate-800">
         <div class="flex items-center gap-3 min-w-0">
-          <div class="w-9 h-9 rounded-xl bg-white text-slate-900 flex items-center justify-center font-bold text-xs tracking-tight shrink-0">LA</div>
+          <div class="w-9 h-9 rounded-xl brand-mark text-white flex items-center justify-center font-bold text-xs tracking-tight shrink-0">LA</div>
           <div class="min-w-0">
             <h1 class="font-semibold text-sm leading-tight tracking-tight truncate">LALA Personalvermittlung</h1>
             <p class="text-[11px] text-slate-400 mt-0.5 truncate" data-at="authSub">Dispo-, Compliance- & Finanzzentrale</p>
           </div>
         </div>
-        <select id="adm-auth-lang" onchange="setAdmLang(this.value)" aria-label="Sprache" class="compact-select bg-slate-800 text-white border border-slate-700 rounded-lg pl-2.5 py-1.5 text-[11px] font-semibold shrink-0 focus:outline-none">
-          <option value="de">DE</option><option value="en">EN</option><option value="tr">TR</option><option value="ar">AR</option>
-        </select>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" data-theme-btn onclick="toggleTheme()" class="w-8 h-8 rounded-lg bg-slate-800 border border-slate-700 text-amber-300 flex items-center justify-center"></button>
+          <select id="adm-auth-lang" onchange="setAdmLang(this.value)" aria-label="Sprache" class="compact-select bg-slate-800 text-white border border-slate-700 rounded-lg pl-2.5 py-1.5 text-[11px] font-semibold shrink-0 focus:outline-none">
+            <option value="de">DE</option><option value="en">EN</option><option value="tr">TR</option><option value="ar">AR</option>
+          </select>
+        </div>
       </div>
       <form onsubmit="handleAdminLogin(event)" class="p-6 space-y-4 text-xs">
         <div>
@@ -191,40 +466,43 @@
   <div id="admin-shell" class="hidden">
     <div id="sb-backdrop" onclick="closeMobileSidebar()" class="fixed inset-0 bg-slate-950/40 backdrop-blur-[1px] z-[1050] hidden"></div>
 
-    <aside id="sidebar" class="sidebar fixed top-0 left-0 bottom-0 z-[1100] bg-white border-r border-slate-200 flex flex-col select-none safe-top safe-bottom">
-      <div class="h-14 px-4 flex items-center justify-between gap-2 border-b border-slate-200 shrink-0 overflow-hidden">
+    <aside id="sidebar" class="sidebar fixed top-0 left-0 bottom-0 z-[1100] flex flex-col select-none safe-top safe-bottom">
+      <div class="sb-hdr h-14 px-4 flex items-center justify-between gap-2 shrink-0 overflow-hidden">
         <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-8 h-8 rounded-lg bg-slate-900 text-white flex items-center justify-center font-bold text-xs tracking-tight shrink-0">LA</div>
+          <div class="w-8 h-8 rounded-lg brand-mark text-white flex items-center justify-center font-bold text-xs tracking-tight shrink-0">LA</div>
           <div class="sb-hide truncate">
-            <div class="font-semibold text-[13px] text-slate-900 leading-tight tracking-tight">LALA Personalvermittlung</div>
-            <div class="text-[11px] text-slate-400">Admin Console · v8.6</div>
+            <div class="sb-brand-title font-semibold text-[13px] leading-tight tracking-tight">LALA Personalvermittlung</div>
+            <div class="sb-brand-sub text-[10px] font-medium">Admin Console · v9.2</div>
           </div>
         </div>
-        <button type="button" onclick="closeMobileSidebar()" class="lg:hidden w-8 h-8 rounded-lg border border-slate-200 text-slate-500 flex items-center justify-center shrink-0"><span data-ic="x"></span></button>
+        <button type="button" onclick="closeMobileSidebar()" class="sb-mob-btn lg:hidden w-8 h-8 rounded-lg border flex items-center justify-center shrink-0"><span data-ic="x"></span></button>
       </div>
 
       <nav id="sidebar-nav" class="ios-scroll flex-1 overflow-y-auto p-2.5 space-y-0.5"></nav>
 
-      <div class="p-3 border-t border-slate-200 space-y-2 text-xs text-slate-500">
-        <div class="sb-hide flex items-center justify-between gap-2 px-1">
-          <span class="truncate text-[11px] text-slate-500" id="sb-user-mail">Admin-Bereich</span>
-          <select id="adm-sb-lang" onchange="setAdmLang(this.value)" aria-label="Sprache" class="compact-select bg-slate-50 border border-slate-200 rounded-md pl-2 py-1 text-[11px] font-semibold text-slate-700 shrink-0 focus:outline-none">
+      <div class="sb-ftr p-3 space-y-2.5 text-xs">
+        <div class="sb-hide p-2.5 rounded-xl bg-white/[0.04] border border-white/[0.07] flex items-center justify-between gap-2">
+          <span class="truncate text-[11px] text-slate-300 font-medium" id="sb-user-mail">Admin-Bereich</span>
+          <select id="adm-sb-lang" onchange="setAdmLang(this.value)" aria-label="Sprache" class="compact-select rounded-md pl-2 py-1 text-[11px] font-semibold shrink-0 focus:outline-none border">
             <option value="de">DE</option><option value="en">EN</option><option value="tr">TR</option><option value="ar">AR</option>
           </select>
         </div>
         <div class="flex items-center gap-1.5">
-          <button id="btn-sb-push" type="button" onclick="enableAdminPush()" class="md:hidden flex-1 px-2.5 py-2 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 font-medium text-xs inline-flex items-center justify-center gap-1.5"><span data-ic="bellRing"></span><span>Push</span></button>
-          <button id="btn-sb-logout" type="button" onclick="handleAdminLogout()" class="hidden md:hidden flex-1 px-2.5 py-2 rounded-lg border border-slate-200 text-slate-700 font-medium text-xs inline-flex items-center justify-center gap-1.5"><span data-ic="logOut"></span><span data-at="logout">Abmelden</span></button>
+          <button id="btn-sb-push" type="button" onclick="enableAdminPush()" class="sb-mob-btn md:hidden flex-1 px-2.5 py-2 rounded-lg border font-medium text-xs inline-flex items-center justify-center gap-1.5"><span data-ic="bellRing"></span><span>Push</span></button>
+          <button id="btn-sb-logout" type="button" onclick="handleAdminLogout()" class="sb-mob-btn hidden md:hidden flex-1 px-2.5 py-2 rounded-lg border font-medium text-xs inline-flex items-center justify-center gap-1.5"><span data-ic="logOut"></span><span data-at="logout">Abmelden</span></button>
         </div>
-        <div class="sb-hide flex items-center gap-3 px-1 pt-1 text-[10px] text-slate-400">
-          <button type="button" onclick="openAdminLegalModal('impressum')" class="hover:text-slate-700" data-at="imprint">Impressum</button>
-          <button type="button" onclick="openAdminLegalModal('datenschutz')" class="hover:text-slate-700" data-at="privacy">Datenschutz</button>
+        <div class="sb-hide flex items-center justify-between px-1 text-[10px] text-slate-500">
+          <div class="flex items-center gap-3">
+            <button type="button" onclick="openAdminLegalModal('impressum')" class="hover:text-slate-200 transition-colors" data-at="imprint">Impressum</button>
+            <button type="button" onclick="openAdminLegalModal('datenschutz')" class="hover:text-slate-200 transition-colors" data-at="privacy">Datenschutz</button>
+          </div>
+          <span class="text-emerald-400/80 font-semibold">Live</span>
         </div>
       </div>
     </aside>
 
     <div id="main-wrap" class="main-wrap min-h-[100dvh] flex flex-col">
-      <header class="sticky top-0 z-[1020] bg-white/95 backdrop-blur-md border-b border-slate-200 safe-top">
+      <header class="sticky top-0 z-[1020] bg-white/88 backdrop-blur-xl border-b border-slate-200/80 shadow-[0_1px_3px_rgba(15,23,42,0.03)] safe-top">
         <div class="h-14 px-2.5 sm:px-6 flex items-center justify-between gap-1.5 sm:gap-2">
           <div class="flex items-center gap-2 min-w-0 shrink-0">
             <button type="button" onclick="toggleSidebar()" title="Menü" class="w-9 h-9 sm:w-8 sm:h-8 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 flex items-center justify-center text-slate-600 shrink-0 transition-colors"><span data-ic="menu"></span></button>
@@ -243,6 +521,7 @@
           </div>
 
           <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" data-theme-btn data-theme-lbl="1" onclick="toggleTheme()" class="theme-toggle-btn !h-9 sm:!h-8 !w-9 lg:!w-auto !p-0 lg:!px-2.5" title="Design wechseln"></button>
             <button id="btn-adm-refresh" type="button" onclick="refreshAdminLive()" title="Aktualisieren" class="hidden sm:flex w-8 h-8 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 items-center justify-center text-slate-600 transition-colors"><span data-ic="refresh"></span></button>
 
             <button type="button" onclick="enableAdminPush()" title="Admin Push aktivieren" class="hidden md:inline-flex h-8 px-2.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium items-center gap-1.5 transition-colors">
@@ -349,7 +628,11 @@
       car: '<path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/>',
       utensils: '<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>',
       home: '<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
-      gift: '<polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/>'
+      gift: '<polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/>',
+      radio: '<circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/>',
+      info: '<circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>',
+      sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',
+      moon: '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>'
     };
     function ic(name, cls = 'w-4 h-4', filled = false) {
       return `<svg class="${cls} inline-block shrink-0" viewBox="0 0 24 24" fill="${filled ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ''}</svg>`;
@@ -359,6 +642,29 @@
       document.querySelectorAll('[data-ic]').forEach(el => {
         el.innerHTML = ic(el.getAttribute('data-ic'), 'w-4 h-4');
       });
+      syncThemeButtons();
+    }
+
+    const THEME_KEY = 'lala_theme_v1';
+    function getTheme() {
+      return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+    }
+    function syncThemeButtons() {
+      const dark = getTheme() === 'dark';
+      document.querySelectorAll('[data-theme-btn]').forEach(btn => {
+        const iconHtml = ic(dark ? 'sun' : 'moon', 'w-4 h-4');
+        const showLbl = btn.getAttribute('data-theme-lbl') === '1';
+        btn.innerHTML = showLbl ? `${iconHtml}<span class="hidden lg:inline">${dark ? 'Hell' : 'Dunkel'}</span>` : iconHtml;
+        btn.title = dark ? 'Helles Design aktivieren' : 'Dunkles Design aktivieren';
+      });
+      const loggedIn = document.body.classList.contains('app-logged-in');
+      setAdmThemeColor(loggedIn ? (dark ? '#0B1120' : '#FFFFFF') : '#020617');
+    }
+    function toggleTheme() {
+      const next = getTheme() === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+      syncThemeButtons();
     }
 
     const ADM_LANG_KEY = 'lala_adm_lang_v1';
@@ -412,7 +718,7 @@
         msgSendTo: 'senden', msgSentHdr: 'Gesendete Nachrichten',
         addEmp: 'Mitarbeiter', addClient: 'Kunde', addTs: 'Zeit erfassen', approveAll: 'Alle freigeben',
         revTotal: 'Gesamtumsatz', wageTotal: 'MA-Lohnkosten (direkt)', marginTotal: 'Netto-Plus / Marge', invoiceBtn: 'Rechnung',
-        saveBtn: 'Speichern', cancelBtn: 'Abbrechen', deleteBtn: 'Löschen', closeBtn: 'Schließen', resetBtn: 'Zurücksetzen'
+        saveBtn: 'Speichern', cancelBtn: 'Abbrechen', deleteBtn: 'Löschen', closeBtn: 'Schließen', resetBtn: 'Zurücksetzen', preannounce: 'Vorankündigungen', preannounceHeroTitle: 'Vorankündigungen & Abruf-Pools', preannounceHeroSub: 'Ideal für Winterdienst oder wetterabhängige Einsätze: Mitarbeiter schreiben sich vorab ein – du löst 1 Tag vorher den Abruf aus und siehst sofort alle Zu- und Absagen.', preannounceCreate: 'Neue Vorankündigung', triggerCallout: 'Abruf starten', stopCallout: 'Abruf beenden (Pool behalten)', remindPending: 'Offene erinnern', convertFixed: 'In festen Auftrag umwandeln', extraInfoLbl: 'Zusatzinformationen für Mitarbeiter'
       },
       en: {
         authSub: 'Dispatch, Compliance & Finance', authEmail: 'Admin Email', authPass: 'Password', authPassPh: 'Enter password',
@@ -441,7 +747,7 @@
         msgSendTo: 'Send', msgSentHdr: 'Sent Messages',
         addEmp: 'Employee', addClient: 'Client', addTs: 'Log Time', approveAll: 'Approve All',
         revTotal: 'Total Revenue', wageTotal: 'Staff Pay (direct)', marginTotal: 'Net Profit / Margin', invoiceBtn: 'Invoice',
-        saveBtn: 'Save', cancelBtn: 'Cancel', deleteBtn: 'Delete', closeBtn: 'Close', resetBtn: 'Reset'
+        saveBtn: 'Save', cancelBtn: 'Cancel', deleteBtn: 'Delete', closeBtn: 'Close', resetBtn: 'Reset', preannounce: 'Pre-Announcements', preannounceHeroTitle: 'Pre-Announcements & On-Call Pools', preannounceHeroSub: 'Ideal for winter service or weather-dependent shifts: staff enroll in advance, and you trigger the callout 1 day ahead to collect confirmations.', preannounceCreate: 'New Pre-Announcement', triggerCallout: 'Trigger Callout', stopCallout: 'End Callout (Keep Pool)', remindPending: 'Remind Pending', convertFixed: 'Convert to Fixed Order', extraInfoLbl: 'Additional Info for Staff'
       },
       tr: {
         authSub: 'Planlama, Uyum ve Finans Merkezi', authEmail: 'Yönetici E-Posta', authPass: 'Şifre', authPassPh: 'Şifrenizi girin',
@@ -470,7 +776,7 @@
         msgSendTo: 'Gönder', msgSentHdr: 'Gönderilen Mesajlar',
         addEmp: 'Çalışan', addClient: 'Müşteri', addTs: 'Mesai Ekle', approveAll: 'Tümünü Onayla',
         revTotal: 'Toplam Ciro', wageTotal: 'Personel Gideri', marginTotal: 'Net Kâr / Marj', invoiceBtn: 'Fatura',
-        saveBtn: 'Kaydet', cancelBtn: 'İptal', deleteBtn: 'Sil', closeBtn: 'Kapat', resetBtn: 'Sıfırla'
+        saveBtn: 'Kaydet', cancelBtn: 'İptal', deleteBtn: 'Sil', closeBtn: 'Kapat', resetBtn: 'Sıfırla', preannounce: 'Ön Duyurular', preannounceHeroTitle: 'Ön Duyurular & Çağrı Havuzları', preannounceHeroSub: 'Kış bakımı veya hava durumuna bağlı işler için ideal: Çalışanlar önceden kayıt olur, 1 gün önce çağrı başlatıp onayları anında görürsünüz.', preannounceCreate: 'Yeni Ön Duyuru', triggerCallout: 'Çağrı Başlat', stopCallout: 'Çağrıyı Bitir (Havuzu Koru)', remindPending: 'Bekleyenlere Hatırlat', convertFixed: 'Normal İşe Çevir', extraInfoLbl: 'Çalışanlar için Ek Bilgiler'
       },
       ar: {
         authSub: 'مركز التخطيط والامتثال والمالية', authEmail: 'بريد الإدارة', authPass: 'كلمة المرور', authPassPh: 'أدخل كلمة المرور',
@@ -499,7 +805,7 @@
         msgSendTo: 'إرسال', msgSentHdr: 'الرسائل المرسلة',
         addEmp: 'موظف', addClient: 'عميل', addTs: 'تسجيل وقت', approveAll: 'اعتماد الكل',
         revTotal: 'إجمالي الإيرادات', wageTotal: 'أجور الموظفين', marginTotal: 'صافي الربح', invoiceBtn: 'فاتورة',
-        saveBtn: 'حفظ', cancelBtn: 'إلغاء', deleteBtn: 'حذف', closeBtn: 'إغلاق', resetBtn: 'إعادة ضبط'
+        saveBtn: 'حفظ', cancelBtn: 'إلغاء', deleteBtn: 'حذف', closeBtn: 'إغلاق', resetBtn: 'إعادة ضبط', preannounce: 'إعلانات مسبقة', preannounceHeroTitle: 'الإعلانات المسبقة وقوائم الاستعداد', preannounceHeroSub: 'مثالي لخدمات الشتاء والمهام المرتبطة بالطقس: يسجل الموظفون مسبقاً، وتطلق الاستدعاء قبل يوم واحد لجمع الموافقات فوراً.', preannounceCreate: 'إعلان مسبق جديد', triggerCallout: 'بدء الاستدعاء', stopCallout: 'إنهاء الاستدعاء (حفظ القائمة)', remindPending: 'تذكير المعلّقين', convertFixed: 'تحويل لمهمة ثابتة', extraInfoLbl: 'معلومات إضافية للموظفين'
       }
     };
     let admLang = (localStorage.getItem(ADM_LANG_KEY) && ADM_I18N[localStorage.getItem(ADM_LANG_KEY)]) ? localStorage.getItem(ADM_LANG_KEY) : 'de';
@@ -683,7 +989,7 @@
         checkinPhotos: o.checkin_photos || {}, requirePhoto: o.require_photo !== false,
         color: o.color, status: o.status, requiredSkills: o.required_skills || [], minGerman: o.min_german,
         clientRate: Number(o.client_rate), workerRate: Number(o.worker_rate), fixedBonus: Number(o.fixed_bonus || 0),
-        isSpontan: Boolean(o.is_spontan), spontanBonus: Number(o.spontan_bonus || 0), meetingPoint: o.meeting_point || '', dresscode: o.dresscode || '', siteContact: o.site_contact || '', briefing: o.briefing || '', extras: normalizeOrderExtras(o.extras), adminNotes: o.admin_notes || ''
+        isSpontan: Boolean(o.is_spontan), spontanBonus: Number(o.spontan_bonus || 0), isPreannounce: Boolean(o.is_preannounce), preannounceHint: o.preannounce_hint || '', enrolledIds: o.enrolled_ids || [], calloutActive: Boolean(o.callout_active), calloutDate: o.callout_date || '', calloutTime: o.callout_time || '', calloutNote: o.callout_note || '', calloutResponses: o.callout_responses || {}, meetingPoint: o.meeting_point || '', dresscode: o.dresscode || '', siteContact: o.site_contact || '', extraInfo: o.extra_info || '', briefing: o.briefing || '', extras: normalizeOrderExtras(o.extras), adminNotes: o.admin_notes || ''
       }));
       state.timesheets = (tsRes.data || []).map(t => ({
         id: t.id, orderId: t.order_id || '', empId: t.emp_id || '', date: t.work_date, checkIn: t.check_in, checkOut: t.check_out,
@@ -693,8 +999,8 @@
       }));
       state.notifications = noRes.data || [];
       state.sentMessages = sentRes.data || [];
-      if (noRes.error || (orRes.data && orRes.data.length > 0 && (!('briefing' in orRes.data[0]) || !('meeting_point' in orRes.data[0])))) {
-        showToast('Datenbank-Upgrade v7.7 fehlt im Supabase-Projekt! Bitte lala-v8.0-upgrade.sql im SQL Editor ausführen.', 'danger');
+      if (noRes.error || (orRes.data && orRes.data.length > 0 && (!('briefing' in orRes.data[0]) || !('is_preannounce' in orRes.data[0]) || !('extra_info' in orRes.data[0]) || !('extras' in orRes.data[0])))) {
+        showToast('Datenbank-Upgrade v9.2 fehlt im Supabase-Projekt! Bitte supabase/lala-v9.2-upgrade.sql im SQL Editor ausführen.', 'danger');
       }
     }
 
@@ -712,7 +1018,7 @@
         checkin_photos: o.checkinPhotos || {}, require_photo: o.requirePhoto !== false,
         color: o.color, status: o.status, required_skills: o.requiredSkills || [], min_german: o.minGerman,
         client_rate: o.clientRate, worker_rate: o.workerRate, ag_factor: 0, fixed_bonus: o.fixedBonus || 0,
-        is_spontan: Boolean(o.isSpontan), spontan_bonus: Number(o.spontanBonus || 0), meeting_point: o.meetingPoint || '', dresscode: o.dresscode || '', site_contact: o.siteContact || '', briefing: o.briefing || '', extras: normalizeOrderExtras(o.extras), admin_notes: o.adminNotes || ''
+        is_spontan: Boolean(o.isSpontan), spontan_bonus: Number(o.spontanBonus || 0), is_preannounce: Boolean(o.isPreannounce), preannounce_hint: o.preannounceHint || '', enrolled_ids: o.enrolledIds || [], callout_active: Boolean(o.calloutActive), callout_date: o.calloutDate || null, callout_time: o.calloutTime || '', callout_note: o.calloutNote || '', callout_responses: o.calloutResponses || {}, meeting_point: o.meetingPoint || '', dresscode: o.dresscode || '', site_contact: o.siteContact || '', extra_info: o.extraInfo || '', briefing: o.briefing || '', extras: normalizeOrderExtras(o.extras), admin_notes: o.adminNotes || ''
       });
       if (error) {
         if (String(error.message || '').includes('extras')) {
@@ -817,7 +1123,7 @@
       document.body.classList.add('app-logged-in');
       document.getElementById('admin-auth-screen').classList.add('hidden');
       document.getElementById('admin-shell').classList.remove('hidden');
-      setAdmThemeColor('#FFFFFF');
+      setAdmThemeColor(getTheme() === 'dark' ? '#0B1120' : '#FFFFFF');
       document.getElementById('btn-adm-logout').classList.toggle('hidden', !IS_LIVE);
       document.getElementById('btn-sb-logout').classList.toggle('hidden', !IS_LIVE);
       document.getElementById('btn-adm-refresh').classList.toggle('hidden', !IS_LIVE);
@@ -913,7 +1219,7 @@
     const getEmp = id => state.employees.find(e => e.id === id);
     const getEmpName = e => e ? `${e.firstName} ${e.lastName}`.trim() : '–';
     const getEmpLabel = e => e ? `${getEmpName(e)}${e.nickname ? ` („${e.nickname}“)` : ''}` : '–';
-    const empNickBadge = e => (e && e.nickname) ? `<span title="Interner Admin-Spitzname (für Mitarbeiter unsichtbar)" class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-slate-900 text-white text-[10px] font-medium">„${esc(e.nickname)}“</span>` : '';
+    const empNickBadge = e => (e && e.nickname) ? `<span title="Interner Admin-Spitzname (für Mitarbeiter unsichtbar)" class="nick-badge inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-slate-900 text-white text-[10px] font-medium">„${esc(e.nickname)}“</span>` : '';
     const getEmpHtml = e => e ? `<span class="inline-flex items-center gap-1.5 flex-wrap"><span>${esc(getEmpName(e))}</span>${empNickBadge(e)}</span>` : '–';
     const empMatchesQuery = (e, q) => {
       if (!q) return true;
@@ -1179,6 +1485,8 @@
     function renderSidebar() {
       const scopedOrders = state.orders.filter(o => isChefScoped(o.chefId));
       const spCnt = scopedOrders.filter(o => o.isSpontan && o.status !== 'Abgeschlossen' && o.status !== 'Storniert').length;
+      const preCnt = scopedOrders.filter(o => o.isPreannounce && o.status !== 'Abgeschlossen' && o.status !== 'Storniert').length;
+      const preCalloutCnt = scopedOrders.filter(o => o.isPreannounce && o.calloutActive && o.status !== 'Abgeschlossen' && o.status !== 'Storniert').length;
       const pendDocsCnt = getPendingDocsList().length;
       const blockedCnt = state.employees.filter(e => isChefScoped(e.ownerChefId) && e.status === 'Gesperrt').length;
       const pendTs = state.timesheets.filter(t => t.status === 'Ausstehend' && isChefScoped(getOrder(t.orderId)?.chefId)).length;
@@ -1187,6 +1495,7 @@
           { id: 'calendar', icon: 'calendar', label: at('calendar'), badge: scopedOrders.length },
           { id: 'board', icon: 'grid', label: at('board'), badge: '' },
           { id: 'spontan', icon: 'zap', label: at('spontan'), badge: spCnt || '', alert: spCnt > 0 },
+          { id: 'preannounce', icon: 'radio', label: at('preannounce'), badge: preCnt || '', alert: preCalloutCnt > 0 },
           { id: 'current', icon: 'activity', label: at('current'), badge: scopedOrders.filter(isOrderCurrent).length },
           { id: 'upcoming', icon: 'briefcase', label: at('upcoming'), badge: scopedOrders.filter(isOrderUpcoming).length },
           { id: 'map', icon: 'map', label: at('map'), badge: '' }
@@ -1205,12 +1514,12 @@
         ]}
       ];
       document.getElementById('sidebar-nav').innerHTML = groups.map(g => `
-        <div class="sb-hide px-3 pt-3.5 pb-1 text-[10px] font-semibold tracking-wider text-slate-400 uppercase">${g.title}</div>
+        <div class="sb-hide sb-group-lbl px-3 pt-4 pb-1.5 text-[10px] font-semibold tracking-wider uppercase">${g.title}</div>
         ${g.items.map(it => `
-          <button type="button" onclick="goAdmin('${it.id}')" title="${it.label}" class="sb-item w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs transition-colors ${ui.sec===it.id?'bg-slate-900 text-white font-medium':'text-slate-600 hover:bg-slate-100 hover:text-slate-900 font-medium'}">
-            <span class="shrink-0 ${ui.sec===it.id?'text-white':'text-slate-400'}">${ic(it.icon, 'w-4 h-4')}</span>
+          <button type="button" onclick="goAdmin('${it.id}')" title="${it.label}" class="sb-item w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs transition-all ${ui.sec===it.id?'sb-active':'font-medium'}">
+            <span class="sb-ic shrink-0">${ic(it.icon, 'w-4 h-4')}</span>
             <span class="sb-hide flex-1 text-left truncate">${it.label}</span>
-            ${it.badge !== '' ? `<span class="sb-hide px-1.5 py-0.5 rounded-full text-[10px] font-semibold tabular ${it.alert?'bg-rose-600 text-white':(ui.sec===it.id?'bg-white/15 text-white':'bg-slate-100 text-slate-600')}">${it.badge}</span>` : ''}
+            ${it.badge !== '' ? `<span class="sb-hide px-1.5 py-0.5 rounded-full text-[10px] font-semibold tabular ${it.alert?'sb-badge-alert':'sb-badge'}">${it.badge}</span>` : ''}
           </button>`).join('')}`).join('');
       document.getElementById('topbar-title').textContent = at(ui.sec) || at('gDispo');
     }
@@ -1221,6 +1530,7 @@
       if (ui.sec === 'calendar') renderCalendar(root);
       else if (ui.sec === 'board') renderBoardPage(root);
       else if (ui.sec === 'spontan') renderSpontanPage(root);
+      else if (ui.sec === 'preannounce') renderPreannouncePage(root);
       else if (ui.sec === 'current') renderOrdersPage(root, 'current');
       else if (ui.sec === 'upcoming') renderOrdersPage(root, 'upcoming');
       else if (ui.sec === 'map') renderMapPage(root);
@@ -1347,22 +1657,22 @@
 
       const kpi = document.getElementById('cal-kpis');
       if (kpi) kpi.innerHTML = `
-        <div class="surface-card rounded-xl sm:rounded-2xl p-3 sm:p-4">
+        <div class="surface-card kpi-card rounded-xl sm:rounded-2xl p-3.5 sm:p-4">
           <div class="flex items-center justify-between text-[11px] sm:text-xs text-slate-500 font-medium"><span>${esc(at('kpiRev'))} (${ui.filters.fin.basis==='ist'?esc(at('basisActual')):esc(at('basisPlan'))})</span><span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center">${ic('euro','w-3.5 h-3.5')}</span></div>
           <div class="text-lg sm:text-xl font-bold text-slate-900 mt-1 sm:mt-2 tabular tracking-tight">${eur(sumRev)}</div>
           <div class="text-[11px] text-slate-400 mt-0.5 tabular">${orders.length} Aufträge gesamt</div>
         </div>
-        <div class="surface-card rounded-xl sm:rounded-2xl p-3 sm:p-4">
+        <div class="surface-card kpi-card rounded-xl sm:rounded-2xl p-3.5 sm:p-4">
           <div class="flex items-center justify-between text-[11px] sm:text-xs text-slate-500 font-medium"><span>${esc(at('kpiProfit'))}</span><span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">${ic('activity','w-3.5 h-3.5')}</span></div>
           <div class="text-lg sm:text-xl font-bold ${sumProfit>=0?'text-emerald-600':'text-rose-600'} mt-1 sm:mt-2 tabular tracking-tight">${sumProfit>=0?'+':''}${eur(sumProfit)}</div>
           <div class="text-[11px] text-slate-400 mt-0.5">${esc(at('kpiProfitSub'))}</div>
         </div>
-        <div class="surface-card rounded-xl sm:rounded-2xl p-3 sm:p-4">
+        <div class="surface-card kpi-card rounded-xl sm:rounded-2xl p-3.5 sm:p-4">
           <div class="flex items-center justify-between text-[11px] sm:text-xs text-slate-500 font-medium"><span>${esc(at('kpiOpen'))}</span><span class="w-7 h-7 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">${ic('users','w-3.5 h-3.5')}</span></div>
           <div class="text-lg sm:text-xl font-bold ${openSlots>0?'text-amber-600':'text-slate-900'} mt-1 sm:mt-2 tabular tracking-tight">${openSlots} ${esc(at('kpiFree'))}</div>
           <div class="text-[11px] text-slate-400 mt-0.5 tabular">${running.length} laufen heute</div>
         </div>
-        <div class="surface-card rounded-xl sm:rounded-2xl p-3 sm:p-4">
+        <div class="surface-card kpi-card rounded-xl sm:rounded-2xl p-3.5 sm:p-4">
           <div class="flex items-center justify-between text-[11px] sm:text-xs text-slate-500 font-medium"><span>${esc(at('kpiPhotos'))}</span><span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center">${ic('camera','w-3.5 h-3.5')}</span></div>
           <div class="text-lg sm:text-xl font-bold text-slate-900 mt-1 sm:mt-2 tabular tracking-tight">${photosDone} / ${photosExpected}</div>
           <div class="text-[11px] text-slate-400 mt-0.5">${esc(at('kpiPhotosSub'))}</div>
@@ -1634,6 +1944,236 @@
       }
     }
 
+    // =========================================================================
+    // 3b. VORANKÜNDIGUNGEN & ABRUF-POOLS (Z. B. WINTERDIENST)
+    // =========================================================================
+    function getCalloutStats(o) {
+      const enrolled = (o.enrolledIds || []).map(id => getEmp(id)).filter(Boolean);
+      const resps = o.calloutResponses || {};
+      const yes = [], no = [], pending = [];
+      enrolled.forEach(e => {
+        const r = resps[e.id];
+        if (r?.status === 'yes') yes.push({ emp: e, resp: r });
+        else if (r?.status === 'no') no.push({ emp: e, resp: r });
+        else pending.push({ emp: e });
+      });
+      return { enrolled, yes, no, pending };
+    }
+
+    function renderPreannouncePage(root) {
+      const preList = state.orders
+        .filter(o => isChefScoped(o.chefId) && o.isPreannounce && o.status !== 'Abgeschlossen' && o.status !== 'Storniert')
+        .sort((a, b) => (b.calloutActive ? 1 : 0) - (a.calloutActive ? 1 : 0) || a.startDate.localeCompare(b.startDate));
+      const normalOpen = state.orders
+        .filter(o => isChefScoped(o.chefId) && !o.isPreannounce && !o.isSpontan && o.status !== 'Abgeschlossen' && o.status !== 'Storniert')
+        .sort((a, b) => a.startDate.localeCompare(b.startDate));
+
+      root.innerHTML = `
+        <div class="mb-5 surface-card rounded-2xl p-4 sm:px-5 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-9 h-9 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-700 flex items-center justify-center shrink-0">${ic('radio','w-4 h-4')}</div>
+            <div class="min-w-0">
+              <h2 class="text-sm sm:text-base font-semibold text-slate-900 tracking-tight">${esc(at('preannounceHeroTitle'))}</h2>
+              <p class="text-xs text-slate-500 mt-0.5">${esc(at('preannounceHeroSub'))}</p>
+            </div>
+          </div>
+          <button type="button" onclick="openOrderEditorModal(null, null, 'preannounce')" class="px-4 py-2 rounded-xl btn-primary text-xs font-semibold inline-flex items-center gap-1.5 shrink-0">${ic('plus','w-3.5 h-3.5')}<span>${esc(at('preannounceCreate'))}</span></button>
+        </div>
+
+        <div class="space-y-6">
+          <section class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            ${preList.map(o => {
+              const st = getCalloutStats(o);
+              const fin = calcFinance(o);
+              return `
+                <div class="surface-card rounded-2xl p-5 border-s-[3px] ${o.calloutActive ? 'border-s-indigo-600 ring-1 ring-indigo-200/80' : 'border-s-indigo-400'} flex flex-col gap-3.5 text-xs">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                      <div class="flex items-center gap-2 flex-wrap">
+                        <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase tracking-wide ${o.calloutActive ? 'bg-indigo-600 text-white' : 'bg-indigo-50 text-indigo-700 border border-indigo-200'}">
+                          ${o.calloutActive ? '<span class="w-1.5 h-1.5 rounded-full bg-white pulse-dot"></span>' : ic('radio','w-3 h-3')}
+                          <span>${o.calloutActive ? `Abruf aktiv · ${fmtDate(o.calloutDate || o.startDate)}` : 'Bereitschaft / Vorankündigung'}</span>
+                        </span>
+                        ${chefBadge(o.chefId)}
+                      </div>
+                      <h3 class="font-semibold text-[15px] text-slate-900 mt-1.5 tracking-tight">${esc(o.title)}</h3>
+                      <div class="text-slate-600 mt-1 flex items-start gap-1.5">${ic('mapPin','w-3.5 h-3.5 text-slate-400 mt-0.5')}<span>${esc(o.address || 'Keine Adresse')}${o.meetingPoint ? ` · Treffpunkt: ${esc(o.meetingPoint)}` : ''}</span></div>
+                      ${o.preannounceHint ? `<div class="text-[11px] text-indigo-800 font-medium mt-1">${esc(o.preannounceHint)}</div>` : ''}
+                    </div>
+                    <span class="text-xs font-semibold tabular shrink-0 text-slate-700">${o.assignedIds.length}/${o.neededWorkers} MA</span>
+                  </div>
+
+                  ${renderAdminOrderExtras(o)}
+                  ${o.extraInfo ? `<div class="p-2.5 rounded-xl bg-sky-50/70 border border-sky-200/80 text-[11px] text-slate-700 flex items-start gap-1.5"><span class="text-sky-700 mt-0.5 shrink-0">${ic('info','w-3.5 h-3.5')}</span><span><strong class="text-slate-900">Zusatzinfos:</strong> ${esc(o.extraInfo)}</span></div>` : ''}
+
+                  ${o.calloutActive ? `
+                    <div class="p-3 rounded-xl bg-indigo-50/80 border border-indigo-200 space-y-1">
+                      <div class="font-semibold text-indigo-950 tabular">Aktiver Einsatz-Abruf: ${fmtDate(o.calloutDate || o.startDate)} · ${esc(o.calloutTime || (o.startTime + '–' + o.endTime))}</div>
+                      ${o.calloutNote ? `<div class="text-[11px] text-indigo-900">${esc(o.calloutNote)}</div>` : ''}
+                    </div>` : ''}
+
+                  <!-- 4-Spalten Live-Rückmeldungen -->
+                  <div class="grid grid-cols-4 gap-2 text-center tabular">
+                    <div class="p-2 rounded-xl bg-slate-50 border border-slate-200/80"><div class="text-[10px] text-slate-500">Pool</div><div class="text-sm font-bold text-slate-900">${st.enrolled.length}</div></div>
+                    <div class="p-2 rounded-xl bg-emerald-50/70 border border-emerald-200/80"><div class="text-[10px] text-emerald-700">Zugesagt</div><div class="text-sm font-bold text-emerald-700">${st.yes.length}</div></div>
+                    <div class="p-2 rounded-xl bg-amber-50/70 border border-amber-200/80"><div class="text-[10px] text-amber-800">Offen</div><div class="text-sm font-bold text-amber-700">${o.calloutActive ? st.pending.length : '–'}</div></div>
+                    <div class="p-2 rounded-xl bg-rose-50/70 border border-rose-200/80"><div class="text-[10px] text-rose-700">Abgesagt</div><div class="text-sm font-bold text-rose-700">${st.no.length}</div></div>
+                  </div>
+
+                  <!-- Eingeschriebene Mitarbeiter Kurzliste -->
+                  ${st.enrolled.length > 0 ? `
+                    <div class="flex flex-wrap gap-1.5">
+                      ${st.yes.map(x => `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-medium">${ic('check','w-3 h-3')}${esc(getEmpLabel(x.emp))}</span>`).join('')}
+                      ${st.pending.map(x => `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-50 border border-slate-200 text-slate-700 text-[11px]">${esc(getEmpLabel(x.emp))}</span>`).join('')}
+                      ${st.no.map(x => `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-rose-50 border border-rose-200 text-rose-700 text-[11px] line-through">${esc(getEmpLabel(x.emp))}</span>`).join('')}
+                    </div>` : '<div class="text-[11px] text-slate-400">Noch keine Einschreibungen – sende einen Push an passende Mitarbeiter.</div>'}
+
+                  <!-- Aktionen -->
+                  <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 mt-auto">
+                    <span class="text-slate-500 tabular">Lohn: <strong class="text-slate-900">${eur(o.workerRate)}/h</strong> · Plus: <strong class="text-emerald-600">+${eur(fin.profit)}</strong></span>
+                    <div class="flex flex-wrap gap-1.5">
+                      ${o.calloutActive ? `
+                        ${st.pending.length > 0 ? `<button type="button" onclick="remindPendingCallout('${esc(o.id)}')" class="px-2.5 py-1.5 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 font-semibold inline-flex items-center gap-1">${ic('bellRing','w-3.5 h-3.5')}<span>${esc(at('remindPending'))} (${st.pending.length})</span></button>` : ''}
+                        <button type="button" onclick="stopCallout('${esc(o.id)}')" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-medium">${esc(at('stopCallout'))}</button>
+                      ` : `
+                        <button type="button" onclick="openTriggerCalloutModal('${esc(o.id)}')" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold inline-flex items-center gap-1.5">${ic('radio','w-3.5 h-3.5')}<span>${esc(at('triggerCallout'))}</span></button>
+                      `}
+                      <button type="button" onclick="openOrderDetailModal('${esc(o.id)}','callout')" class="px-3 py-1.5 rounded-lg btn-primary font-medium">${esc(at('openBtn'))}</button>
+                    </div>
+                  </div>
+                </div>`;
+            }).join('') || '<div class="col-span-full surface-card rounded-2xl p-12 text-center text-xs text-slate-400">Noch keine Vorankündigungen angelegt. Erstelle oben z. B. „Winterdienst Bereitschaft“.</div>'}
+          </section>
+
+          ${normalOpen.length > 0 ? `
+            <section class="surface-card rounded-2xl p-5 text-xs">
+              <h3 class="font-semibold text-sm text-slate-900 mb-1">Bestehenden Auftrag als Vorankündigung / Abruf-Pool nutzen</h3>
+              <p class="text-slate-500 mb-3">Mitarbeiter können sich dann vorab einschreiben, und du löst den konkreten Tag 1 Tag vorher per Abruf aus.</p>
+              <div class="divide-y divide-slate-100">
+                ${normalOpen.slice(0, 8).map(o => `
+                  <div class="py-2.5 flex flex-wrap items-center justify-between gap-2">
+                    <div class="tabular"><strong class="text-slate-900">${esc(o.title)}</strong> <span class="text-slate-500">(${fmtDate(o.startDate)} · ${esc(o.address || 'k. A.')})</span></div>
+                    <button type="button" onclick="toggleOrderPreannounceQuick('${esc(o.id)}', false)" class="px-3 py-1.5 rounded-lg border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 font-semibold inline-flex items-center gap-1">${ic('radio','w-3.5 h-3.5')}<span>Als Vorankündigung aktivieren</span></button>
+                  </div>`).join('')}
+              </div>
+            </section>` : ''}
+        </div>`;
+    }
+
+    function openTriggerCalloutModal(oid) {
+      const o = getOrder(oid); if (!o) return;
+      const tomorrow = localIsoDate(1);
+      const enrolledCount = (o.enrolledIds || []).length;
+      openModal(`
+        <form onsubmit="submitTriggerCallout(event, '${esc(o.id)}')" class="p-5 sm:p-6 text-xs space-y-4">
+          <div class="flex justify-between items-start gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <h3 class="font-semibold text-sm text-slate-900">Einsatz-Abruf starten („Morgen Einsatz!“)</h3>
+              <p class="text-slate-500 mt-0.5">${esc(o.title)} · <strong>${enrolledCount} eingeschriebene Mitarbeiter</strong> im Pool</p>
+            </div>
+            <button type="button" onclick="closeModal()" class="w-8 h-8 rounded-lg border border-slate-200 flex items-center justify-center text-slate-500">${ic('x','w-4 h-4')}</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div><label class="block text-slate-700 font-medium mb-1">Einsatzdatum *</label><input id="co-date" type="date" required value="${o.calloutDate || tomorrow}" class="field-input px-3 py-2" /></div>
+            <div><label class="block text-slate-700 font-medium mb-1">Einsatzzeit *</label><input id="co-time" required value="${esc(o.calloutTime || (o.startTime + '–' + o.endTime))}" placeholder="z. B. 04:30–12:30" class="field-input px-3 py-2" /></div>
+          </div>
+          <div>
+            <label class="block text-slate-700 font-medium mb-1">Nachricht an eingeschriebene Mitarbeiter *</label>
+            <textarea id="co-note" rows="3" required placeholder="z. B. Schneefall für morgen früh gemeldet! Bitte bis heute 20:00 Uhr in der App zustimmen oder absagen." class="field-input px-3 py-2">${esc(o.calloutNote || '')}</textarea>
+          </div>
+          <label class="flex items-center gap-2 text-slate-700 cursor-pointer"><input id="co-reset-assigned" type="checkbox" checked /><span>Bisherige Zuweisungen für diesen neuen Einsatztag zurücksetzen (nur frische Zusagen zählen)</span></label>
+          <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 font-medium">${esc(at('cancelBtn'))}</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold inline-flex items-center gap-1.5">${ic('radio','w-3.5 h-3.5')}<span>Abruf auslösen & pushen</span></button>
+          </div>
+        </form>`, 'max-w-lg');
+    }
+
+    async function submitTriggerCallout(ev, oid) {
+      ev.preventDefault();
+      await withLock(async () => {
+        const o = getOrder(oid); if (!o) return;
+        const cDate = document.getElementById('co-date').value;
+        const cTime = document.getElementById('co-time').value.trim();
+        const cNote = document.getElementById('co-note').value.trim();
+        const resetAssigned = document.getElementById('co-reset-assigned')?.checked;
+        const copy = {
+          ...JSON.parse(JSON.stringify(o)),
+          isPreannounce: true, calloutActive: true, calloutDate: cDate, calloutTime: cTime, calloutNote: cNote,
+          startDate: cDate, endDate: cDate, calloutResponses: {},
+          assignedIds: resetAssigned ? [] : (o.assignedIds || []),
+          checkinPhotos: resetAssigned ? {} : (o.checkinPhotos || {})
+        };
+        if (!await dbUpsertOrder(copy)) return;
+        Object.assign(o, copy);
+
+        // Push & In-App-Benachrichtigung an alle eingeschriebenen MA (oder alle passenden falls Pool noch leer)
+        const enrolledEmps = (o.enrolledIds || []).map(id => getEmp(id)).filter(e => e && e.userId);
+        const title = `Einsatz-Abruf: ${o.title}`;
+        const msg = `Einsatz am ${fmtDate(cDate)} (${cTime}). ${cNote} — Jetzt in der App zustimmen oder absagen!`;
+        if (enrolledEmps.length > 0) {
+          await sb.from('notifications').insert(enrolledEmps.map(e => ({
+            user_id: e.userId, target_role: 'employee', type: 'callout', title, message: msg, order_id: o.id
+          })));
+          try {
+            await sb.functions.invoke('send-push', {
+              body: { type: 'callout', title, message: msg, target_user_ids: enrolledEmps.map(e => e.userId), order_id: o.id, save_notification: false }
+            });
+          } catch (e) {}
+          showToast(`Abruf aktiv! ${enrolledEmps.length} eingeschriebene Mitarbeiter wurden benachrichtigt.`);
+        } else {
+          await sendPushNotification('new_order', title, msg, 'employee', { order_id: o.id });
+        }
+        closeModal(); renderApp();
+      });
+    }
+
+    async function remindPendingCallout(oid) {
+      await withLock(async () => {
+        const o = getOrder(oid); if (!o) return;
+        const st = getCalloutStats(o);
+        const targets = st.pending.map(x => x.emp).filter(e => e.userId);
+        if (targets.length === 0) { showToast('Keine offenen App-Konten zum Erinnern.', 'info'); return; }
+        const title = `Erinnerung Abruf: ${o.title}`;
+        const msg = `Bitte gib kurz Rückmeldung für ${fmtDate(o.calloutDate || o.startDate)} (${o.calloutTime || o.startTime}): Zustimmen oder Absagen.`;
+        await sb.from('notifications').insert(targets.map(e => ({
+          user_id: e.userId, target_role: 'employee', type: 'callout', title, message: msg, order_id: o.id
+        })));
+        await sendPushNotification('callout', title, msg, 'employee', { target_user_ids: targets.map(e => e.userId), order_id: o.id, save_notification: false });
+      });
+    }
+
+    async function stopCallout(oid, stayInDetail = false) {
+      await withLock(async () => {
+        const o = getOrder(oid); if (!o) return;
+        const copy = { ...JSON.parse(JSON.stringify(o)), calloutActive: false, calloutResponses: {} };
+        if (!await dbUpsertOrder(copy)) return;
+        Object.assign(o, copy);
+        renderApp();
+        if (stayInDetail) openOrderDetailModal(oid, 'callout');
+        showToast('Abruf beendet – eingeschriebener Pool bleibt für den nächsten Einsatz erhalten.', 'info');
+      });
+    }
+
+    async function toggleOrderPreannounceQuick(oid, stayInDetail = true) {
+      await withLock(async () => {
+        const o = getOrder(oid); if (!o) return;
+        const nextPre = !o.isPreannounce;
+        const copy = {
+          ...JSON.parse(JSON.stringify(o)),
+          isPreannounce: nextPre,
+          calloutActive: nextPre ? o.calloutActive : false,
+          preannounceHint: nextPre ? (o.preannounceHint || 'Wetter-/Abrufabhängig · ca. 1 Tag vorher Bescheid') : o.preannounceHint
+        };
+        if (nextPre) { copy.isSpontan = false; copy.spontanBonus = 0; }
+        if (!await dbUpsertOrder(copy)) return;
+        Object.assign(o, copy);
+        renderApp();
+        if (stayInDetail) openOrderDetailModal(oid, 'overview');
+        showToast(nextPre ? 'Als Vorankündigung / Abruf-Pool aktiviert.' : 'In festen Auftrag umgewandelt.');
+      });
+    }
+
     async function setOrderStatusQuick(oid, newStatus) {
       await withLock(async () => {
         const o = getOrder(oid); if (!o) return;
@@ -1651,7 +2191,19 @@
     // =========================================================================
     function renderOrdersPage(root, type) {
       const f = ui.filters.orders, activeExtra = [f.client, f.skill, f.chef].filter(Boolean).length;
+      const isCur = type === 'current';
+      const otherCnt = state.orders.filter(o => isChefScoped(o.chefId) && (isCur ? isOrderUpcoming(o) : isOrderCurrent(o))).length;
       root.innerHTML = `
+        <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-semibold text-slate-900 tracking-tight">${isCur ? esc(at('current')) : esc(at('upcoming'))}</h2>
+            <p class="text-xs text-slate-500 mt-0.5">${isCur ? 'Alle heute laufenden Einsätze, Live-Fotos und Besetzungsstatus auf einen Blick.' : 'Alle kommenden Aufträge — Spontan-Aufträge erscheinen automatisch ganz oben.'}</p>
+          </div>
+          <div class="flex items-center gap-2">
+            ${otherCnt > 0 ? `<button type="button" onclick="goAdmin('${isCur ? 'upcoming' : 'current'}')" class="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium inline-flex items-center gap-1.5"><span>${isCur ? esc(at('upcoming')) : esc(at('current'))} (${otherCnt})</span>${ic('arrowRight','w-3.5 h-3.5')}</button>` : ''}
+            <button type="button" onclick="openOrderEditorModal(null)" class="px-3.5 py-2 rounded-xl btn-primary text-xs font-semibold inline-flex items-center gap-1.5">${ic('plus','w-3.5 h-3.5')}<span>${esc(at('newOrder'))}</span></button>
+          </div>
+        </div>
         <div class="flex flex-wrap items-center gap-2 mb-4">
           <div class="md:hidden inline-flex bg-white border border-slate-200 rounded-lg p-0.5 text-xs">
             <button type="button" onclick="goAdmin('current')" class="px-3 py-1.5 rounded-md font-medium ${type==='current'?'bg-slate-900 text-white':'text-slate-600'}">Aktuell</button>
@@ -1723,7 +2275,9 @@
             </div>
           </div>
 
+          ${o.isPreannounce ? `<div class="p-2.5 rounded-xl ${o.calloutActive?'bg-indigo-50 border border-indigo-200 text-indigo-900':'bg-indigo-50/50 border border-indigo-200/70 text-indigo-800'} text-[11px] font-medium flex items-center justify-between gap-2"><span class="inline-flex items-center gap-1.5">${ic('radio','w-3.5 h-3.5')}<span>${o.calloutActive ? `Abruf aktiv: ${fmtDate(o.calloutDate || o.startDate)}` : (o.preannounceHint || 'Vorankündigung / Abruf-Pool')}</span></span><span class="tabular font-semibold">${(o.enrolledIds||[]).length} eingeschrieben</span></div>` : ''}
           ${renderAdminOrderExtras(o)}
+          ${o.extraInfo ? `<div class="p-2.5 rounded-xl bg-sky-50/70 border border-sky-200/80 text-[11px] text-slate-700 flex items-start gap-1.5"><span class="text-sky-700 mt-0.5 shrink-0">${ic('info','w-3.5 h-3.5')}</span><span><strong class="text-slate-900">Zusatzinfos:</strong> ${esc(o.extraInfo)}</span></div>` : ''}
           ${(o.dresscode || o.siteContact || o.briefing) ? `
             <div class="ps-3 border-s-2 border-slate-200 text-[11px] text-slate-600 space-y-0.5 leading-relaxed">
               ${o.dresscode ? `<div><strong class="text-slate-800">Kleidung:</strong> ${esc(o.dresscode)}</div>` : ''}
@@ -1766,7 +2320,17 @@
       const cnt = document.getElementById('orders-count'); if (cnt) cnt.textContent = `${list.length} Aufträge`;
       const grid = document.getElementById('orders-grid'); if (!grid) return;
       if (list.length === 0) {
-        grid.innerHTML = '<div class="surface-card rounded-2xl p-12 text-center text-xs text-slate-400">Keine Aufträge gefunden.</div>';
+        const otherCnt = state.orders.filter(o => isChefScoped(o.chefId) && (type === 'current' ? isOrderUpcoming(o) : isOrderCurrent(o))).length;
+        grid.innerHTML = `
+          <div class="surface-card rounded-2xl p-10 sm:p-14 text-center flex flex-col items-center justify-center max-w-xl mx-auto my-6">
+            <div class="w-12 h-12 rounded-2xl bg-slate-100 border border-slate-200 text-slate-500 flex items-center justify-center mb-3.5">${ic(type==='current' ? 'activity' : 'briefcase', 'w-5 h-5')}</div>
+            <h3 class="text-sm font-semibold text-slate-900">${type === 'current' ? 'Aktuell laufen heute keine Aufträge' : 'Keine zukünftigen Aufträge in dieser Ansicht'}</h3>
+            <p class="text-xs text-slate-500 mt-1 max-w-sm leading-relaxed">${type === 'current' && otherCnt > 0 ? `Du hast ${otherCnt} geplante(n) Auftrag/Aufträge in der Zukunft. Du kannst sie direkt öffnen oder jetzt einen neuen Einsatz für heute anlegen.` : 'Lege einen neuen normalen Auftrag, einen Spontan-Auftrag oder eine Vorankündigung an.'}</p>
+            <div class="flex flex-wrap items-center justify-center gap-2 mt-5">
+              <button type="button" onclick="openOrderEditorModal(null)" class="px-4 py-2 rounded-xl btn-primary text-xs font-semibold inline-flex items-center gap-1.5">${ic('plus','w-3.5 h-3.5')}<span>Neuen Auftrag anlegen</span></button>
+              ${type === 'current' && otherCnt > 0 ? `<button type="button" onclick="goAdmin('upcoming')" class="px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold inline-flex items-center gap-1.5"><span>Zukünftige ansehen (${otherCnt})</span>${ic('arrowRight','w-3.5 h-3.5')}</button>` : ''}
+            </div>
+          </div>`;
         return;
       }
 
@@ -2958,8 +3522,15 @@
             <button type="button" onclick="confirmDeleteOrder('${esc(o.id)}')" class="px-2.5 py-1.5 rounded-lg border border-rose-200 hover:bg-rose-50 text-rose-600 text-xs font-medium">Löschen</button>
           </div>
         </div>
-        <div class="px-4 sm:px-6 border-b border-slate-200 flex gap-5 text-xs overflow-x-auto">
-          ${[['overview','Übersicht & Finanzen'],['team',`Team (${o.assignedIds.length}/${o.neededWorkers})`],['photos',`Fotos (${photoEntries.length})`],['funk','Funk & Wachbuch'],['map','Karte']].map(([k,l])=>`<button type="button" onclick="openOrderDetailModal('${esc(o.id)}','${k}')" class="py-3 border-b-2 font-medium whitespace-nowrap ${tab===k?'border-slate-900 text-slate-900 font-semibold':'border-transparent text-slate-500 hover:text-slate-800'}">${l}</button>`).join('')}
+        <div class="px-4 sm:px-6 border-b border-slate-200 flex gap-5 text-xs overflow-x-auto no-scrollbar">
+          ${[
+            ['overview','Übersicht & Finanzen'],
+            ...(o.isPreannounce ? [['callout', `Abruf & Pool (${(o.enrolledIds||[]).length})`]] : []),
+            ['team',`Team (${o.assignedIds.length}/${o.neededWorkers})`],
+            ['photos',`Fotos (${photoEntries.length})`],
+            ['funk','Funk & Wachbuch'],
+            ['map','Karte']
+          ].map(([k,l])=>`<button type="button" onclick="openOrderDetailModal('${esc(o.id)}','${k}')" class="py-3 border-b-2 font-medium whitespace-nowrap ${tab===k?'border-slate-900 text-slate-900 font-semibold':'border-transparent text-slate-500 hover:text-slate-800'}">${l}</button>`).join('')}
         </div>
         <div class="p-4 sm:p-6 text-xs">
           ${tab === 'overview' ? `
@@ -2988,12 +3559,17 @@
                 <div class="p-3.5 rounded-xl bg-white border border-slate-200 flex flex-wrap items-center gap-1.5">
                   <span class="text-[11px] font-medium text-slate-500 mr-1">Schnellaktionen:</span>
                   <button type="button" onclick="toggleOrderSpontanQuick('${esc(o.id)}')" class="px-2.5 py-1.5 rounded-lg border ${o.isSpontan?'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100':'border-amber-200 bg-amber-50 text-amber-900 hover:bg-amber-100'} font-medium inline-flex items-center gap-1">${o.isSpontan ? ic('briefcase','w-3 h-3') + `<span>${esc(at('backToNormal'))}</span>` : ic('zap','w-3 h-3') + '<span>Zu Spontan</span>'}</button>
+                  <button type="button" onclick="toggleOrderPreannounceQuick('${esc(o.id)}', true)" class="px-2.5 py-1.5 rounded-lg border ${o.isPreannounce?'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100':'border-indigo-200 bg-indigo-50 text-indigo-800 hover:bg-indigo-100'} font-medium inline-flex items-center gap-1">${ic('radio','w-3 h-3')}<span>${o.isPreannounce ? at('convertFixed') : 'Als Vorankündigung'}</span></button>
                   ${o.status !== 'Abgeschlossen' ? `<button type="button" onclick="setOrderStatusQuick('${esc(o.id)}','Abgeschlossen')" class="px-2.5 py-1.5 rounded-lg border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-medium inline-flex items-center gap-1">${ic('check','w-3 h-3')}<span>Abschließen</span></button>` : `<button type="button" onclick="setOrderStatusQuick('${esc(o.id)}','Offen')" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-medium">Wieder öffnen</button>`}
                   ${o.status !== 'Storniert' ? `<button type="button" onclick="setOrderStatusQuick('${esc(o.id)}','Storniert')" class="px-2.5 py-1.5 rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50 font-medium">Stornieren</button>` : ''}
                 </div>
+                <div class="p-4 rounded-xl bg-sky-50/60 border border-sky-200/80">
+                  <div class="flex justify-between items-center mb-1.5"><span class="font-semibold text-slate-900 inline-flex items-center gap-1.5">${ic('info','w-3.5 h-3.5 text-sky-700')}<span>${esc(at('extraInfoLbl'))} (sichtbar in Team-App)</span></span><button type="button" onclick="saveOrderExtraInfo('${esc(o.id)}')" class="px-3 py-1 rounded-lg btn-primary font-medium">${esc(at('saveBtn'))}</button></div>
+                  <textarea id="detail-extra-info" rows="2" placeholder="z. B. Parkplätze am Südeingang, Schneeschieber & Streusalz stehen vor Ort bereit..." class="field-input px-3 py-2">${esc(o.extraInfo||'')}</textarea>
+                </div>
                 <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
-                  <div class="flex justify-between items-center mb-1.5"><span class="font-semibold text-slate-900">Interne Admin-Notizen</span><button type="button" onclick="saveOrderNote('${esc(o.id)}')" class="px-3 py-1 rounded-lg bg-slate-900 text-white font-medium">Speichern</button></div>
-                  <textarea id="detail-note" rows="3" class="field-input px-3 py-2">${esc(o.adminNotes||'')}</textarea>
+                  <div class="flex justify-between items-center mb-1.5"><span class="font-semibold text-slate-900">Interne Admin-Notizen (vertraulich)</span><button type="button" onclick="saveOrderNote('${esc(o.id)}')" class="px-3 py-1 rounded-lg btn-primary font-medium">${esc(at('saveBtn'))}</button></div>
+                  <textarea id="detail-note" rows="2" class="field-input px-3 py-2">${esc(o.adminNotes||'')}</textarea>
                 </div>
               </div>
               <div class="p-5 rounded-xl bg-slate-900 text-white flex flex-col justify-between tabular">
@@ -3006,6 +3582,41 @@
                 <div class="border-t border-slate-800 pt-3.5 flex justify-between items-center"><span class="text-slate-300 font-medium">Netto-Plus</span><strong class="text-lg ${fin.profit>=0?'text-emerald-400':'text-rose-400'}">${fin.profit>=0?'+':''}${eur(fin.profit)} (${fin.margin.toFixed(1)}%)</strong></div>
               </div>
             </div>
+          ` : tab === 'callout' ? (() => {
+            const st = getCalloutStats(o);
+            return `
+            <div class="space-y-4">
+              <div class="p-4 rounded-xl ${o.calloutActive ? 'bg-indigo-50 border border-indigo-200' : 'bg-slate-50 border border-slate-200'} flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <div class="font-semibold text-sm text-slate-900">${o.calloutActive ? `Abruf aktiv für ${fmtDate(o.calloutDate || o.startDate)} (${esc(o.calloutTime || o.startTime + '–' + o.endTime)})` : 'Vorankündigung im Bereitschafts-Modus'}</div>
+                  <div class="text-slate-600 mt-0.5">${esc(o.calloutActive ? (o.calloutNote || 'Mitarbeiter können jetzt in der App zustimmen oder absagen.') : (o.preannounceHint || 'Löse 1 Tag vor Einsatz den Abruf aus, um alle eingeschriebenen Mitarbeiter anzufragen.'))}</div>
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                  ${o.calloutActive ? `
+                    ${st.pending.length > 0 ? `<button type="button" onclick="remindPendingCallout('${esc(o.id)}')" class="px-3 py-1.5 rounded-lg border border-amber-300 bg-amber-50 text-amber-900 font-semibold">${esc(at('remindPending'))} (${st.pending.length})</button>` : ''}
+                    <button type="button" onclick="stopCallout('${esc(o.id)}', true)" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 font-medium">${esc(at('stopCallout'))}</button>
+                  ` : `
+                    <button type="button" onclick="openTriggerCalloutModal('${esc(o.id)}')" class="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold inline-flex items-center gap-1.5">${ic('radio','w-3.5 h-3.5')}<span>${esc(at('triggerCallout'))}</span></button>
+                  `}
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <div class="p-3.5 rounded-xl bg-emerald-50/50 border border-emerald-200 space-y-2">
+                  <div class="font-semibold text-emerald-900">Zugesagt (${st.yes.length})</div>
+                  ${st.yes.map(x => `<div class="p-2 rounded-lg bg-white border border-emerald-200/80 flex items-center justify-between gap-2"><div><div class="flex items-center gap-1.5 flex-wrap"><strong class="text-slate-900">${esc(getEmpName(x.emp))}</strong>${empNickBadge(x.emp)}</div><div class="text-[10px] text-slate-400 tabular">${fmtDateTime(x.resp.at)}</div></div>${x.emp.phone ? `<a href="${waHref(x.emp.phone)}" target="_blank" class="text-emerald-700 font-semibold">WA</a>` : ''}</div>`).join('') || '<div class="text-slate-400">Noch keine Zusagen.</div>'}
+                </div>
+                <div class="p-3.5 rounded-xl bg-amber-50/50 border border-amber-200 space-y-2">
+                  <div class="font-semibold text-amber-950">${o.calloutActive ? `Antwort offen (${st.pending.length})` : `Eingeschrieben (${st.pending.length})`}</div>
+                  ${st.pending.map(x => `<div class="p-2 rounded-lg bg-white border border-amber-200/80 flex items-center justify-between gap-2"><div class="flex items-center gap-1.5 flex-wrap"><strong class="text-slate-900">${esc(getEmpName(x.emp))}</strong>${empNickBadge(x.emp)}</div>${x.emp.phone ? `<a href="${waHref(x.emp.phone, 'Hallo ' + x.emp.firstName + ', kurze Rückfrage zum Abruf ' + o.title)}" target="_blank" class="text-slate-700 font-semibold">WA</a>` : ''}</div>`).join('') || '<div class="text-slate-400">Niemand offen.</div>'}
+                </div>
+                <div class="p-3.5 rounded-xl bg-rose-50/50 border border-rose-200 space-y-2">
+                  <div class="font-semibold text-rose-900">Abgesagt (${st.no.length})</div>
+                  ${st.no.map(x => `<div class="p-2 rounded-lg bg-white border border-rose-200/80"><div class="flex items-center gap-1.5 flex-wrap"><strong class="text-slate-900">${esc(getEmpName(x.emp))}</strong>${empNickBadge(x.emp)}</div>${x.resp.note ? `<div class="text-[11px] text-rose-700 mt-0.5">${esc(x.resp.note)}</div>` : ''}<div class="text-[10px] text-slate-400 tabular">${fmtDateTime(x.resp.at)}</div></div>`).join('') || '<div class="text-slate-400">Keine Absagen.</div>'}
+                </div>
+              </div>
+            </div>`;
+          })()
           ` : tab === 'team' ? `
             <div class="space-y-5">
               <div>
@@ -3188,6 +3799,15 @@
         Object.assign(o, copy); renderApp(); openOrderDetailModal(oid, 'team'); showToast('Entfernt.', 'warning');
       });
     }
+    async function saveOrderExtraInfo(oid) {
+      await withLock(async () => {
+        const o = getOrder(oid); if (!o) return;
+        const val = document.getElementById('detail-extra-info').value.trim();
+        const copy = { ...o, extraInfo: val };
+        if (!await dbUpsertOrder(copy)) return;
+        o.extraInfo = val; renderApp(); showToast('Zusatzinformationen für Mitarbeiter gespeichert.');
+      });
+    }
     async function saveOrderNote(oid) {
       await withLock(async () => {
         const o = getOrder(oid); if (!o) return;
@@ -3199,7 +3819,7 @@
     async function duplicateOrder(oid) {
       await withLock(async () => {
         const o = getOrder(oid); if (!o) return;
-        const copy = { ...JSON.parse(JSON.stringify(o)), id: 'ord-' + Date.now(), title: o.title + ' (Kopie)', assignedIds: [], sickIds: [], waitlistIds: [], checkinPhotos: {}, status: 'Offen' };
+        const copy = { ...JSON.parse(JSON.stringify(o)), id: 'ord-' + Date.now(), title: o.title + ' (Kopie)', assignedIds: [], sickIds: [], waitlistIds: [], checkinPhotos: {}, enrolledIds: [], calloutActive: false, calloutResponses: {}, status: 'Offen' };
         if (!await dbUpsertOrder(copy)) return;
         state.orders.push(copy); closeModal(); renderApp(); showToast('Auftrag dupliziert.');
       });
@@ -3241,21 +3861,34 @@
     }
 
     let ordEd = null, ordEdTab = 'basis', editorMarker = null, addrTimer = null, addrReqId = 0;
-    function openOrderEditorModal(oid, presetDate = null, presetSpontan = false) {
+    function openOrderEditorModal(oid, presetDate = null, presetMode = false) {
       const o = oid ? getOrder(oid) : null;
+      const isSp = presetMode === true || presetMode === 'spontan';
+      const isPre = presetMode === 'preannounce';
       const defChef = ui.activeChefId !== 'all' ? ui.activeChefId : (state.chefs[0]?.id || 'chef-1');
       const dStart = presetDate || todayIso();
       const savedRates = getSavedOrderRates();
       ordEd = o ? JSON.parse(JSON.stringify(o)) : {
-        id: null, title: '', clientId: '', chefId: defChef, status: 'Offen', color: presetSpontan ? '#D97706' : '#0F172A',
+        id: null, title: '', clientId: '', chefId: defChef, status: 'Offen', color: isPre ? '#4F46E5' : isSp ? '#D97706' : '#0F172A',
         startDate: dStart, endDate: dStart, startTime: '08:00', endTime: '16:30', breakMin: 30, neededWorkers: 2,
         address: '', lat: 50.1109, lng: 8.6821, requiredSkills: [], minGerman: 'B1', assignedIds: [], sickIds: [], waitlistIds: [], checkinPhotos: {},
-        requirePhoto: true, isSpontan: presetSpontan, spontanBonus: presetSpontan ? 2 : 0, meetingPoint: '', dresscode: '', siteContact: '', briefing: '',
+        requirePhoto: true, isSpontan: isSp, spontanBonus: isSp ? 2 : 0,
+        isPreannounce: isPre, preannounceHint: isPre ? 'Wetter-/Abrufabhängig · ca. 1 Tag vorher Bescheid' : '',
+        enrolledIds: [], calloutActive: false, calloutDate: '', calloutTime: '', calloutNote: '', calloutResponses: {},
+        meetingPoint: '', dresscode: '', siteContact: '', extraInfo: '', briefing: '',
         extras: normalizeOrderExtras({}),
         clientRate: savedRates.clientRate, workerRate: savedRates.workerRate, fixedBonus: 0, adminNotes: ''
       };
       ordEd.extras = normalizeOrderExtras(ordEd.extras);
       ordEdTab = 'basis'; renderOrderEditorModal();
+    }
+    function setOrdEdType(type) {
+      ordEd.isSpontan = (type === 'spontan');
+      ordEd.isPreannounce = (type === 'preannounce');
+      if (type === 'spontan') { ordEd.spontanBonus = ordEd.spontanBonus || 2; ordEd.color = '#D97706'; ordEd.calloutActive = false; }
+      else if (type === 'preannounce') { ordEd.spontanBonus = 0; ordEd.color = '#4F46E5'; if (!ordEd.preannounceHint) ordEd.preannounceHint = 'Wetter-/Abrufabhängig · ca. 1 Tag vorher Bescheid'; }
+      else { ordEd.spontanBonus = 0; ordEd.calloutActive = false; if (ordEd.color === '#D97706' || ordEd.color === '#4F46E5') ordEd.color = '#0F172A'; }
+      renderOrderEditorModal();
     }
     function updateOrderEditorLiveCalc() {
       const box = document.getElementById('oe-live-calc'); if (!box || !ordEd) return;
@@ -3265,7 +3898,7 @@
     function renderOrderEditorModal() {
       const o = ordEd;
       openModal(`
-        <div class="sticky top-0 z-10 bg-white px-4 sm:px-6 py-4 border-b border-slate-200 flex justify-between items-center"><h3 class="font-semibold text-base text-slate-900">${o.id?'Auftrag bearbeiten':o.isSpontan?'Neuer Spontan-Auftrag':'Neuer Auftrag'}</h3><button type="button" onclick="closeModal()" class="w-8 h-8 rounded-lg border border-slate-200 flex items-center justify-center text-slate-500">${ic('x','w-4 h-4')}</button></div>
+        <div class="sticky top-0 z-10 bg-white px-4 sm:px-6 py-4 border-b border-slate-200 flex justify-between items-center"><h3 class="font-semibold text-base text-slate-900">${o.id?'Auftrag bearbeiten':o.isPreannounce?'Neue Vorankündigung (Abruf)':o.isSpontan?'Neuer Spontan-Auftrag':'Neuer Auftrag'}</h3><button type="button" onclick="closeModal()" class="w-8 h-8 rounded-lg border border-slate-200 flex items-center justify-center text-slate-500">${ic('x','w-4 h-4')}</button></div>
         <div class="px-4 sm:px-6 border-b border-slate-200 flex gap-5 text-xs overflow-x-auto">
           ${[['basis','1. Basis & Typ'],['ort','2. Ort & Karte'],['team','3. Qualis & Team'],['fin','4. Finanzen, Extras & Briefing']].map(([k,l])=>`<button type="button" onclick="ordEdTab='${k}';renderOrderEditorModal()" class="py-3 border-b-2 font-medium whitespace-nowrap ${ordEdTab===k?'border-slate-900 text-slate-900 font-semibold':'border-transparent text-slate-500'}">${l}</button>`).join('')}
         </div>
@@ -3288,9 +3921,25 @@
                 <div><label class="block text-slate-600 font-medium mb-1">Farbe</label><div class="flex items-center gap-1.5 pt-2">${COLOR_SWATCHES.slice(0,5).map(c=>`<button type="button" onclick="ordEd.color='${c}';renderOrderEditorModal()" class="w-5 h-5 rounded-full border-2 ${o.color===c?'border-slate-900 scale-110':'border-white shadow'}" style="background:${c};"></button>`).join('')}<input type="color" value="${o.color}" onchange="ordEd.color=this.value" class="w-6 h-6 border-0 bg-transparent cursor-pointer" /></div></div>
               </div>
             </div>
-            <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200 flex flex-wrap items-center justify-between gap-3">
-              <label class="flex items-center gap-2 font-semibold text-amber-950 cursor-pointer"><input type="checkbox" ${o.isSpontan?'checked':''} onchange="ordEd.isSpontan=this.checked; if(!this.checked) ordEd.spontanBonus=0; renderOrderEditorModal()" /><span>Als Spontan-Auftrag markieren (steht oben & benachrichtigt alle aktiven MA)</span></label>
-              ${o.isSpontan ? `<div class="flex items-center gap-2"><span class="text-amber-900">Extra-Bonus (€/h):</span><input type="number" min="0" step="0.5" value="${o.spontanBonus||0}" oninput="ordEd.spontanBonus=Math.max(0,Number(this.value)||0)" class="w-20 px-2 py-1 border border-amber-300 rounded-lg bg-white" /></div>` : ''}
+            <div class="space-y-2.5">
+              <label class="block text-slate-600 font-medium">Auftragstyp</label>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                ${[
+                  ['normal', 'Normaler Auftrag', 'Fester Einsatztermin'],
+                  ['spontan', 'Spontan-Auftrag', 'Steht oben + Push alle'],
+                  ['preannounce', 'Vorankündigung / Abruf', 'Einschreiben (z. B. Winterdienst)']
+                ].map(([k, lbl, sub]) => {
+                  const active = (k === 'spontan' && o.isSpontan) || (k === 'preannounce' && o.isPreannounce) || (k === 'normal' && !o.isSpontan && !o.isPreannounce);
+                  const actCls = k === 'preannounce' ? 'bg-indigo-600 text-white border-indigo-600' : k === 'spontan' ? 'bg-amber-600 text-white border-amber-600' : 'bg-slate-900 text-white border-slate-900';
+                  return `<button type="button" onclick="setOrdEdType('${k}')" class="p-2.5 rounded-xl border text-left transition-colors ${active ? actCls : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'}"><div class="font-semibold text-xs">${lbl}</div><div class="text-[10px] mt-0.5 ${active?'opacity-85':'text-slate-400'}">${sub}</div></button>`;
+                }).join('')}
+              </div>
+              ${o.isSpontan ? `<div class="p-3 rounded-xl bg-amber-50/70 border border-amber-200 flex items-center justify-between gap-2"><span class="text-amber-900 font-medium">Extra-Bonus für Spontan-Einsatz (€/h):</span><input type="number" min="0" step="0.5" value="${o.spontanBonus||0}" oninput="ordEd.spontanBonus=Math.max(0,Number(this.value)||0)" class="w-24 px-2.5 py-1.5 border border-amber-300 rounded-lg bg-white" /></div>` : ''}
+              ${o.isPreannounce ? `<div class="p-3 rounded-xl bg-indigo-50/70 border border-indigo-200 space-y-1.5"><label class="block text-indigo-950 font-medium">Abruf-Hinweis (z. B. Vorlaufzeit, Wetterabhängigkeit)</label><input value="${esc(o.preannounceHint||'')}" oninput="ordEd.preannounceHint=this.value" placeholder="z. B. Wetterabhängig · ca. 1 Tag vorher Bescheid" class="field-input px-3 py-2" /></div>` : ''}
+            </div>
+            <div>
+              <label class="block text-slate-700 font-medium mb-1">Zusatzinformationen für Mitarbeiter (in der Team-App sichtbar)</label>
+              <textarea rows="2" oninput="ordEd.extraInfo=this.value" placeholder="z. B. Schneeschieber & Streusalz vor Ort, Parken im Innenhof, wetterfeste Kleidung mitbringen..." class="field-input px-3 py-2">${esc(o.extraInfo||'')}</textarea>
             </div>
             <label class="flex items-center gap-2 text-slate-700 cursor-pointer"><input type="checkbox" ${o.requirePhoto!==false?'checked':''} onchange="ordEd.requirePhoto=this.checked" /><span>Pflicht-Foto vom Einsatzort vor Stempeluhr-Start verlangen</span></label>
           ` : ordEdTab==='ort' ? `
