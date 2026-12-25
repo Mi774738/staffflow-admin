@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="robots" content="noindex, nofollow" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
-  <title>StaffFlow Admin</title>
+  <title>LALA Personalvermittlung – Admin</title>
   <link rel="manifest" href="/manifest.json" />
   <meta name="theme-color" content="#0F172A" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="SF Admin" />
+  <meta name="apple-mobile-web-app-title" content="LALA Admin" />
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
   <link rel="icon" type="image/png" href="/assets/icon-192.png" />
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
@@ -108,9 +108,9 @@
   <div id="admin-auth-screen" class="hidden min-h-[100dvh] flex items-center justify-center p-4 safe-top safe-bottom bg-slate-950">
     <div class="w-full max-w-[400px] bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden animate-modal">
       <div class="px-6 py-5 bg-slate-900 text-white flex items-center gap-3.5 border-b border-slate-800">
-        <div class="w-10 h-10 rounded-xl bg-white text-slate-900 flex items-center justify-center font-bold text-sm tracking-tight shrink-0">SF</div>
+        <div class="w-10 h-10 rounded-xl bg-white text-slate-900 flex items-center justify-center font-bold text-sm tracking-tight shrink-0">LA</div>
         <div>
-          <h1 class="font-semibold text-[15px] leading-tight tracking-tight">StaffFlow Admin</h1>
+          <h1 class="font-semibold text-[15px] leading-tight tracking-tight">LALA Personalvermittlung</h1>
           <p class="text-xs text-slate-400 mt-0.5">Dispo-, Compliance- & Finanzzentrale</p>
         </div>
       </div>
@@ -137,10 +137,10 @@
     <aside id="sidebar" class="sidebar fixed top-0 left-0 bottom-0 z-[1100] bg-white border-r border-slate-200 flex flex-col select-none safe-top safe-bottom">
       <div class="h-14 px-4 flex items-center justify-between gap-2 border-b border-slate-200 shrink-0 overflow-hidden">
         <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-8 h-8 rounded-lg bg-slate-900 text-white flex items-center justify-center font-bold text-xs tracking-tight shrink-0">SF</div>
+          <div class="w-8 h-8 rounded-lg bg-slate-900 text-white flex items-center justify-center font-bold text-xs tracking-tight shrink-0">LA</div>
           <div class="sb-hide truncate">
-            <div class="font-semibold text-[13px] text-slate-900 leading-tight tracking-tight">StaffFlow</div>
-            <div class="text-[11px] text-slate-400">Admin Console · v7.6</div>
+            <div class="font-semibold text-[13px] text-slate-900 leading-tight tracking-tight">LALA Personalvermittlung</div>
+            <div class="text-[11px] text-slate-400">Admin Console · v7.7</div>
           </div>
         </div>
         <button type="button" onclick="closeMobileSidebar()" class="lg:hidden w-8 h-8 rounded-lg border border-slate-200 text-slate-500 flex items-center justify-center shrink-0"><span data-ic="x"></span></button>
@@ -283,7 +283,7 @@
       });
     }
 
-    const CFG = window.STAFFFLOW_CONFIG || {};
+    const CFG = window.LALA_CONFIG || window.STAFFFLOW_CONFIG || {};
     const IS_LIVE = Boolean(CFG.SUPABASE_URL && CFG.SUPABASE_ANON_KEY && !CFG.SUPABASE_ANON_KEY.includes('DEIN_SUPABASE'));
     const sb = (IS_LIVE && window.supabase) ? window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY) : null;
 
@@ -341,8 +341,8 @@
     async function withLock(fn) { if (actionBusy) return; actionBusy = true; try { return await fn(); } finally { actionBusy = false; } }
 
     let state = {
-      settings: { companyName: 'StaffFlow Personalvermittlung GmbH', companyAddress: 'Frankfurt am Main', companyTaxId: '', qualifications: ['§34a Sachkunde', 'Gabelstapler', 'Bau-Erfahrung', 'Reinigung', 'Führerschein B', 'Event/Gastro'] },
-      chefs: [], clients: [], employees: [], orders: [], timesheets: [], notifications: []
+      settings: { companyName: 'LALA Personalvermittlung', companyAddress: 'Frankfurt am Main', companyTaxId: '', qualifications: ['§34a Sachkunde', 'Gabelstapler', 'Bau-Erfahrung', 'Reinigung', 'Führerschein B', 'Event/Gastro'] },
+      chefs: [], clients: [], employees: [], orders: [], timesheets: [], notifications: [], sentMessages: []
     };
     let adminUser = null;
     let ui = {
@@ -359,7 +359,8 @@
         ts: { q: '', pill: 'alle' },
         cli: { q: '', chef: '' },
         fin: { chef: '', basis: 'soll' }
-      }
+      },
+      msg: { mode: 'all', chefId: '', selectedIds: [], q: '', category: 'info', sendPush: true }
     };
     let mapInstances = { main: null, modal: null, editor: null };
     let mainMapMarkers = {};
@@ -375,14 +376,15 @@
     function destroyMap(k) { if (mapInstances[k]) { try { mapInstances[k].remove(); } catch (e) {} mapInstances[k] = null; } }
 
     async function loadLiveState() {
-      const [sRes, chRes, clRes, emRes, orRes, tsRes, noRes] = await Promise.all([
+      const [sRes, chRes, clRes, emRes, orRes, tsRes, noRes, sentRes] = await Promise.all([
         sb.from('app_settings').select('*').eq('id', 1).maybeSingle(),
         sb.from('chefs').select('*').order('created_at'),
         sb.from('clients').select('*').order('name'),
         sb.from('employees').select('*').order('first_name'),
         sb.from('orders').select('*').order('start_date'),
         sb.from('timesheets').select('*').order('work_date', { ascending: false }),
-        sb.from('notifications').select('*').eq('target_role', 'admin').order('created_at', { ascending: false }).limit(30)
+        sb.from('notifications').select('*').eq('target_role', 'admin').order('created_at', { ascending: false }).limit(30),
+        sb.from('notifications').select('*').eq('target_role', 'employee').order('created_at', { ascending: false }).limit(40)
       ]);
       if (sRes.data) {
         state.settings = {
@@ -416,8 +418,9 @@
         signatureData: t.signature_data || '', signedBy: t.signed_by || '', signedAt: t.signed_at || ''
       }));
       state.notifications = noRes.data || [];
+      state.sentMessages = sentRes.data || [];
       if (noRes.error || (orRes.data && orRes.data.length > 0 && !('briefing' in orRes.data[0]))) {
-        showToast('Datenbank-Upgrade v7.3 fehlt im Projekt staffflow-live! Bitte SQL dort im SQL Editor ausführen.', 'danger');
+        showToast('Datenbank-Upgrade v7.7 fehlt im Supabase-Projekt! Bitte lala-v7.7-upgrade.sql im SQL Editor ausführen.', 'danger');
       }
     }
 
@@ -545,10 +548,10 @@
             <ol class="space-y-2.5 text-slate-700 list-decimal pl-4 leading-relaxed">
               <li>Tippe in Safari unten rechts auf das Menü <strong>(…)</strong> und dort ganz oben auf <strong>„Teilen“</strong>.</li>
               <li>Scrolle im Teilen-Menü nach unten und tippe auf <strong>„Zum Home-Bildschirm“</strong> → <strong>„Hinzufügen“</strong>.</li>
-              <li>Schließe Safari und öffne das neue <strong>SF Admin</strong>-Icon direkt auf deinem Home-Bildschirm.</li>
+              <li>Schließe Safari und öffne das neue <strong>LALA Admin</strong>-Icon direkt auf deinem Home-Bildschirm.</li>
               <li>Tippe dort im Menü auf <strong>Push aktivieren</strong> → <strong>Erlauben</strong>.</li>
             </ol>` : `
-            <div class="text-slate-600 leading-relaxed">Falls du Benachrichtigungen vorher abgelehnt hast: Öffne auf dem iPhone <strong>Einstellungen → Apps → SF Admin → Mitteilungen</strong> und schalte Mitteilungen ein.</div>`}
+            <div class="text-slate-600 leading-relaxed">Falls du Benachrichtigungen vorher abgelehnt hast: Öffne auf dem iPhone <strong>Einstellungen → Apps → LALA Admin → Mitteilungen</strong> und schalte Mitteilungen ein.</div>`}
           <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
             <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-lg border border-slate-200 font-medium">Schließen</button>
             ${(!isIos || isStandalone) ? `<button type="button" onclick="closeModal(); enableAdminPush();" class="px-4 py-2 rounded-lg bg-slate-900 text-white font-semibold">Jetzt aktivieren</button>` : ''}
@@ -575,7 +578,7 @@
         const l = document.getElementById('btn-adm-push-txt'), s = document.getElementById('btn-sb-push');
         if (l) l.textContent = 'Push aktiv'; if (s) s.innerHTML = ic('bellRing','w-3.5 h-3.5') + '<span>Push aktiv</span>';
         showToast('Admin-Push aktiviert. Sende Test-Push...');
-        await sendPushNotification('test_self', 'StaffFlow Admin-Push aktiv', 'Benachrichtigungen auf diesem Gerät funktionieren.', 'admin');
+        await sendPushNotification('test_self', 'LALA Personalvermittlung – Push aktiv', 'Admin-Benachrichtigungen auf diesem Gerät funktionieren.', 'admin');
       } catch (err) { showToast('Push-Fehler: ' + (err.message || err), 'danger'); }
     }
     async function sendPushNotification(type, title, message, target_role, extra = {}) {
@@ -786,8 +789,9 @@
           { id: 'upcoming', icon: 'briefcase', label: 'Zukünftige Aufträge', badge: scopedOrders.filter(isOrderUpcoming).length },
           { id: 'map', icon: 'map', label: 'Auftragskarte', badge: '' }
         ]},
-        { title: 'Team & Compliance', items: [
+        { title: 'Team & Kommunikation', items: [
           { id: 'employees', icon: 'users', label: 'Mitarbeiter-Pool', badge: state.employees.filter(e => isChefScoped(e.ownerChefId)).length },
+          { id: 'messages', icon: 'send', label: 'Nachrichten', badge: '' },
           { id: 'docs', icon: 'fileText', label: 'Dokumente prüfen', badge: pendDocsCnt || '', alert: pendDocsCnt > 0 },
           { id: 'warnings', icon: 'alertTriangle', label: 'Mahnwesen (3+1)', badge: blockedCnt || '', alert: blockedCnt > 0 },
           { id: 'timesheets', icon: 'clock', label: 'Zeiten & Signaturen', badge: pendTs || '', alert: pendTs > 0 }
@@ -806,7 +810,7 @@
             <span class="sb-hide flex-1 text-left truncate">${it.label}</span>
             ${it.badge !== '' ? `<span class="sb-hide px-1.5 py-0.5 rounded-full text-[10px] font-semibold tabular ${it.alert?'bg-rose-600 text-white':(ui.sec===it.id?'bg-white/15 text-white':'bg-slate-100 text-slate-600')}">${it.badge}</span>` : ''}
           </button>`).join('')}`).join('');
-      const titles = { calendar:'Dashboard & Kalender', board:'Wochen-Dispo-Board', spontan:'Spontan-Aufträge', current:'Aktuelle Aufträge', upcoming:'Zukünftige Aufträge', map:'Auftragskarte', employees:'Mitarbeiter-Pool', docs:'Dokumente prüfen', warnings:'Mahnwesen (3+1)', timesheets:'Zeiten & Signaturen', clients:'Kunden', finance:'Finanzen & Export', system:'Chefs & System' };
+      const titles = { calendar:'Dashboard & Kalender', board:'Wochen-Dispo-Board', spontan:'Spontan-Aufträge', current:'Aktuelle Aufträge', upcoming:'Zukünftige Aufträge', map:'Auftragskarte', employees:'Mitarbeiter-Pool', messages:'Nachrichten-Center', docs:'Dokumente prüfen', warnings:'Mahnwesen (3+1)', timesheets:'Zeiten & Signaturen', clients:'Kunden', finance:'Finanzen & Export', system:'Chefs & System' };
       document.getElementById('topbar-title').textContent = titles[ui.sec] || 'Disposition';
     }
 
@@ -820,6 +824,7 @@
       else if (ui.sec === 'upcoming') renderOrdersPage(root, 'upcoming');
       else if (ui.sec === 'map') renderMapPage(root);
       else if (ui.sec === 'employees') renderEmployeesPage(root);
+      else if (ui.sec === 'messages') renderMessagesPage(root);
       else if (ui.sec === 'docs') renderDocsReviewPage(root);
       else if (ui.sec === 'warnings') renderWarningsPage(root);
       else if (ui.sec === 'timesheets') renderTimesheetsPage(root);
@@ -1110,7 +1115,7 @@
     function copyWhatsappWeekPlan() {
       const days = getBoardWeekDays();
       const orders = state.orders.filter(o => isChefScoped(o.chefId) && o.status !== 'Storniert' && o.startDate <= days[6].iso && o.endDate >= days[0].iso).sort(sortSpontanFirst);
-      let txt = `StaffFlow Wochenplan (${fmtDate(days[0].iso)} – ${fmtDate(days[6].iso)})\n\n`;
+      let txt = `LALA Personalvermittlung – Wochenplan (${fmtDate(days[0].iso)} – ${fmtDate(days[6].iso)})\n\n`;
       if (orders.length === 0) txt += 'Keine Einsätze in dieser Woche geplant.';
       orders.forEach(o => {
         const names = o.assignedIds.map(id => getEmpName(getEmp(id))).join(', ') || 'Noch offen';
@@ -1160,7 +1165,8 @@
                   </div>
                   <div class="pt-3 border-t border-slate-100 flex flex-wrap justify-between items-center gap-2 text-xs tabular">
                     <span>MA-Lohn: <strong class="text-slate-900">${eur(fin.effWorkerRate)}/h</strong> · Plus: <strong class="text-emerald-600">+${eur(fin.profit)}</strong></span>
-                    <div class="flex gap-1.5">
+                    <div class="flex flex-wrap gap-1.5">
+                      <button type="button" onclick="demoteFromSpontan('${esc(o.id)}')" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-medium inline-flex items-center gap-1">${ic('briefcase','w-3.5 h-3.5')}<span>Zurück zu Normal</span></button>
                       <button type="button" onclick="sendOrderPush('${esc(o.id)}')" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold inline-flex items-center gap-1.5">${ic('bellRing','w-3.5 h-3.5')}<span>Push an alle MA</span></button>
                       <button type="button" onclick="openOrderDetailModal('${esc(o.id)}')" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white font-medium">Öffnen</button>
                     </div>
@@ -1193,6 +1199,46 @@
         Object.assign(o, copy);
         sendOrderPush(oid);
         renderApp();
+      });
+    }
+
+    async function demoteFromSpontan(oid, stayInDetail = false) {
+      await withLock(async () => {
+        const o = getOrder(oid); if (!o) return;
+        const copy = { ...JSON.parse(JSON.stringify(o)), isSpontan: false, spontanBonus: 0 };
+        if (copy.color === '#D97706') copy.color = '#0F172A';
+        if (!await dbUpsertOrder(copy)) return;
+        Object.assign(o, copy);
+        renderApp();
+        if (stayInDetail) openOrderDetailModal(oid, 'overview');
+        showToast('Auftrag wurde in einen normalen (langfristigen) Auftrag umgewandelt.');
+      });
+    }
+
+    async function toggleOrderSpontanQuick(oid) {
+      const o = getOrder(oid); if (!o) return;
+      if (o.isSpontan) await demoteFromSpontan(oid, true);
+      else {
+        await withLock(async () => {
+          const copy = { ...JSON.parse(JSON.stringify(o)), isSpontan: true, spontanBonus: o.spontanBonus || 2 };
+          if (!await dbUpsertOrder(copy)) return;
+          Object.assign(o, copy);
+          renderApp();
+          openOrderDetailModal(oid, 'overview');
+          showToast('Als Spontan-Auftrag markiert.');
+        });
+      }
+    }
+
+    async function setOrderStatusQuick(oid, newStatus) {
+      await withLock(async () => {
+        const o = getOrder(oid); if (!o) return;
+        const copy = { ...JSON.parse(JSON.stringify(o)), status: newStatus };
+        if (!await dbUpsertOrder(copy)) return;
+        Object.assign(o, copy);
+        renderApp();
+        openOrderDetailModal(oid, 'overview');
+        showToast(`Auftragsstatus geändert: ${newStatus}`);
       });
     }
 
@@ -1468,7 +1514,7 @@
           <td class="px-4 py-3.5">${missDocs.length === 0 ? '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-medium">Vollständig</span>' : `<span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-medium">Fehlt: ${esc(missDocs.join(', '))}</span>`}</td>
           <td class="px-4 py-3.5"><div class="flex flex-wrap gap-1 mb-1">${(e.skills||[]).slice(0,3).map(s=>`<span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-medium">${esc(s)}</span>`).join('') || '<span class="text-slate-400">–</span>'}</div><div class="text-[11px] text-slate-500">Deutsch: ${esc(e.germanLevel)}</div></td>
           <td class="px-4 py-3.5 tabular"><div>${chefBadge(e.ownerChefId)}</div><div class="text-[11px] text-slate-500 mt-1">${eur(e.hourlyRate)}/h · ${esc(e.contractType)}</div></td>
-          <td class="px-4 py-3.5 text-right whitespace-nowrap space-x-1">${e.phone ? `<a href="${waHref(e.phone)}" target="_blank" rel="noopener" title="WhatsApp" class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 align-middle">${ic('message','w-3.5 h-3.5')}</a>` : ''}<button type="button" onclick="openEmpEditorModal('${esc(e.id)}')" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 font-medium text-slate-700">Bearbeiten</button></td>
+          <td class="px-4 py-3.5 text-right whitespace-nowrap space-x-1">${e.userId ? `<button type="button" onclick="openMessageForEmp('${esc(e.id)}')" title="App-Nachricht & Push senden" class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 align-middle">${ic('send','w-3.5 h-3.5')}</button>` : ''}${e.phone ? `<a href="${waHref(e.phone)}" target="_blank" rel="noopener" title="WhatsApp" class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 align-middle">${ic('message','w-3.5 h-3.5')}</a>` : ''}<button type="button" onclick="openEmpEditorModal('${esc(e.id)}')" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 font-medium text-slate-700">Bearbeiten</button></td>
         </tr>`;
       }).join('') || '<tr><td colspan="6" class="p-10 text-center text-slate-400">Keine Mitarbeiter gefunden.</td></tr>';
       const mc = document.getElementById('emp-mobile-cards');
@@ -1492,12 +1538,229 @@
           <div class="pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
             <span class="text-[11px] text-slate-500 tabular">Mahnungen: ${e.warningsSmall}/3 · ${e.warningsMajor}/1</span>
             <div class="flex gap-1.5">
-              ${e.phone ? `<a href="${waHref(e.phone)}" target="_blank" rel="noopener" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 inline-flex items-center gap-1">${ic('message','w-3.5 h-3.5')}<span>WhatsApp</span></a>` : ''}
+              ${e.userId ? `<button type="button" onclick="openMessageForEmp('${esc(e.id)}')" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 inline-flex items-center gap-1">${ic('send','w-3.5 h-3.5')}<span>Nachricht</span></button>` : ''}
+              ${e.phone ? `<a href="${waHref(e.phone)}" target="_blank" rel="noopener" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 inline-flex items-center gap-1">${ic('message','w-3.5 h-3.5')}<span>WA</span></a>` : ''}
               <button type="button" onclick="openEmpEditorModal('${esc(e.id)}')" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white font-medium">Bearbeiten</button>
             </div>
           </div>
         </div>`;
       }).join('') || '<div class="surface-card rounded-2xl p-10 text-center text-xs text-slate-400">Keine Mitarbeiter gefunden.</div>';
+    }
+
+
+    // =========================================================================
+    // NACHRICHTEN-CENTER (AN ALLE, CHEF-POOL ODER AUSGEWÄHLTE MITARBEITER)
+    // =========================================================================
+    function openMessageForEmp(empId) {
+      ui.msg.mode = 'selected';
+      ui.msg.selectedIds = [empId];
+      ui.msg.q = '';
+      goAdmin('messages');
+    }
+
+    function renderMessagesPage(root) {
+      const m = ui.msg;
+      const scopedEmps = state.employees.filter(e => isChefScoped(e.ownerChefId));
+      const activeWithApp = scopedEmps.filter(e => e.status === 'Aktiv' && e.userId);
+      const selectedValid = m.selectedIds.filter(id => scopedEmps.some(e => e.id === id));
+
+      root.innerHTML = `
+        <div class="space-y-5 text-xs">
+          <div class="surface-card rounded-2xl p-5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-start gap-3">
+              <div class="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center shrink-0">${ic('send','w-4 h-4')}</div>
+              <div>
+                <h2 class="font-semibold text-base text-slate-900 tracking-tight">Nachrichten-Center</h2>
+                <p class="text-slate-500 mt-0.5">Sende wichtige Infos, Schicht-Updates oder Rundschreiben an alle Mitarbeiter, einen Chef-Pool oder gezielt ausgewählte Personen – direkt ins App-Postfach und optional als Push aufs Handy.</p>
+              </div>
+            </div>
+            <div class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 font-medium tabular">${activeWithApp.length} aktive App-Konten erreichbar</div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <!-- Linke Seite: Empfänger & Nachricht verfassen -->
+            <form onsubmit="sendAdminCustomMessage(event)" class="lg:col-span-7 surface-card rounded-2xl p-5 space-y-4">
+              <div>
+                <label class="block text-slate-700 font-semibold mb-2">1. Empfänger wählen</label>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  ${[
+                    ['all', 'Alle aktiven MA', `${activeWithApp.length} Konten`],
+                    ['chef', 'Chef-Pool', 'Nach Bereich'],
+                    ['selected', 'Ausgewählte MA', `${selectedValid.length} gewählt`]
+                  ].map(([k, lbl, sub]) => `
+                    <button type="button" onclick="ui.msg.mode='${k}'; renderApp()" class="p-3 rounded-xl border text-left transition-colors ${m.mode===k?'bg-slate-900 text-white border-slate-900':'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'}">
+                      <div class="font-semibold text-xs">${lbl}</div>
+                      <div class="text-[11px] mt-0.5 ${m.mode===k?'text-slate-300':'text-slate-400'}">${sub}</div>
+                    </button>`).join('')}
+                </div>
+              </div>
+
+              ${m.mode === 'chef' ? `
+                <div>
+                  <label class="block text-slate-600 font-medium mb-1">Chef-Pool auswählen</label>
+                  <select onchange="ui.msg.chefId=this.value; renderApp()" class="field-input px-3 py-2.5">
+                    ${state.chefs.map(c => `<option value="${esc(c.id)}" ${(m.chefId||state.chefs[0]?.id)===c.id?'selected':''}>Pool: ${esc(c.name)} (${state.employees.filter(e=>e.ownerChefId===c.id && e.status==='Aktiv' && e.userId).length} aktive Konten)</option>`).join('')}
+                  </select>
+                </div>` : ''}
+
+              ${m.mode === 'selected' ? `
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="relative flex-1 min-w-[160px]">
+                      <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">${ic('search','w-3.5 h-3.5')}</span>
+                      <input type="text" value="${esc(m.q)}" oninput="ui.msg.q=this.value; updateMsgEmpList()" placeholder="Mitarbeiter filtern..." class="field-input pl-8 pr-3 py-1.5 text-xs" />
+                    </div>
+                    <div class="flex gap-1.5">
+                      <button type="button" onclick="selectAllMsgEmps()" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 font-medium text-slate-700">Alle wählen</button>
+                      <button type="button" onclick="ui.msg.selectedIds=[]; renderApp()" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 font-medium text-slate-500">Leeren</button>
+                    </div>
+                  </div>
+                  <div id="msg-emp-checklist" class="max-h-52 overflow-y-auto divide-y divide-slate-200/70 bg-white border border-slate-200 rounded-xl"></div>
+                </div>` : ''}
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+                <div class="sm:col-span-2">
+                  <label class="block text-slate-700 font-semibold mb-1">2. Betreff / Titel *</label>
+                  <input id="msg-title" required placeholder="z. B. Wichtige Info zu den Schichten am Wochenende" class="field-input px-3 py-2.5" />
+                </div>
+                <div>
+                  <label class="block text-slate-700 font-semibold mb-1">Kategorie</label>
+                  <select id="msg-cat" onchange="ui.msg.category=this.value" class="field-input px-3 py-2.5">
+                    <option value="info" ${m.category==='info'?'selected':''}>Allgemeine Info</option>
+                    <option value="important" ${m.category==='important'?'selected':''}>Wichtig / Dringend</option>
+                    <option value="shift" ${m.category==='shift'?'selected':''}>Schicht-Hinweis</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-slate-700 font-semibold mb-1">3. Nachricht *</label>
+                <textarea id="msg-body" rows="4" required placeholder="Schreibe hier deine Nachricht an die Mitarbeiter..." class="field-input px-3 py-2.5"></textarea>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
+                <label class="flex items-center gap-2 text-slate-700 font-medium cursor-pointer">
+                  <input type="checkbox" ${m.sendPush?'checked':''} onchange="ui.msg.sendPush=this.checked" />
+                  <span>Auch als Push-Benachrichtigung aufs Handy senden</span>
+                </label>
+                <button id="btn-msg-send" type="submit" class="px-5 py-2.5 min-h-[42px] rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold inline-flex items-center gap-2">
+                  ${ic('send','w-3.5 h-3.5')}<span>Nachricht senden</span>
+                </button>
+              </div>
+            </form>
+
+            <!-- Rechte Seite: Gesendete Nachrichten -->
+            <div class="lg:col-span-5 surface-card rounded-2xl p-5 space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="font-semibold text-sm text-slate-900">Gesendete Nachrichten</h3>
+                <span class="text-[11px] text-slate-400 tabular">${state.sentMessages.length} Einträge</span>
+              </div>
+              <div class="divide-y divide-slate-100 max-h-[500px] overflow-y-auto">
+                ${state.sentMessages.length === 0 ? '<div class="py-8 text-center text-slate-400">Noch keine Nachrichten gesendet.</div>' : state.sentMessages.map(n => {
+                  const recEmp = n.user_id ? state.employees.find(e => e.userId === n.user_id) : null;
+                  const recLabel = n.user_id ? (recEmp ? getEmpName(recEmp) : 'Einzelner MA') : 'Alle Mitarbeiter';
+                  return `<div class="py-3 space-y-1">
+                    <div class="flex items-center justify-between gap-2">
+                      <strong class="text-slate-900 font-semibold truncate">${esc(n.title)}</strong>
+                      <span class="text-[10px] text-slate-400 shrink-0 tabular">${fmtDateTime(n.created_at)}</span>
+                    </div>
+                    <div class="text-slate-600 leading-relaxed">${esc(n.message)}</div>
+                    <div class="flex items-center gap-1.5 pt-0.5">
+                      <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-medium">An: ${esc(recLabel)}</span>
+                      <span class="px-2 py-0.5 rounded-md bg-slate-50 border border-slate-200 text-slate-500 text-[10px]">${esc(n.type || 'info')}</span>
+                    </div>
+                  </div>`;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+        </div>`;
+      if (m.mode === 'selected') updateMsgEmpList();
+    }
+
+    function updateMsgEmpList() {
+      const box = document.getElementById('msg-emp-checklist'); if (!box) return;
+      const q = (ui.msg.q || '').trim().toLowerCase();
+      const list = state.employees.filter(e => isChefScoped(e.ownerChefId)).filter(e => !q || getEmpName(e).toLowerCase().includes(q) || (e.location||'').toLowerCase().includes(q));
+      box.innerHTML = list.map(e => {
+        const checked = ui.msg.selectedIds.includes(e.id);
+        return `<label class="px-3.5 py-2.5 flex items-center justify-between gap-2 hover:bg-slate-50 cursor-pointer">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <input type="checkbox" ${checked?'checked':''} onchange="toggleMsgEmp('${esc(e.id)}')" />
+            <div class="min-w-0">
+              <div class="font-medium text-slate-900 truncate">${esc(getEmpName(e))}</div>
+              <div class="text-[10px] text-slate-400">${esc(getChef(e.ownerChefId).name)} · ${esc(e.status)}</div>
+            </div>
+          </div>
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-medium shrink-0 ${e.userId?'bg-emerald-50 text-emerald-700 border border-emerald-200':'bg-slate-100 text-slate-400'}">${e.userId?'App-Konto':'Kein App-Login'}</span>
+        </label>`;
+      }).join('') || '<div class="p-4 text-center text-slate-400">Keine Mitarbeiter gefunden.</div>';
+    }
+
+    function toggleMsgEmp(empId) {
+      const i = ui.msg.selectedIds.indexOf(empId);
+      if (i > -1) ui.msg.selectedIds.splice(i, 1); else ui.msg.selectedIds.push(empId);
+      renderApp();
+    }
+    function selectAllMsgEmps() {
+      ui.msg.selectedIds = state.employees.filter(e => isChefScoped(e.ownerChefId) && e.status === 'Aktiv' && e.userId).map(e => e.id);
+      renderApp();
+    }
+
+    async function sendAdminCustomMessage(ev) {
+      ev.preventDefault();
+      await withLock(async () => {
+        const title = document.getElementById('msg-title').value.trim();
+        const bodyTxt = document.getElementById('msg-body').value.trim();
+        if (!title || !bodyTxt) return;
+
+        const mode = ui.msg.mode, cat = ui.msg.category || 'info', doPush = ui.msg.sendPush;
+        const btn = document.getElementById('btn-msg-send');
+        if (btn) { btn.disabled = true; btn.textContent = 'Wird gesendet...'; }
+
+        try {
+          if (mode === 'all') {
+            const { error } = await sb.from('notifications').insert({
+              user_id: null, target_role: 'employee', type: cat, title, message: bodyTxt
+            });
+            if (error) { showToast('DB-Fehler: ' + error.message, 'danger'); return; }
+            if (doPush) {
+              await sendPushNotification(cat, title, bodyTxt, 'employee', { save_notification: false });
+            } else {
+              showToast('Rundnachricht an alle Mitarbeiter gespeichert.');
+            }
+          } else {
+            let targetEmps = [];
+            if (mode === 'chef') {
+              const cid = ui.msg.chefId || state.chefs[0]?.id;
+              targetEmps = state.employees.filter(e => e.ownerChefId === cid && e.status === 'Aktiv' && e.userId);
+            } else {
+              targetEmps = state.employees.filter(e => ui.msg.selectedIds.includes(e.id) && e.userId);
+            }
+            if (targetEmps.length === 0) {
+              showToast('Kein ausgewählter Mitarbeiter hat ein aktives App-Konto.', 'warning');
+              return;
+            }
+            const rows = targetEmps.map(e => ({
+              user_id: e.userId, target_role: 'employee', type: cat, title, message: bodyTxt
+            }));
+            const { error } = await sb.from('notifications').insert(rows);
+            if (error) { showToast('DB-Fehler: ' + error.message, 'danger'); return; }
+            if (doPush) {
+              await sendPushNotification(cat, title, bodyTxt, 'employee', {
+                target_user_ids: targetEmps.map(e => e.userId),
+                save_notification: false
+              });
+            } else {
+              showToast(`Nachricht an ${targetEmps.length} Mitarbeiter gesendet.`);
+            }
+          }
+          await loadLiveState();
+          renderApp();
+        } finally {
+          if (btn) { btn.disabled = false; btn.innerHTML = ic('send','w-3.5 h-3.5') + '<span>Nachricht senden</span>'; }
+        }
+      });
     }
 
     function renderDocsReviewPage(root) {
@@ -1679,7 +1942,10 @@
           <div class="inline-flex bg-white border border-slate-200 rounded-lg p-0.5 text-xs">
             ${[['alle','Alle'],['Ausstehend','Ausstehend'],['Freigegeben','Freigegeben']].map(([k,l])=>`<button type="button" onclick="ui.filters.ts.pill='${k}'; renderApp()" class="px-2.5 py-1.5 sm:py-1 rounded-md font-medium ${f.pill===k?'bg-slate-900 text-white':'text-slate-600'}">${l}</button>`).join('')}
           </div>
-          <button type="button" onclick="openTsEditorModal(null)" class="ml-auto px-3.5 py-2 sm:py-1.5 rounded-lg bg-slate-900 text-white text-xs font-medium inline-flex items-center gap-1.5">${ic('plus','w-3.5 h-3.5')}<span>Zeit erfassen</span></button>
+          <div class="ml-auto flex flex-wrap gap-1.5">
+            ${state.timesheets.filter(t => t.status === 'Ausstehend' && (!getOrder(t.orderId) || isChefScoped(getOrder(t.orderId).chefId))).length > 0 ? `<button type="button" onclick="approveAllPendingTimesheets()" class="px-3 py-2 sm:py-1.5 rounded-lg border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-semibold inline-flex items-center gap-1.5">${ic('check','w-3.5 h-3.5')}<span>Alle freigeben (${state.timesheets.filter(t => t.status === 'Ausstehend' && (!getOrder(t.orderId) || isChefScoped(getOrder(t.orderId).chefId))).length})</span></button>` : ''}
+            <button type="button" onclick="openTsEditorModal(null)" class="px-3.5 py-2 sm:py-1.5 rounded-lg bg-slate-900 text-white text-xs font-medium inline-flex items-center gap-1.5">${ic('plus','w-3.5 h-3.5')}<span>Zeit erfassen</span></button>
+          </div>
         </div>
         <div id="ts-mobile-cards" class="md:hidden space-y-3"></div>
         <div class="hidden md:block surface-card rounded-2xl overflow-hidden"><div class="overflow-x-auto"><table class="w-full text-left text-xs min-w-[760px]">
@@ -1847,7 +2113,7 @@
         });
       }
       const blob = new Blob(['\uFEFF' + rows.map(r => r.map(csvCell).join(';')).join('\n')], { type: 'text/csv;charset=utf-8;' });
-      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `StaffFlow_${type}_${todayIso()}.csv`; a.click();
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `LALA_${type}_${todayIso()}.csv`; a.click();
       showToast('CSV heruntergeladen.');
     }
 
@@ -1883,7 +2149,7 @@
             <div><h2 class="font-semibold text-sm text-slate-900">Push-Benachrichtigungen (iPhone & Android)</h2><p class="text-xs text-slate-500 mt-0.5">Test-Push sendet ausschließlich an deine eigenen angemeldeten Admin-Geräte.</p></div>
             <div class="flex flex-wrap gap-2 text-xs">
               <button type="button" onclick="enableAdminPush()" class="px-3.5 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 font-medium inline-flex items-center gap-1.5">${ic('bellRing','w-3.5 h-3.5')}<span>Dieses Gerät aktivieren</span></button>
-              <button type="button" onclick="sendPushNotification('test_self','StaffFlow Test','Admin-Push funktioniert auf deinem Gerät.','admin')" class="px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold">Test-Push an mich</button>
+              <button type="button" onclick="sendPushNotification('test_self','LALA Personalvermittlung Test','Admin-Push funktioniert auf deinem Gerät.','admin')" class="px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold">Test-Push an mich</button>
             </div>
           </div>
 
@@ -1941,7 +2207,7 @@
       state.settings.companyAddress = document.getElementById('sys-caddr').value.trim();
       await dbSaveSettings(); renderApp(); showToast('Einstellungen gespeichert.');
     }
-    function exportJSON() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' })); a.download = `StaffFlow_Backup_${todayIso()}.json`; a.click(); }
+    function exportJSON() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' })); a.download = `LALA_Backup_${todayIso()}.json`; a.click(); }
     function importJSON(ev) {
       const f = ev.target.files?.[0]; if (!f) return;
       const r = new FileReader();
@@ -2015,6 +2281,12 @@
                   <div class="flex items-center gap-1.5">${ic('globe','w-3.5 h-3.5 text-slate-400')}<span>Deutsch: <strong class="text-slate-900">${esc(o.minGerman)}</strong> · Pflicht-Foto: <strong class="text-slate-900">${o.requirePhoto?'Ja':'Nein'}</strong></span></div>
                   ${o.briefing ? `<div class="p-2.5 rounded-lg bg-white border border-slate-200 text-slate-700 mt-1"><strong class="text-slate-900">Einsatz-Briefing (sichtbar für MA):</strong><br/>${esc(o.briefing)}</div>` : ''}
                   <div class="flex flex-wrap gap-1 pt-1">${(o.requiredSkills||[]).map(s=>`<span class="px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-700">${esc(s)}</span>`).join('') || '<span class="text-slate-400">Keine Pflicht-Qualifikation</span>'}</div>
+                </div>
+                <div class="p-3.5 rounded-xl bg-white border border-slate-200 flex flex-wrap items-center gap-1.5">
+                  <span class="text-[11px] font-medium text-slate-500 mr-1">Schnellaktionen:</span>
+                  <button type="button" onclick="toggleOrderSpontanQuick('${esc(o.id)}')" class="px-2.5 py-1.5 rounded-lg border ${o.isSpontan?'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100':'border-amber-200 bg-amber-50 text-amber-900 hover:bg-amber-100'} font-medium inline-flex items-center gap-1">${o.isSpontan ? ic('briefcase','w-3 h-3') + '<span>Zurück zu Normal</span>' : ic('zap','w-3 h-3') + '<span>Zu Spontan</span>'}</button>
+                  ${o.status !== 'Abgeschlossen' ? `<button type="button" onclick="setOrderStatusQuick('${esc(o.id)}','Abgeschlossen')" class="px-2.5 py-1.5 rounded-lg border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-medium inline-flex items-center gap-1">${ic('check','w-3 h-3')}<span>Abschließen</span></button>` : `<button type="button" onclick="setOrderStatusQuick('${esc(o.id)}','Offen')" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-medium">Wieder öffnen</button>`}
+                  ${o.status !== 'Storniert' ? `<button type="button" onclick="setOrderStatusQuick('${esc(o.id)}','Storniert')" class="px-2.5 py-1.5 rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50 font-medium">Stornieren</button>` : ''}
                 </div>
                 <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
                   <div class="flex justify-between items-center mb-1.5"><span class="font-semibold text-slate-900">Interne Admin-Notizen</span><button type="button" onclick="saveOrderNote('${esc(o.id)}')" class="px-3 py-1 rounded-lg bg-slate-900 text-white font-medium">Speichern</button></div>
@@ -2238,7 +2510,7 @@
       });
     }
 
-    const LAST_RATES_KEY = 'staffflow_last_order_rates_v1';
+    const LAST_RATES_KEY = 'lala_last_order_rates_v1';
     function getSavedOrderRates() {
       try {
         const raw = localStorage.getItem(LAST_RATES_KEY);
@@ -2294,7 +2566,7 @@
           ${ordEdTab==='basis' ? `
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div><label class="block text-slate-600 font-medium mb-1">Auftragstitel *</label><input value="${esc(o.title)}" oninput="ordEd.title=this.value" class="field-input px-3 py-2" /></div>
-              <div><label class="block text-slate-600 font-medium mb-1">Kunde</label><select onchange="ordEd.clientId=this.value" class="field-input px-3 py-2"><option value="">– Kein Kunde / Direkt –</option>${state.clients.map(c=>`<option value="${esc(c.id)}" ${o.clientId===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select></div>
+              <div><label class="block text-slate-600 font-medium mb-1">Kunde</label><select onchange="onOrderClientChange(this.value)" class="field-input px-3 py-2"><option value="">– Kein Kunde / Direkt –</option>${state.clients.map(c=>`<option value="${esc(c.id)}" ${o.clientId===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select></div>
               <div><label class="block text-slate-600 font-medium mb-1">Chef</label><select onchange="ordEd.chefId=this.value" class="field-input px-3 py-2">${state.chefs.map(c=>`<option value="${esc(c.id)}" ${o.chefId===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select></div>
               <div><label class="block text-slate-600 font-medium mb-1">Status</label><select onchange="ordEd.status=this.value" class="field-input px-3 py-2">${['Offen','Laufend','Abgeschlossen','Storniert'].map(s=>`<option value="${s}" ${o.status===s?'selected':''}>${s}</option>`).join('')}</select></div>
               <div><label class="block text-slate-600 font-medium mb-1">Startdatum</label><input type="date" value="${o.startDate}" onchange="ordEd.startDate=this.value; if(ordEd.endDate<this.value){ordEd.endDate=this.value;document.getElementById('oe-end').value=this.value;}" class="field-input px-3 py-2" /></div>
@@ -2310,7 +2582,7 @@
               </div>
             </div>
             <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200 flex flex-wrap items-center justify-between gap-3">
-              <label class="flex items-center gap-2 font-semibold text-amber-950 cursor-pointer"><input type="checkbox" ${o.isSpontan?'checked':''} onchange="ordEd.isSpontan=this.checked; renderOrderEditorModal()" /><span>Als Spontan-Auftrag markieren (steht oben & benachrichtigt alle aktiven MA)</span></label>
+              <label class="flex items-center gap-2 font-semibold text-amber-950 cursor-pointer"><input type="checkbox" ${o.isSpontan?'checked':''} onchange="ordEd.isSpontan=this.checked; if(!this.checked) ordEd.spontanBonus=0; renderOrderEditorModal()" /><span>Als Spontan-Auftrag markieren (steht oben & benachrichtigt alle aktiven MA)</span></label>
               ${o.isSpontan ? `<div class="flex items-center gap-2"><span class="text-amber-900">Extra-Bonus (€/h):</span><input type="number" min="0" step="0.5" value="${o.spontanBonus||0}" oninput="ordEd.spontanBonus=Math.max(0,Number(this.value)||0)" class="w-20 px-2 py-1 border border-amber-300 rounded-lg bg-white" /></div>` : ''}
             </div>
             <label class="flex items-center gap-2 text-slate-700 cursor-pointer"><input type="checkbox" ${o.requirePhoto!==false?'checked':''} onchange="ordEd.requirePhoto=this.checked" /><span>Pflicht-Foto vom Einsatzort vor Stempeluhr-Start verlangen</span></label>
@@ -2371,6 +2643,16 @@
             mapInstances.editor = m; setTimeout(() => m.invalidateSize(), 120);
           }
         }, 60);
+      }
+    }
+    function onOrderClientChange(clientId) {
+      ordEd.clientId = clientId;
+      if (!ordEd.id && clientId) {
+        const cl = state.clients.find(c => c.id === clientId);
+        if (cl && Number(cl.defaultRate) > 0) {
+          ordEd.clientRate = Number(cl.defaultRate);
+          showToast(`Standard-Kundensatz übernommen: ${eur(cl.defaultRate)}/h`, 'info');
+        }
       }
     }
     function syncEdMap() { if (mapInstances.editor && editorMarker) { editorMarker.setLatLng([ordEd.lat, ordEd.lng]); mapInstances.editor.setView([ordEd.lat, ordEd.lng], 14); } }
@@ -2613,6 +2895,20 @@
           state.clients = state.clients.filter(c => c.id !== id); closeModal(); renderApp(); showToast('Kunde gelöscht.', 'warning');
         });
       });
+    }
+
+    async function approveAllPendingTimesheets() {
+      const pending = state.timesheets.filter(t => t.status === 'Ausstehend' && (!getOrder(t.orderId) || isChefScoped(getOrder(t.orderId).chefId)));
+      if (pending.length === 0) return;
+      openConfirmModal('Alle Zeiten freigeben?', `${pending.length} ausstehende Stempelzeiten werden gleichzeitig auf „Freigegeben“ gesetzt.`, async () => {
+        await withLock(async () => {
+          for (const t of pending) {
+            const copy = { ...t, status: 'Freigegeben' };
+            if (await dbUpsertTimesheet(copy)) t.status = 'Freigegeben';
+          }
+          closeModal(); renderApp(); showToast(`${pending.length} Zeiteinträge freigegeben.`);
+        });
+      }, 'Alle freigeben');
     }
 
     async function setTsStatus(id, st) {

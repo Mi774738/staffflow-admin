@@ -1,4 +1,4 @@
-// StaffFlow v6 Service Worker — Web Push (iOS 16.4+ PWA & Android)
+// LALA Personalvermittlung v7.7 Service Worker — Web Push (iOS 16.4+ PWA & Android)
 self.addEventListener('install', (event) => {
   self.skipWaiting();
 });
@@ -8,18 +8,18 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('push', (event) => {
-  let data = { title: 'StaffFlow', body: 'Neue Benachrichtigung', url: '/' };
+  let data = { title: 'LALA Personalvermittlung', body: 'Neue Benachrichtigung', url: '/' };
   try {
     if (event.data) data = Object.assign(data, event.data.json());
   } catch (e) {
     if (event.data) data.body = event.data.text();
   }
   event.waitUntil(
-    self.registration.showNotification(data.title || 'StaffFlow', {
+    self.registration.showNotification(data.title || 'LALA Personalvermittlung', {
       body: data.body || '',
       icon: '/assets/icon-192.png',
       badge: '/assets/icon-192.png',
-      tag: data.tag || 'staffflow-msg',
+      tag: data.tag || 'lala-msg',
       renotify: true,
       data: { url: data.url || '/' }
     })

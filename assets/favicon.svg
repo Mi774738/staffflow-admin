@@ -1,7 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
-  <rect width="128" height="128" rx="28" fill="#0F172A"/>
-  <rect x="9" y="9" width="110" height="110" rx="22" fill="none" stroke="#2563EB" stroke-width="3"/>
-  <text x="64" y="64" text-anchor="middle" dominant-baseline="central" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="44" fill="#ffffff">SF</text>
-  <rect x="28" y="82" width="72" height="24" rx="12" fill="#2563EB"/>
-  <text x="64" y="94" text-anchor="middle" dominant-baseline="central" font-family="Inter,Arial,sans-serif" font-weight="700" font-size="13" fill="#ffffff">ADMIN</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="14" fill="#0F172A"/>
+  <text x="32" y="34" text-anchor="middle" fill="#FFFFFF" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="18" letter-spacing="0.5">LALA</text>
+  <rect x="14" y="41" width="36" height="13" rx="6.5" fill="#334155"/>
+  <text x="32" y="50.5" text-anchor="middle" fill="#FFFFFF" font-family="Inter,Arial,sans-serif" font-weight="700" font-size="8">ADMIN</text>
 </svg>
