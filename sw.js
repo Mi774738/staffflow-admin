@@ -1,4 +1,4 @@
-// LALA Personalvermittlung v9.1 Service Worker — Web Push (iOS 16.4+ PWA & Android)
+// LALA Personalvermittlung v8.6 Service Worker — Web Push (iOS 16.4+ PWA, Android & Desktop)
 self.addEventListener('install', (event) => {
   self.skipWaiting();
 });
@@ -28,11 +28,13 @@ self.addEventListener('push', (event) => {
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const targetUrl = (event.notification.data && event.notification.data.url) || '/';
+  const targetUrl = new URL((event.notification.data && event.notification.data.url) || '/', self.location.origin).href;
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientsArr) => {
       for (const c of clientsArr) {
-        if ('focus' in c) return c.focus();
+        if (c.url && c.url.startsWith(self.location.origin) && 'focus' in c) {
+          return c.focus();
+        }
       }
       if (self.clients.openWindow) return self.clients.openWindow(targetUrl);
     })
