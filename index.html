@@ -28,7 +28,7 @@
   <style>
     :root { --sb-w: 248px; --sb-c: 68px; }
     * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
-    html { height: auto; }
+    html { height: auto; overflow-x: clip; -webkit-text-size-adjust: 100%; }
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
       font-feature-settings: "cv02", "cv03", "cv04", "cv11";
@@ -36,8 +36,9 @@
       color: #0F172A;
       min-height: 100dvh;
       margin: 0;
+      overflow-x: clip;
     }
-    body.modal-open { overflow: hidden; }
+    body.modal-open { overflow: hidden; overscroll-behavior-y: none; }
     button, a, input, select, textarea { touch-action: manipulation; }
     #main-wrap { overflow-x: clip; }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
@@ -64,28 +65,41 @@
       border-color: #0F172A;
       box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.08);
     }
-    input[type="date"], input[type="time"], select.field-input {
+    input[type="date"], input[type="time"] {
+      -webkit-appearance: none;
+      appearance: none;
+      display: block;
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+      min-height: 40px;
+      line-height: 1.25;
+    }
+    select.field-input, select.compact-select {
       -webkit-appearance: none;
       appearance: none;
       min-width: 0;
       max-width: 100%;
-    }
-    select.field-input {
       background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2364748B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
       background-repeat: no-repeat;
+      background-position: right 8px center;
+      padding-right: 26px;
+    }
+    select.field-input {
       background-position: right 10px center;
       padding-right: 30px;
     }
-    [dir="rtl"] select.field-input {
-      background-position: left 10px center;
-      padding-right: 12px;
-      padding-left: 30px;
+    [dir="rtl"] select.field-input, [dir="rtl"] select.compact-select {
+      background-position: left 8px center;
+      padding-right: 10px;
+      padding-left: 26px;
     }
     .ios-scroll { -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
     @media (max-width: 767px) {
       input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),
-      select, textarea { font-size: 16px !important; }
-      body.app-logged-in { padding-bottom: calc(82px + env(safe-area-inset-bottom)); }
+      select.field-input, textarea { font-size: 16px !important; }
+      select.compact-select { font-size: 16px !important; line-height: 1.2; }
+      body.app-logged-in { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
     }
     .leaflet-container { isolation: isolate; z-index: 1 !important; }
     .sidebar { width: var(--sb-w); transition: width 0.18s ease, transform 0.2s ease; }
@@ -97,18 +111,20 @@
     [dir="rtl"] .sidebar { left: auto; right: 0; border-right: 0; border-left: 1px solid #E2E8F0; }
     [dir="rtl"] .main-wrap { margin-left: 0; margin-right: var(--sb-w); }
     [dir="rtl"] .main-wrap.collapsed { margin-left: 0; margin-right: var(--sb-c); }
-    @media (max-width: 1024px) {
-      .sidebar { transform: translateX(-100%); width: var(--sb-w) !important; }
+    @media (max-width: 1023px) {
+      .sidebar { transform: translateX(-100%); width: min(var(--sb-w), 86vw) !important; }
       [dir="rtl"] .sidebar { transform: translateX(100%); }
       .sidebar.mobile-open, [dir="rtl"] .sidebar.mobile-open { transform: translateX(0); }
       .sidebar.mobile-open .sb-hide { display: initial !important; }
       .sidebar.mobile-open .sb-item { justify-content: flex-start; padding-left: 12px; padding-right: 12px; }
       .main-wrap, .main-wrap.collapsed, [dir="rtl"] .main-wrap, [dir="rtl"] .main-wrap.collapsed { margin-left: 0; margin-right: 0; }
     }
-    .cal-day { min-height: 112px; }
-    @media (max-width: 768px) { .cal-day { min-height: 68px; } }
-    .cal-pill { transition: opacity 0.12s ease; }
+    .cal-day { min-height: 112px; min-width: 0; overflow: hidden; }
+    @media (max-width: 767px) { .cal-day { min-height: 66px; } }
+    .cal-pill { transition: opacity 0.12s ease; min-width: 0; max-width: 100%; }
     .cal-pill:hover { opacity: 0.9; }
+    .sticky-col { position: sticky; left: 0; z-index: 10; }
+    [dir="rtl"] .sticky-col { left: auto; right: 0; }
     .map-box {
       background-color: #F1F5F9;
       background-image: linear-gradient(to right, rgba(148,163,184,0.16) 1px, transparent 1px),
@@ -120,8 +136,8 @@
       color: #fff; font-weight: 600; font-size: 11px; border: 2px solid #fff;
       box-shadow: 0 4px 12px rgba(15,23,42,0.25);
     }
-    @keyframes modalIn { from { opacity: 0; transform: scale(0.985) translateY(6px); } to { opacity: 1; transform: scale(1) translateY(0); } }
-    .animate-modal { animation: modalIn 0.15s ease-out forwards; }
+    @keyframes modalIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+    .animate-modal { animation: modalIn 0.16s ease-out; }
     @media print {
       body * { visibility: hidden; }
       #print-area, #print-area * { visibility: visible; }
@@ -143,7 +159,7 @@
             <p class="text-[11px] text-slate-400 mt-0.5 truncate" data-at="authSub">Dispo-, Compliance- & Finanzzentrale</p>
           </div>
         </div>
-        <select id="adm-auth-lang" onchange="setAdmLang(this.value)" aria-label="Sprache" class="bg-slate-800 text-white border border-slate-700 rounded-lg px-2 py-1.5 text-[11px] font-semibold shrink-0 focus:outline-none">
+        <select id="adm-auth-lang" onchange="setAdmLang(this.value)" aria-label="Sprache" class="compact-select bg-slate-800 text-white border border-slate-700 rounded-lg pl-2.5 py-1.5 text-[11px] font-semibold shrink-0 focus:outline-none">
           <option value="de">DE</option><option value="en">EN</option><option value="tr">TR</option><option value="ar">AR</option>
         </select>
       </div>
@@ -178,7 +194,7 @@
           <div class="w-8 h-8 rounded-lg bg-slate-900 text-white flex items-center justify-center font-bold text-xs tracking-tight shrink-0">LA</div>
           <div class="sb-hide truncate">
             <div class="font-semibold text-[13px] text-slate-900 leading-tight tracking-tight">LALA Personalvermittlung</div>
-            <div class="text-[11px] text-slate-400">Admin Console · v8.3</div>
+            <div class="text-[11px] text-slate-400">Admin Console · v8.4</div>
           </div>
         </div>
         <button type="button" onclick="closeMobileSidebar()" class="lg:hidden w-8 h-8 rounded-lg border border-slate-200 text-slate-500 flex items-center justify-center shrink-0"><span data-ic="x"></span></button>
@@ -189,7 +205,7 @@
       <div class="p-3 border-t border-slate-200 space-y-2 text-xs text-slate-500">
         <div class="sb-hide flex items-center justify-between gap-2 px-1">
           <span class="truncate text-[11px] text-slate-500" id="sb-user-mail">Admin-Bereich</span>
-          <select id="adm-sb-lang" onchange="setAdmLang(this.value)" aria-label="Sprache" class="bg-slate-50 border border-slate-200 rounded-md px-1.5 py-0.5 text-[10px] font-semibold text-slate-700 shrink-0 focus:outline-none">
+          <select id="adm-sb-lang" onchange="setAdmLang(this.value)" aria-label="Sprache" class="compact-select bg-slate-50 border border-slate-200 rounded-md pl-2 py-1 text-[11px] font-semibold text-slate-700 shrink-0 focus:outline-none">
             <option value="de">DE</option><option value="en">EN</option><option value="tr">TR</option><option value="ar">AR</option>
           </select>
         </div>
@@ -206,20 +222,20 @@
 
     <div id="main-wrap" class="main-wrap min-h-[100dvh] flex flex-col">
       <header class="sticky top-0 z-[1020] bg-white/95 backdrop-blur-md border-b border-slate-200 safe-top">
-        <div class="h-14 px-3.5 sm:px-6 flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2.5 min-w-0">
+        <div class="h-14 px-2.5 sm:px-6 flex items-center justify-between gap-1.5 sm:gap-2">
+          <div class="flex items-center gap-2 min-w-0 shrink-0">
             <button type="button" onclick="toggleSidebar()" title="Menü" class="w-9 h-9 sm:w-8 sm:h-8 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 flex items-center justify-center text-slate-600 shrink-0 transition-colors"><span data-ic="menu"></span></button>
-            <h1 id="topbar-title" class="font-semibold text-sm text-slate-900 truncate hidden md:block tracking-tight">Kalender</h1>
+            <h1 id="topbar-title" class="font-semibold text-sm text-slate-900 truncate hidden lg:block tracking-tight max-w-[180px]">Kalender</h1>
           </div>
 
           <div class="flex items-center gap-1.5 min-w-0 flex-1 justify-center max-w-[360px]">
-            <div class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 min-w-0 max-w-full">
+            <div class="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-lg pl-2.5 pr-1 h-9 sm:h-8 min-w-0 w-full sm:w-auto sm:max-w-[230px]">
               <span id="chef-dot" class="w-2 h-2 rounded-full bg-slate-900 shrink-0"></span>
-              <select id="chef-switcher" onchange="selectChef(this.value)" class="bg-transparent text-xs font-medium text-slate-800 focus:outline-none pr-1 cursor-pointer truncate max-w-[120px] sm:max-w-[200px]"></select>
+              <select id="chef-switcher" onchange="selectChef(this.value)" class="compact-select bg-transparent text-xs font-medium text-slate-800 focus:outline-none cursor-pointer truncate w-full min-w-0"></select>
             </div>
             <div id="chef-scope-wrap" class="hidden md:flex items-center bg-slate-100 p-0.5 rounded-lg border border-slate-200 text-[11px] shrink-0">
-              <button type="button" id="btn-scope-mine" onclick="setChefScope(true)" class="px-2 py-1 rounded-md font-medium" data-at="myScope">Mein Bereich</button>
-              <button type="button" id="btn-scope-all" onclick="setChefScope(false)" class="px-2 py-1 rounded-md font-medium" data-at="allScope">Alle</button>
+              <button type="button" id="btn-scope-mine" onclick="setChefScope(true)" class="px-2 py-1 rounded-md font-medium whitespace-nowrap" data-at="myScope">Mein Bereich</button>
+              <button type="button" id="btn-scope-all" onclick="setChefScope(false)" class="px-2 py-1 rounded-md font-medium whitespace-nowrap" data-at="allScope">Alle</button>
             </div>
           </div>
 
@@ -235,16 +251,16 @@
                 <span data-ic="bell"></span>
                 <span id="bell-badge" class="hidden absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-rose-600 text-white text-[10px] font-semibold flex items-center justify-center tabular">0</span>
               </button>
-              <div id="bell-dropdown" class="hidden fixed sm:absolute left-2.5 right-2.5 sm:left-auto sm:right-0 top-[calc(58px+env(safe-area-inset-top))] sm:top-auto sm:mt-2 sm:w-80 bg-white border border-slate-200 rounded-xl shadow-xl z-[1120] overflow-hidden"></div>
             </div>
 
-            <button type="button" onclick="openOrderEditorModal(null)" class="inline-flex items-center justify-center gap-1.5 h-9 sm:h-8 px-3 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition-colors">
+            <button type="button" onclick="openOrderEditorModal(null)" class="inline-flex items-center justify-center gap-1.5 h-9 sm:h-8 w-9 sm:w-auto sm:px-3 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition-colors shrink-0">
               <span data-ic="plus"></span><span class="hidden sm:inline" data-at="newOrder">Auftrag</span>
             </button>
             <button id="btn-adm-logout" type="button" onclick="handleAdminLogout()" title="Abmelden" class="hidden md:inline-flex h-8 px-2.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-600 text-xs font-medium items-center gap-1.5"><span data-ic="logOut"></span><span data-at="logout">Abmelden</span></button>
           </div>
         </div>
       </header>
+      <div id="bell-dropdown" class="hidden fixed left-2.5 right-2.5 sm:left-auto sm:right-6 top-[calc(60px+env(safe-area-inset-top))] sm:w-80 bg-white border border-slate-200 rounded-xl shadow-2xl z-[1160] overflow-hidden"></div>
 
       <div id="adm-ios-banner" class="hidden bg-slate-900 text-slate-100 px-3.5 py-2.5 text-xs flex items-center justify-between gap-2 border-b border-slate-800">
         <div class="leading-snug min-w-0"><strong>iPhone-Push einrichten:</strong> Erst als App speichern.</div>
@@ -258,17 +274,17 @@
     </div>
 
     <nav class="md:hidden fixed bottom-0 left-0 right-0 z-[1020] bg-white/95 backdrop-blur-md border-t border-slate-200 grid grid-cols-5 safe-bottom">
-      <button type="button" onclick="goAdmin('calendar')" id="mb-calendar" class="relative py-2 min-h-[58px] flex flex-col items-center justify-center gap-1 text-[10px] font-medium"><span data-ic="calendar"></span><span data-at="mbStart">Start</span></button>
-      <button type="button" onclick="goAdmin('current')" id="mb-orders" class="relative py-2 min-h-[58px] flex flex-col items-center justify-center gap-1 text-[10px] font-medium"><span data-ic="briefcase"></span><span data-at="mbOrders">Aufträge</span></button>
-      <button type="button" onclick="goAdmin('spontan')" id="mb-spontan" class="relative py-2 min-h-[58px] flex flex-col items-center justify-center gap-1 text-[10px] font-medium"><span data-ic="zap"></span><span data-at="mbSpontan">Spontan</span><span id="mb-spontan-cnt" class="hidden absolute top-1.5 right-3 min-w-[16px] h-4 px-1 rounded-full bg-amber-600 text-white text-[9px] font-semibold flex items-center justify-center tabular">0</span></button>
-      <button type="button" onclick="goAdmin('employees')" id="mb-employees" class="relative py-2 min-h-[58px] flex flex-col items-center justify-center gap-1 text-[10px] font-medium"><span data-ic="users"></span><span data-at="mbTeam">Team</span><span id="mb-team-dot" class="hidden absolute top-2 right-4 w-2 h-2 rounded-full bg-rose-600"></span></button>
-      <button type="button" onclick="toggleSidebar()" id="mb-more" class="relative py-2 min-h-[58px] flex flex-col items-center justify-center gap-1 text-[10px] font-medium text-slate-400"><span data-ic="menu"></span><span data-at="mbMenu">Menü</span><span id="mb-more-dot" class="hidden absolute top-2 right-4 w-2 h-2 rounded-full bg-rose-600"></span></button>
+      <button type="button" onclick="goAdmin('calendar')" id="mb-calendar" class="py-2 min-h-[58px] flex flex-col items-center justify-center gap-1 text-[10px] font-medium"><span class="relative inline-flex items-center justify-center"><span data-ic="calendar"></span></span><span class="truncate max-w-full px-0.5" data-at="mbStart">Start</span></button>
+      <button type="button" onclick="goAdmin('current')" id="mb-orders" class="py-2 min-h-[58px] flex flex-col items-center justify-center gap-1 text-[10px] font-medium"><span class="relative inline-flex items-center justify-center"><span data-ic="briefcase"></span></span><span class="truncate max-w-full px-0.5" data-at="mbOrders">Aufträge</span></button>
+      <button type="button" onclick="goAdmin('spontan')" id="mb-spontan" class="py-2 min-h-[58px] flex flex-col items-center justify-center gap-1 text-[10px] font-medium"><span class="relative inline-flex items-center justify-center"><span data-ic="zap"></span><span id="mb-spontan-cnt" class="hidden absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-amber-600 text-white text-[9px] font-semibold flex items-center justify-center tabular">0</span></span><span class="truncate max-w-full px-0.5" data-at="mbSpontan">Spontan</span></button>
+      <button type="button" onclick="goAdmin('employees')" id="mb-employees" class="py-2 min-h-[58px] flex flex-col items-center justify-center gap-1 text-[10px] font-medium"><span class="relative inline-flex items-center justify-center"><span data-ic="users"></span><span id="mb-team-dot" class="hidden absolute -top-0.5 -right-1.5 w-2 h-2 rounded-full bg-rose-600 ring-2 ring-white"></span></span><span class="truncate max-w-full px-0.5" data-at="mbTeam">Team</span></button>
+      <button type="button" onclick="toggleSidebar()" id="mb-more" class="py-2 min-h-[58px] flex flex-col items-center justify-center gap-1 text-[10px] font-medium text-slate-400"><span class="relative inline-flex items-center justify-center"><span data-ic="menu"></span><span id="mb-more-dot" class="hidden absolute -top-0.5 -right-1.5 w-2 h-2 rounded-full bg-rose-600 ring-2 ring-white"></span></span><span class="truncate max-w-full px-0.5" data-at="mbMenu">Menü</span></button>
     </nav>
   </div>
 
   <div id="hover-preview" class="hidden fixed z-[1150] pointer-events-none w-72 bg-slate-900 text-white rounded-xl p-3.5 border border-slate-800 shadow-xl text-xs"></div>
   <div id="modal-root" class="hidden fixed inset-0 z-[1200] bg-slate-950/50 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-5 overflow-y-auto"></div>
-  <div id="toast-container" class="fixed bottom-20 md:bottom-5 right-3.5 left-3.5 sm:left-auto z-[1300] flex flex-col items-end gap-2 pointer-events-none"></div>
+  <div id="toast-container" class="fixed bottom-[calc(76px+env(safe-area-inset-bottom))] md:bottom-5 right-3.5 left-3.5 sm:left-auto z-[1300] flex flex-col items-end gap-2 pointer-events-none"></div>
 
   <script>
 
@@ -699,7 +715,18 @@
       return true;
     }
     async function dbUpsertTimesheet(t) {
-      const { error } = await sb.from('timesheets').upsert({ id: t.id, order_id: t.orderId || null, emp_id: t.empId || null, work_date: t.date, check_in: t.checkIn, check_out: t.checkOut, break_min: t.breakMin, hours: t.hours, status: t.status, note: t.note || '' });
+      const row = { id: t.id, order_id: t.orderId || null, emp_id: t.empId || null, work_date: t.date, check_in: t.checkIn, check_out: t.checkOut, break_min: t.breakMin, hours: t.hours, status: t.status, note: t.note || '' };
+      if (t.gpsDistanceM !== undefined) row.gps_distance_m = t.gpsDistanceM;
+      if (t.gpsStatus) row.gps_status = t.gpsStatus;
+      if (t.signatureData) row.signature_data = t.signatureData;
+      if (t.signedBy) row.signed_by = t.signedBy;
+      if (t.signedAt) row.signed_at = t.signedAt;
+      const { error } = await sb.from('timesheets').upsert(row);
+      if (error) { showToast('DB-Fehler: ' + error.message, 'danger'); return false; }
+      return true;
+    }
+    async function dbUpdateTimesheetStatus(id, status) {
+      const { error } = await sb.from('timesheets').update({ status }).eq('id', id);
       if (error) { showToast('DB-Fehler: ' + error.message, 'danger'); return false; }
       return true;
     }
@@ -728,16 +755,22 @@
         } finally { btn.disabled = false; btn.textContent = 'Als Admin anmelden'; }
       });
     }
+    function setAdmThemeColor(hex) {
+      const m = document.querySelector('meta[name="theme-color"]');
+      if (m) m.setAttribute('content', hex);
+    }
     async function handleAdminLogout() {
       if (IS_LIVE && sb) await sb.auth.signOut();
       closeModal(); closeMobileSidebar(); adminUser = null; document.body.classList.remove('app-logged-in', 'modal-open');
       document.getElementById('admin-shell').classList.add('hidden');
       document.getElementById('admin-auth-screen').classList.remove('hidden');
+      setAdmThemeColor('#020617');
     }
     function enterAdminShell() {
       document.body.classList.add('app-logged-in');
       document.getElementById('admin-auth-screen').classList.add('hidden');
       document.getElementById('admin-shell').classList.remove('hidden');
+      setAdmThemeColor('#FFFFFF');
       document.getElementById('btn-adm-logout').classList.toggle('hidden', !IS_LIVE);
       document.getElementById('btn-sb-logout').classList.toggle('hidden', !IS_LIVE);
       document.getElementById('btn-adm-refresh').classList.toggle('hidden', !IS_LIVE);
@@ -913,7 +946,7 @@
     function openModal(html, maxW = 'max-w-3xl') {
       hideHover(); clearTimeout(ui.hoverTimer); destroyMap('modal'); destroyMap('editor');
       const root = document.getElementById('modal-root');
-      root.innerHTML = `<div class="ios-scroll bg-white rounded-t-2xl sm:rounded-2xl w-full ${maxW} max-h-[92dvh] sm:max-h-[90dvh] overflow-y-auto shadow-2xl border border-slate-200 animate-modal safe-bottom my-auto">${html}</div>`;
+      root.innerHTML = `<div class="ios-scroll bg-white rounded-t-2xl sm:rounded-2xl w-full ${maxW} max-h-[92dvh] sm:max-h-[90dvh] overflow-y-auto shadow-2xl border border-slate-200 animate-modal safe-bottom sm:my-auto">${html}</div>`;
       root.classList.remove('hidden');
       document.body.classList.add('modal-open');
     }
@@ -962,16 +995,17 @@
     modalRootEl.addEventListener('pointerup', e => { if (modalMouseDownBg && e.target.id === 'modal-root') closeModal(); modalMouseDownBg = false; });
     document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal(); document.getElementById('bell-dropdown').classList.add('hidden'); } });
     document.addEventListener('click', e => {
-      const bw = document.getElementById('bell-wrap'); if (bw && !bw.contains(e.target)) document.getElementById('bell-dropdown').classList.add('hidden');
+      const bw = document.getElementById('bell-wrap'), bd = document.getElementById('bell-dropdown');
+      if (bw && bd && !bw.contains(e.target) && !bd.contains(e.target)) bd.classList.add('hidden');
       const aw = document.getElementById('oe-addr-wrap'), ad = document.getElementById('oe-addr-dd'); if (aw && ad && !aw.contains(e.target)) ad.classList.add('hidden');
     });
     window.addEventListener('scroll', hideHover, { passive: true });
-    window.addEventListener('resize', () => { if (window.innerWidth > 1024) closeMobileSidebar(); if (mapInstances.main) mapInstances.main.invalidateSize(); });
+    window.addEventListener('resize', () => { if (window.innerWidth >= 1024) closeMobileSidebar(); if (mapInstances.main) mapInstances.main.invalidateSize(); });
     window.addEventListener('orientationchange', () => setTimeout(() => { if (mapInstances.main) mapInstances.main.invalidateSize(); }, 250));
 
     function toggleSidebar() {
       const sbEl = document.getElementById('sidebar'), mw = document.getElementById('main-wrap'), bd = document.getElementById('sb-backdrop');
-      if (window.innerWidth <= 1024) {
+      if (window.innerWidth < 1024) {
         const isOpen = sbEl.classList.toggle('mobile-open');
         bd.classList.toggle('hidden', !isOpen);
         document.body.classList.toggle('modal-open', isOpen);
@@ -1155,15 +1189,15 @@
         <div id="cal-kpis" class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4 mb-4 sm:mb-5"></div>
 
         <div class="flex flex-wrap items-center gap-2 mb-3.5">
-          <div class="relative flex-1 sm:flex-none sm:w-52 min-w-[150px]">
+          <div class="relative w-full sm:w-52">
             <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">${ic('search','w-3.5 h-3.5')}</span>
             <input type="text" value="${esc(f.q)}" oninput="ui.filters.cal.q=this.value; updateCalendarContent()" placeholder="${esc(at('searchPh'))}" class="field-input pl-8 pr-3 py-2 sm:py-1.5 text-xs" />
           </div>
-          <div class="inline-flex bg-white border border-slate-200 rounded-lg p-0.5 text-xs">
-            ${[['alle',at('pillAll')],['laufend',at('pillRunning')],['unterbesetzt',at('pillOpen')]].map(([k,l]) => `<button type="button" onclick="ui.filters.cal.pill='${k}'; renderApp()" class="px-2.5 py-1.5 sm:py-1 rounded-md font-medium ${f.pill===k?'bg-slate-900 text-white':'text-slate-600 hover:text-slate-900'}">${l}</button>`).join('')}
+          <div class="inline-flex bg-white border border-slate-200 rounded-lg p-0.5 text-xs max-w-full overflow-x-auto no-scrollbar">
+            ${[['alle',at('pillAll')],['laufend',at('pillRunning')],['unterbesetzt',at('pillOpen')]].map(([k,l]) => `<button type="button" onclick="ui.filters.cal.pill='${k}'; renderApp()" class="px-2.5 py-1.5 sm:py-1 rounded-md font-medium whitespace-nowrap ${f.pill===k?'bg-slate-900 text-white':'text-slate-600 hover:text-slate-900'}">${l}</button>`).join('')}
           </div>
-          <button type="button" onclick="toggleFilterPanel('cal')" class="px-3 py-2 sm:py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 inline-flex items-center gap-1.5">${ic('filter','w-3.5 h-3.5 text-slate-400')}<span>${esc(at('filterBtn'))}</span>${activeExtra ? `<span class="px-1.5 rounded-full bg-slate-900 text-white text-[10px] tabular">${activeExtra}</span>` : ''}</button>
-          <div class="ml-auto flex flex-wrap items-center gap-2 text-xs text-slate-500">
+          <button type="button" onclick="toggleFilterPanel('cal')" class="px-3 py-2 sm:py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 inline-flex items-center gap-1.5 shrink-0">${ic('filter','w-3.5 h-3.5 text-slate-400')}<span>${esc(at('filterBtn'))}</span>${activeExtra ? `<span class="px-1.5 rounded-full bg-slate-900 text-white text-[10px] tabular">${activeExtra}</span>` : ''}</button>
+          <div class="w-full sm:w-auto sm:ml-auto flex flex-wrap items-center justify-between sm:justify-end gap-2 text-xs text-slate-500">
             <div class="inline-flex bg-white border border-slate-200 rounded-lg p-0.5">
               <button type="button" onclick="ui.calView='month'; renderApp()" class="px-2.5 py-1.5 sm:py-1 rounded-md font-medium ${ui.calView==='month'?'bg-slate-900 text-white':'text-slate-600'}">${esc(at('viewMonth'))}</button>
               <button type="button" onclick="ui.calView='agenda'; renderApp()" class="px-2.5 py-1.5 sm:py-1 rounded-md font-medium ${ui.calView==='agenda'?'bg-slate-900 text-white':'text-slate-600'}">${esc(at('viewAgenda'))}</button>
@@ -1259,7 +1293,7 @@
         const monthStart = `${y}-${String(m+1).padStart(2,'0')}-01`, monthEnd = `${y}-${String(m+1).padStart(2,'0')}-${String(days).padStart(2,'0')}`;
         const inMonth = orders.filter(o => o.startDate <= monthEnd && o.endDate >= monthStart).sort(sortSpontanFirst);
         agendaEl.innerHTML = inMonth.length === 0
-          ? `<div class="p-10 text-center text-xs text-slate-400 space-y-3"><div>Keine Aufträge im ${MONTH_NAMES[m]} ${y}.</div><button type="button" onclick="openOrderEditorModal(null, '${monthStart}')" class="px-4 py-2 rounded-xl bg-slate-900 text-white font-medium">+ Auftrag anlegen</button></div>`
+          ? `<div class="p-10 text-center text-xs text-slate-400 space-y-3"><div>Keine Aufträge im ${esc(atMonth(m))} ${y}.</div><button type="button" onclick="openOrderEditorModal(null, '${monthStart}')" class="px-4 py-2 rounded-xl bg-slate-900 text-white font-medium">+ Auftrag anlegen</button></div>`
           : inMonth.map(o => {
               const fin = calcFinance(o), st = getOrderStatusBadge(o);
               return `<div onclick="openOrderDetailModal('${esc(o.id)}')" class="p-4 hover:bg-slate-50 cursor-pointer flex items-start justify-between gap-3 ${o.isSpontan?'border-s-4 border-s-amber-500':''}">
@@ -1349,7 +1383,7 @@
             <table class="w-full text-left text-xs min-w-[820px]">
               <thead class="bg-slate-50 border-b border-slate-200 text-[11px] text-slate-500 font-semibold">
                 <tr>
-                  <th class="px-4 py-3 w-52 uppercase tracking-wider">Mitarbeiter</th>
+                  <th class="sticky-col bg-slate-50 border-r border-slate-200 px-3.5 sm:px-4 py-3 w-40 sm:w-52 uppercase tracking-wider">Mitarbeiter</th>
                   ${days.map(d => `<th class="px-2.5 py-3 text-center tabular ${d.iso===todayIso()?'bg-slate-100 text-slate-900 font-bold':''}">${d.label}</th>`).join('')}
                 </tr>
               </thead>
@@ -1357,8 +1391,8 @@
                 ${emps.map(e => {
                   const score = calcReliabilityScore(e);
                   return `<tr>
-                    <td class="px-4 py-3 align-top">
-                      <div class="font-semibold text-slate-900">${esc(getEmpName(e))}</div>
+                    <td class="sticky-col bg-white border-r border-slate-200 px-3.5 sm:px-4 py-3 align-top">
+                      <div class="font-semibold text-slate-900 truncate max-w-[140px] sm:max-w-[190px]">${esc(getEmpName(e))}</div>
                       <div class="text-[11px] text-slate-500 mt-0.5 tabular">Score ${score}% · ${e.status==='Gesperrt'?'<span class="text-rose-600 font-semibold">Gesperrt</span>':esc(getChef(e.ownerChefId).name)}</div>
                     </td>
                     ${days.map(d => {
@@ -1520,11 +1554,11 @@
             <button type="button" onclick="goAdmin('current')" class="px-3 py-1.5 rounded-md font-medium ${type==='current'?'bg-slate-900 text-white':'text-slate-600'}">Aktuell</button>
             <button type="button" onclick="goAdmin('upcoming')" class="px-3 py-1.5 rounded-md font-medium ${type==='upcoming'?'bg-slate-900 text-white':'text-slate-600'}">Zukünftig</button>
           </div>
-          <div class="relative flex-1 sm:flex-none sm:w-56 min-w-[160px]">
+          <div class="relative w-full sm:w-56">
             <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">${ic('search','w-3.5 h-3.5')}</span>
             <input type="text" value="${esc(f.q)}" oninput="ui.filters.orders.q=this.value; updateOrdersGrid('${type}')" placeholder="Auftrag oder Ort suchen..." class="field-input pl-8 pr-3 py-2 sm:py-1.5 text-xs" />
           </div>
-          <div class="inline-flex bg-white border border-slate-200 rounded-lg p-0.5 text-xs">
+          <div class="inline-flex bg-white border border-slate-200 rounded-lg p-0.5 text-xs max-w-full overflow-x-auto no-scrollbar">
             ${[['alle','Alle'],['offen','Plätze frei'],['voll','Voll']].map(([k,l])=>`<button type="button" onclick="ui.filters.orders.pill='${k}'; renderApp()" class="px-2.5 py-1.5 sm:py-1 rounded-md font-medium ${f.pill===k?'bg-slate-900 text-white':'text-slate-600'}">${l}</button>`).join('')}
           </div>
           <button type="button" onclick="toggleFilterPanel('orders')" class="px-3 py-2 sm:py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-medium inline-flex items-center gap-1.5">${ic('filter','w-3.5 h-3.5 text-slate-400')}<span>${esc(at('filterBtn'))}</span>${activeExtra?`<span class="px-1.5 rounded-full bg-slate-900 text-white text-[10px] tabular">${activeExtra}</span>`:''}</button>
@@ -1547,11 +1581,11 @@
       const routes = buildRouteUrls(o);
       return `
         <div class="surface-card rounded-2xl p-4 sm:p-5 flex flex-col gap-3 transition-shadow hover:shadow-md ${o.isSpontan?'border-s-[3px] border-s-amber-500':''}">
-          <div class="flex items-start justify-between gap-2">
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
             <div class="min-w-0">
               <div class="flex items-center gap-2 flex-wrap">
                 <span class="w-2 h-2 rounded-full shrink-0" style="background:${o.isSpontan?'#D97706':esc(o.color)};"></span>
-                <h3 class="font-semibold text-[15px] text-slate-900 tracking-tight">${esc(o.title)}</h3>
+                <h3 class="font-semibold text-[15px] text-slate-900 tracking-tight break-words">${esc(o.title)}</h3>
                 ${o.isSpontan?`<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-semibold uppercase">${ic('zap','w-3 h-3')}Spontan${o.spontanBonus>0?' +' + eur(o.spontanBonus) + '/h':''}</span>`:''}
               </div>
               <div class="text-[11px] text-slate-500 mt-1 flex items-center gap-2 flex-wrap tabular">
@@ -1560,24 +1594,24 @@
                 <span>${phCnt} Foto(s)${(o.waitlistIds||[]).length>0?` · ${o.waitlistIds.length} WL`:''}</span>
               </div>
             </div>
-            <div class="flex items-center gap-1.5 shrink-0 flex-wrap justify-end">${chefBadge(o.chefId)}<span class="px-2 py-0.5 rounded-full text-[11px] font-medium border ${st.cls}">${st.text}</span></div>
+            <div class="flex items-center gap-1.5 shrink-0 flex-wrap sm:justify-end">${chefBadge(o.chefId)}<span class="px-2 py-0.5 rounded-full text-[11px] font-medium border ${st.cls}">${st.text}</span></div>
           </div>
 
-          <div class="p-3 rounded-xl bg-slate-50/90 border border-slate-200/80 text-xs space-y-2">
-            <div class="flex items-start justify-between gap-2">
-              <div class="flex items-start gap-2 min-w-0">
+          <div class="p-3 rounded-xl bg-slate-50/90 border border-slate-200/80 text-xs space-y-2.5">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+              <div class="flex items-start gap-2 min-w-0 flex-1">
                 <span class="text-slate-500 mt-0.5 shrink-0">${ic('mapPin','w-3.5 h-3.5')}</span>
-                <div class="min-w-0">
+                <div class="min-w-0 flex-1">
                   <div class="font-medium text-slate-900 leading-snug break-words">${esc(o.address || 'Keine Adresse hinterlegt')}</div>
-                  ${o.meetingPoint ? `<div class="text-[11px] text-slate-600 mt-0.5"><strong class="text-slate-800">Treffpunkt:</strong> ${esc(o.meetingPoint)}</div>` : ''}
+                  ${o.meetingPoint ? `<div class="text-[11px] text-slate-600 mt-0.5 break-words"><strong class="text-slate-800">Treffpunkt:</strong> ${esc(o.meetingPoint)}</div>` : ''}
                 </div>
               </div>
               ${(o.address || routes.hasCoords) ? `
-                <div class="flex items-center gap-1 shrink-0">
-                  <button type="button" onclick="openOrderDetailModal('${esc(o.id)}','map')" class="px-2 py-1 rounded-md bg-slate-900 text-white text-[11px] font-medium inline-flex items-center gap-1">${ic('map','w-3 h-3')}<span>Karte</span></button>
-                  <a href="${routes.apple}" target="_blank" rel="noopener" class="px-2 py-1 rounded-md border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-[11px] font-medium">Apple</a>
-                  <a href="${routes.google}" target="_blank" rel="noopener" class="px-2 py-1 rounded-md border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-[11px] font-medium">Maps</a>
-                  ${o.address ? `<button type="button" data-copy="${esc(o.address + (o.meetingPoint ? ' (' + o.meetingPoint + ')' : ''))}" onclick="copyText(this.dataset.copy)" title="Kopieren" class="w-7 h-7 rounded-md border border-slate-200 bg-white hover:bg-slate-100 text-slate-500 inline-flex items-center justify-center">${ic('clipboard','w-3 h-3')}</button>` : ''}
+                <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                  <button type="button" onclick="openOrderDetailModal('${esc(o.id)}','map')" class="px-2.5 py-1.5 sm:py-1 rounded-md bg-slate-900 text-white text-[11px] font-medium inline-flex items-center gap-1">${ic('map','w-3 h-3')}<span>Karte</span></button>
+                  <a href="${routes.apple}" target="_blank" rel="noopener" class="px-2.5 py-1.5 sm:py-1 rounded-md border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-[11px] font-medium">Apple</a>
+                  <a href="${routes.google}" target="_blank" rel="noopener" class="px-2.5 py-1.5 sm:py-1 rounded-md border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-[11px] font-medium">Maps</a>
+                  ${o.address ? `<button type="button" data-copy="${esc(o.address + (o.meetingPoint ? ' (' + o.meetingPoint + ')' : ''))}" onclick="copyText(this.dataset.copy)" title="Kopieren" class="w-8 h-7 sm:w-7 rounded-md border border-slate-200 bg-white hover:bg-slate-100 text-slate-500 inline-flex items-center justify-center">${ic('clipboard','w-3 h-3')}</button>` : ''}
                 </div>` : ''}
             </div>
             <div class="pt-2 border-t border-slate-200/70 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-600 tabular">
@@ -1769,12 +1803,12 @@
       const f = ui.filters.emp, activeExtra = [f.chef, f.skill, f.minGerman, f.nat].filter(Boolean).length;
       root.innerHTML = `
         <div class="flex flex-wrap items-center gap-2 mb-4">
-          <div class="relative flex-1 sm:flex-none sm:w-52 min-w-[150px]">
+          <div class="relative w-full sm:w-52">
             <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">${ic('search','w-3.5 h-3.5')}</span>
             <input type="text" value="${esc(f.q)}" oninput="ui.filters.emp.q=this.value; updateEmpTable()" placeholder="Name, Ortschaft, Herkunft..." class="field-input pl-8 pr-3 py-2 sm:py-1.5 text-xs" />
           </div>
-          <div class="inline-flex bg-white border border-slate-200 rounded-lg p-0.5 text-xs">
-            ${[['alle','Alle'],['aktiv','Aktiv'],['gesperrt','Gesperrt'],['freigegeben','Pool-Sharing']].map(([k,l])=>`<button type="button" onclick="ui.filters.emp.pill='${k}'; renderApp()" class="px-2.5 py-1.5 sm:py-1 rounded-md font-medium ${f.pill===k?'bg-slate-900 text-white':'text-slate-600'}">${l}</button>`).join('')}
+          <div class="inline-flex bg-white border border-slate-200 rounded-lg p-0.5 text-xs max-w-full overflow-x-auto no-scrollbar">
+            ${[['alle','Alle'],['aktiv','Aktiv'],['gesperrt','Gesperrt'],['freigegeben','Pool-Sharing']].map(([k,l])=>`<button type="button" onclick="ui.filters.emp.pill='${k}'; renderApp()" class="px-2.5 py-1.5 sm:py-1 rounded-md font-medium whitespace-nowrap ${f.pill===k?'bg-slate-900 text-white':'text-slate-600'}">${l}</button>`).join('')}
           </div>
           <button type="button" onclick="toggleFilterPanel('emp')" class="px-3 py-2 sm:py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-medium inline-flex items-center gap-1.5">${ic('filter','w-3.5 h-3.5 text-slate-400')}<span>${esc(at('filterBtn'))}</span>${activeExtra?`<span class="px-1.5 rounded-full bg-slate-900 text-white text-[10px] tabular">${activeExtra}</span>`:''}</button>
           <button type="button" onclick="openEmpEditorModal(null)" class="ml-auto px-3.5 py-2 sm:py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium inline-flex items-center gap-1.5">${ic('plus','w-3.5 h-3.5')}<span>${esc(at('addEmp'))}</span></button>
@@ -1972,8 +2006,8 @@
                     ['all', at('msgModeAll'), `${activeWithApp.length} aktiv`],
                     ['chef', at('msgModeChef'), 'Nach Bereich'],
                     ['selected', at('msgModeSel'), `${m.selectedIds.length} gewählt`]
-                  ].map(([k, lbl, sub]) => `
-                    <button type="button" onclick="ui.msg.mode='${k}'; renderApp()" class="p-2.5 rounded-xl border text-left transition-colors ${m.mode===k?'bg-slate-900 text-white border-slate-900':'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'}">
+                  ].map(([k, lbl, sub], idx) => `
+                    <button type="button" onclick="ui.msg.mode='${k}'; renderApp()" class="${idx===4?'col-span-2 sm:col-span-1':''} p-2.5 rounded-xl border text-left transition-colors ${m.mode===k?'bg-slate-900 text-white border-slate-900':'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'}">
                       <div class="font-semibold text-xs truncate">${lbl}</div>
                       <div class="text-[10px] mt-0.5 truncate ${m.mode===k?'text-slate-300':'text-slate-400'}">${sub}</div>
                     </button>`).join('')}
@@ -2134,7 +2168,11 @@
     function toggleMsgEmp(empId) {
       const i = ui.msg.selectedIds.indexOf(empId);
       if (i > -1) ui.msg.selectedIds.splice(i, 1); else ui.msg.selectedIds.push(empId);
-      renderApp();
+      const t = resolveMessageTargets();
+      const btn = document.getElementById('btn-msg-send');
+      if (btn) btn.innerHTML = ic('send','w-3.5 h-3.5') + `<span>An ${t.emps.length} MA senden</span>`;
+      const selSub = document.querySelector('button[onclick*="ui.msg.mode=\'selected\'"] .text-\[10px\]');
+      if (selSub) selSub.textContent = `${ui.msg.selectedIds.length} gewählt`;
     }
     function selectAllMsgEmps() {
       ui.msg.selectedIds = state.employees.filter(e => isChefScoped(e.ownerChefId) && e.status === 'Aktiv' && e.userId).map(e => e.id);
@@ -2199,9 +2237,9 @@
       root.innerHTML = `
         <div class="space-y-5">
           <div class="flex flex-wrap items-center gap-2">
-            <div class="relative w-56"><span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">${ic('search','w-3.5 h-3.5')}</span><input type="text" value="${esc(f.q)}" oninput="ui.filters.docs.q=this.value; updateDocsGrid()" placeholder="Mitarbeiter oder Dokument..." class="field-input pl-8 pr-3 py-2 sm:py-1.5 text-xs" /></div>
-            <div class="inline-flex bg-white border border-slate-200 rounded-lg p-0.5 text-xs overflow-x-auto">
-              ${['Eingereicht','Geprüft','Abgelehnt','Alle'].map(st => `<button type="button" onclick="ui.filters.docs.pill='${st}'; renderApp()" class="px-3 py-1.5 sm:py-1 rounded-md font-medium tabular ${f.pill===st?'bg-slate-900 text-white':'text-slate-600'}">${st} (${st==='Alle'?allItems.length:allItems.filter(x=>x.doc.status===st).length})</button>`).join('')}
+            <div class="relative w-full sm:w-56"><span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">${ic('search','w-3.5 h-3.5')}</span><input type="text" value="${esc(f.q)}" oninput="ui.filters.docs.q=this.value; updateDocsGrid()" placeholder="Mitarbeiter oder Dokument..." class="field-input pl-8 pr-3 py-2 sm:py-1.5 text-xs" /></div>
+            <div class="inline-flex bg-white border border-slate-200 rounded-lg p-0.5 text-xs max-w-full overflow-x-auto no-scrollbar">
+              ${['Eingereicht','Geprüft','Abgelehnt','Alle'].map(st => `<button type="button" onclick="ui.filters.docs.pill='${st}'; renderApp()" class="px-3 py-1.5 sm:py-1 rounded-md font-medium whitespace-nowrap tabular ${f.pill===st?'bg-slate-900 text-white':'text-slate-600'}">${st} (${st==='Alle'?allItems.length:allItems.filter(x=>x.doc.status===st).length})</button>`).join('')}
             </div>
           </div>
 
@@ -2662,7 +2700,9 @@
     // =========================================================================
     // 7. ORDER DETAIL MODAL & EDITORS (ZERO EMOJIS, MINIMALIST SVG ICONS)
     // =========================================================================
+    let detailModalReqId = 0;
     async function openOrderDetailModal(orderId, tab = 'overview') {
+      const myReq = ++detailModalReqId;
       const o = getOrder(orderId); if (!o) return;
       const fin = calcFinance(o), st = getOrderStatusBadge(o);
       const candidates = state.employees.filter(e => !o.assignedIds.includes(e.id) && e.status === 'Aktiv' && empMatchesOrder(e, o).ok && (o.isSpontan || e.ownerChefId === o.chefId || e.sharedPool));
@@ -2672,29 +2712,32 @@
       let funkLogs = [];
       if (tab === 'funk') {
         const { data, error: logErr } = await sb.from('order_logs').select('*').eq('order_id', o.id).order('created_at', { ascending: false }).limit(50);
+        if (myReq !== detailModalReqId) return;
         if (logErr) showToast('Wachbuch konnte nicht geladen werden: ' + logErr.message, 'danger');
         funkLogs = data || [];
       }
 
       openModal(`
-        <div class="sticky top-0 z-10 bg-white px-4 sm:px-6 py-3.5 sm:py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-start justify-between gap-2.5">
-          <div class="flex items-start gap-2.5 min-w-0">
-            <span class="w-2.5 h-2.5 rounded-full mt-1.5 shrink-0" style="background:${o.isSpontan?'#D97706':esc(o.color)};"></span>
-            <div class="min-w-0">
-              <div class="flex items-center gap-1.5 flex-wrap">
-                <h2 class="font-semibold text-sm sm:text-base text-slate-900 truncate tracking-tight">${esc(o.title)}</h2>
-                ${o.isSpontan?`<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-semibold uppercase">${ic('zap','w-3 h-3')}Spontan</span>`:''}
-                ${chefBadge(o.chefId)}
-                <span class="px-2 py-0.5 rounded-full text-[11px] font-medium border ${st.cls}">${st.text}</span>
+        <div class="sticky top-0 z-20 bg-white px-4 sm:px-6 py-3.5 sm:py-4 border-b border-slate-200 space-y-2.5">
+          <div class="flex items-start justify-between gap-2.5">
+            <div class="flex items-start gap-2.5 min-w-0 flex-1">
+              <span class="w-2.5 h-2.5 rounded-full mt-1.5 shrink-0" style="background:${o.isSpontan?'#D97706':esc(o.color)};"></span>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <h2 class="font-semibold text-sm sm:text-base text-slate-900 break-words tracking-tight">${esc(o.title)}</h2>
+                  ${o.isSpontan?`<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-semibold uppercase">${ic('zap','w-3 h-3')}Spontan</span>`:''}
+                  ${chefBadge(o.chefId)}
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-medium border ${st.cls}">${st.text}</span>
+                </div>
+                <div class="text-xs text-slate-500 mt-0.5 tabular">${esc(getClient(o.clientId).name)} · ${fmtDate(o.startDate)} – ${fmtDate(o.endDate)} (${esc(o.startTime)}–${esc(o.endTime)})</div>
               </div>
-              <div class="text-xs text-slate-500 mt-0.5 tabular">${esc(getClient(o.clientId).name)} · ${fmtDate(o.startDate)} – ${fmtDate(o.endDate)} (${esc(o.startTime)}–${esc(o.endTime)})</div>
             </div>
+            <button type="button" onclick="closeModal()" class="w-8 h-8 rounded-lg border border-slate-200 flex items-center justify-center text-slate-500 hover:bg-slate-50 shrink-0">${ic('x','w-4 h-4')}</button>
           </div>
-          <div class="flex items-center gap-1.5 shrink-0">
+          <div class="flex flex-wrap items-center gap-1.5">
             <button type="button" onclick="openOrderEditorModal('${esc(o.id)}')" class="px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-medium text-slate-700">${esc(at('editBtn'))}</button>
-            <button type="button" onclick="duplicateOrder('${esc(o.id)}')" class="hidden sm:inline-flex px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-medium text-slate-700">Duplizieren</button>
+            <button type="button" onclick="duplicateOrder('${esc(o.id)}')" class="px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-medium text-slate-700">Duplizieren</button>
             <button type="button" onclick="confirmDeleteOrder('${esc(o.id)}')" class="px-2.5 py-1.5 rounded-lg border border-rose-200 hover:bg-rose-50 text-rose-600 text-xs font-medium">Löschen</button>
-            <button type="button" onclick="closeModal()" class="w-8 h-8 rounded-lg border border-slate-200 flex items-center justify-center text-slate-500 hover:bg-slate-50">${ic('x','w-4 h-4')}</button>
           </div>
         </div>
         <div class="px-4 sm:px-6 border-b border-slate-200 flex gap-5 text-xs overflow-x-auto">
@@ -2812,7 +2855,7 @@
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 ${photoEntries.map(([eid, ph]) => `
                   <div class="border border-slate-200 rounded-xl overflow-hidden bg-white">
-                    <img src="${ph.data_url}" data-title="Einsatzfoto – ${esc(getEmpName(getEmp(eid)))}" onclick="openPhotoPreviewModal(this.dataset.title, this.src)" class="w-full h-48 object-cover cursor-zoom-in bg-slate-100" />
+                    ${String(ph.data_url || '').startsWith('data:image/') ? `<img src="${ph.data_url}" data-title="Einsatzfoto – ${esc(getEmpName(getEmp(eid)))}" onclick="openPhotoPreviewModal(this.dataset.title, this.src)" class="w-full h-48 object-cover cursor-zoom-in bg-slate-100" />` : '<div class="w-full h-32 bg-slate-100 flex items-center justify-center text-slate-400">Ungültiges Bildformat</div>'}
                     <div class="p-3 space-y-1 tabular">
                       <div class="flex justify-between items-center"><strong class="text-slate-900">${esc(getEmpName(getEmp(eid)))}</strong><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold border ${ph.gps_ok?'bg-emerald-50 text-emerald-700 border-emerald-200':'bg-amber-50 text-amber-800 border-amber-200'}">${ph.distance_m!=null ? `GPS: ${ph.distance_m} m` : 'Ohne GPS'}</span></div>
                       <div class="text-[11px] text-slate-400">Gesendet: ${fmtDateTime(ph.uploaded_at)}</div>
@@ -3013,10 +3056,10 @@
               <div><label class="block text-slate-600 font-medium mb-1">Status</label><select onchange="ordEd.status=this.value" class="field-input px-3 py-2">${['Offen','Laufend','Abgeschlossen','Storniert'].map(s=>`<option value="${s}" ${o.status===s?'selected':''}>${s}</option>`).join('')}</select></div>
               <div><label class="block text-slate-600 font-medium mb-1">Startdatum</label><input type="date" value="${o.startDate}" onchange="ordEd.startDate=this.value; if(ordEd.endDate<this.value){ordEd.endDate=this.value;document.getElementById('oe-end').value=this.value;}" class="field-input px-3 py-2" /></div>
               <div><label class="block text-slate-600 font-medium mb-1">Enddatum</label><input id="oe-end" type="date" value="${o.endDate}" onchange="ordEd.endDate=this.value" class="field-input px-3 py-2" /></div>
-              <div class="grid grid-cols-3 gap-2">
-                <div><label class="block text-slate-600 font-medium mb-1">Start</label><input type="time" value="${o.startTime}" onchange="ordEd.startTime=this.value" class="field-input px-2 py-2" /></div>
-                <div><label class="block text-slate-600 font-medium mb-1">Ende</label><input type="time" value="${o.endTime}" onchange="ordEd.endTime=this.value" class="field-input px-2 py-2" /></div>
-                <div><label class="block text-slate-600 font-medium mb-1">Pause (m)</label><input type="number" min="0" value="${o.breakMin}" oninput="ordEd.breakMin=Math.max(0,Number(this.value)||0)" class="field-input px-2 py-2" /></div>
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                <div><label class="block text-slate-600 font-medium mb-1">Start</label><input type="time" value="${o.startTime}" onchange="ordEd.startTime=this.value" class="field-input px-2.5 py-2" /></div>
+                <div><label class="block text-slate-600 font-medium mb-1">Ende</label><input type="time" value="${o.endTime}" onchange="ordEd.endTime=this.value" class="field-input px-2.5 py-2" /></div>
+                <div class="col-span-2 sm:col-span-1"><label class="block text-slate-600 font-medium mb-1">Pause (Min.)</label><input type="number" min="0" value="${o.breakMin}" oninput="ordEd.breakMin=Math.max(0,Number(this.value)||0)" class="field-input px-2.5 py-2" /></div>
               </div>
               <div class="grid grid-cols-2 gap-2">
                 <div><label class="block text-slate-600 font-medium mb-1">Benötigte MA</label><input type="number" min="1" value="${o.neededWorkers}" oninput="ordEd.neededWorkers=Math.max(1,Number(this.value)||1)" class="field-input px-3 py-2" /></div>
@@ -3207,11 +3250,11 @@
             </div>
           ` : empEdTab==='avail' ? `
             <div class="space-y-3">
-              <div class="flex flex-wrap gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200">
-                <input id="ee-av-d" type="date" value="${todayIso()}" class="field-input w-auto px-2.5 py-1.5" />
-                <select id="ee-av-s" class="field-input w-auto px-2.5 py-1.5"><option value="kann">Verfügbar</option><option value="spontan">Spontan</option><option value="nicht">Nicht frei</option></select>
-                <select id="ee-av-sl" class="field-input w-auto px-2.5 py-1.5"><option>Ganztags</option><option>Früh</option><option>Spät</option><option>Nacht</option></select>
-                <button type="button" onclick="addEmpEdAvail()" class="px-3.5 py-1.5 rounded-lg bg-slate-900 text-white font-medium">Hinzufügen</button>
+              <div class="grid grid-cols-2 sm:flex sm:flex-wrap gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <input id="ee-av-d" type="date" value="${todayIso()}" class="field-input col-span-2 sm:col-span-1 sm:w-auto px-2.5 py-1.5" />
+                <select id="ee-av-s" class="field-input sm:w-auto px-2.5 py-1.5"><option value="kann">Verfügbar</option><option value="spontan">Spontan</option><option value="nicht">Nicht frei</option></select>
+                <select id="ee-av-sl" class="field-input sm:w-auto px-2.5 py-1.5"><option>Ganztags</option><option>Früh</option><option>Spät</option><option>Nacht</option></select>
+                <button type="button" onclick="addEmpEdAvail()" class="col-span-2 sm:col-span-1 px-3.5 py-2 sm:py-1.5 rounded-lg bg-slate-900 text-white font-medium">Hinzufügen</button>
               </div>
               <div class="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden max-h-56 overflow-y-auto">${availKeys.length===0 ? '<div class="p-4 text-slate-400 text-center">Keine Verfügbarkeiten.</div>' : availKeys.map(k => { const a = e.availability[k]; const dot = a.status==='kann'?'bg-emerald-500':a.status==='spontan'?'bg-amber-500':'bg-rose-500'; return `<div class="px-3.5 py-2.5 flex justify-between items-center bg-white tabular"><span class="inline-flex items-center gap-2"><strong class="text-slate-900">${fmtDate(k)}</strong><span class="w-2 h-2 rounded-full ${dot}"></span><span>${a.status==='kann'?'Verfügbar':a.status==='spontan'?'Spontan':'Nicht frei'} (${esc(a.slot||'Ganztags')})</span></span><button type="button" onclick="removeEmpEdAvail('${esc(k)}')" class="text-rose-600 px-2 py-1 hover:underline">Entfernen</button></div>`; }).join('')}</div>
             </div>
@@ -3250,7 +3293,16 @@
       openConfirmModal('Mitarbeiter löschen?', 'Der Mitarbeiter wird aus allen Aufträgen entfernt und gelöscht.', async () => {
         await withLock(async () => {
           const touched = [];
-          state.orders.forEach(o => { if ((o.assignedIds||[]).includes(id) || (o.sickIds||[]).includes(id)) { const copy = JSON.parse(JSON.stringify(o)); copy.assignedIds = (copy.assignedIds||[]).filter(x => x !== id); copy.sickIds = (copy.sickIds||[]).filter(x => x !== id); touched.push({ orig: o, copy }); } });
+          state.orders.forEach(o => {
+            if ((o.assignedIds||[]).includes(id) || (o.sickIds||[]).includes(id) || (o.waitlistIds||[]).includes(id) || (o.checkinPhotos && o.checkinPhotos[id])) {
+              const copy = JSON.parse(JSON.stringify(o));
+              copy.assignedIds = (copy.assignedIds||[]).filter(x => x !== id);
+              copy.sickIds = (copy.sickIds||[]).filter(x => x !== id);
+              copy.waitlistIds = (copy.waitlistIds||[]).filter(x => x !== id);
+              if (copy.checkinPhotos) delete copy.checkinPhotos[id];
+              touched.push({ orig: o, copy });
+            }
+          });
           await Promise.all(touched.map(x => dbUpsertOrder(x.copy)));
           const { error } = await sb.from('employees').delete().eq('id', id);
           if (error) { showToast('DB-Fehler: ' + error.message, 'danger'); return; }
@@ -3355,8 +3407,7 @@
       openConfirmModal('Alle Zeiten freigeben?', `${pending.length} ausstehende Stempelzeiten werden gleichzeitig auf „Freigegeben“ gesetzt.`, async () => {
         await withLock(async () => {
           for (const t of pending) {
-            const copy = { ...t, status: 'Freigegeben' };
-            if (await dbUpsertTimesheet(copy)) t.status = 'Freigegeben';
+            if (await dbUpdateTimesheetStatus(t.id, 'Freigegeben')) t.status = 'Freigegeben';
           }
           closeModal(); renderApp(); showToast(`${pending.length} Zeiteinträge freigegeben.`);
         });
@@ -3366,8 +3417,7 @@
     async function setTsStatus(id, st) {
       await withLock(async () => {
         const t = state.timesheets.find(x => x.id === id); if (!t) return;
-        const copy = { ...t, status: st };
-        if (!await dbUpsertTimesheet(copy)) return;
+        if (!await dbUpdateTimesheetStatus(t.id, st)) return;
         t.status = st; renderApp(); showToast(`Status: ${st}`);
       });
     }
@@ -3397,7 +3447,8 @@
       await withLock(async () => {
         const empId = document.getElementById('ts-emp').value; if (!empId) { showToast('Bitte Mitarbeiter auswählen', 'danger'); return; }
         const ci = document.getElementById('ts-in').value, co = document.getElementById('ts-out').value, brk = Math.max(0, Number(document.getElementById('ts-brk').value) || 0);
-        const p = { id: id || 'ts-' + Date.now(), empId, orderId: document.getElementById('ts-ord').value, date: document.getElementById('ts-d').value, checkIn: ci, checkOut: co, breakMin: brk, hours: calcNetHours(ci, co, brk), status: document.getElementById('ts-st').value, note: document.getElementById('ts-note').value.trim(), gpsStatus: 'unbekannt', signatureData: '', signedBy: '' };
+        const prev = id ? state.timesheets.find(x => x.id === id) : null;
+        const p = { id: id || 'ts-' + Date.now(), empId, orderId: document.getElementById('ts-ord').value, date: document.getElementById('ts-d').value, checkIn: ci, checkOut: co, breakMin: brk, hours: calcNetHours(ci, co, brk), status: document.getElementById('ts-st').value, note: document.getElementById('ts-note').value.trim(), gpsDistanceM: prev?.gpsDistanceM ?? null, gpsStatus: prev?.gpsStatus || 'unbekannt', signatureData: prev?.signatureData || '', signedBy: prev?.signedBy || '', signedAt: prev?.signedAt || '' };
         if (!await dbUpsertTimesheet(p)) return;
         if (id) Object.assign(state.timesheets.find(x => x.id === id), p); else state.timesheets.unshift(p);
         closeModal(); renderApp(); showToast('Zeiteintrag gespeichert.');
@@ -3421,7 +3472,7 @@
         if (!IS_LIVE) { document.getElementById('admin-auth-screen').classList.remove('hidden'); showToast('Bitte admin/config.js mit Supabase ausfüllen.', 'warning'); return; }
         const { data: { session } } = await sb.auth.getSession();
         if (session?.user && await verifyAdminSession(session.user)) { adminUser = session.user; await loadLiveState(); enterAdminShell(); }
-        else { document.getElementById('admin-auth-screen').classList.remove('hidden'); }
+        else { document.getElementById('admin-auth-screen').classList.remove('hidden'); setAdmThemeColor('#020617'); }
       } catch (err) {
         document.getElementById('admin-auth-screen').classList.remove('hidden');
         showToast('Startfehler: ' + (err?.message || err), 'danger');
