@@ -384,6 +384,7 @@
       background-color: #111827 !important;
       border-color: rgba(255, 255, 255, 0.12) !important;
     }
+    [data-theme="dark"] .ring-white { --tw-ring-color: #0B1120 !important; }
     [data-theme="dark"] .sticky-col {
       background-color: #111827 !important;
     }
@@ -472,7 +473,7 @@
           <div class="w-8 h-8 rounded-lg brand-mark text-white flex items-center justify-center font-bold text-xs tracking-tight shrink-0">LA</div>
           <div class="sb-hide truncate">
             <div class="sb-brand-title font-semibold text-[13px] leading-tight tracking-tight">LALA Personalvermittlung</div>
-            <div class="sb-brand-sub text-[10px] font-medium">Admin Console · v9.4</div>
+            <div class="sb-brand-sub text-[10px] font-medium">Admin Console · v9.5</div>
           </div>
         </div>
         <button type="button" onclick="closeMobileSidebar()" class="sb-mob-btn lg:hidden w-8 h-8 rounded-lg border flex items-center justify-center shrink-0"><span data-ic="x"></span></button>
@@ -489,7 +490,7 @@
         </div>
         <div class="flex items-center gap-1.5">
           <button id="btn-sb-push" type="button" onclick="enableAdminPush()" class="sb-mob-btn md:hidden flex-1 px-2.5 py-2 rounded-lg border font-medium text-xs inline-flex items-center justify-center gap-1.5"><span data-ic="bellRing"></span><span>Push</span></button>
-          <button id="btn-sb-logout" type="button" onclick="handleAdminLogout()" class="sb-mob-btn hidden md:hidden flex-1 px-2.5 py-2 rounded-lg border font-medium text-xs inline-flex items-center justify-center gap-1.5"><span data-ic="logOut"></span><span data-at="logout">Abmelden</span></button>
+          <button id="btn-sb-logout" type="button" onclick="handleAdminLogout()" class="sb-mob-btn md:hidden flex-1 px-2.5 py-2 rounded-lg border font-medium text-xs inline-flex items-center justify-center gap-1.5"><span data-ic="logOut"></span><span data-at="logout">Abmelden</span></button>
         </div>
         <div class="sb-hide flex items-center justify-between px-1 text-[10px] text-slate-500">
           <div class="flex items-center gap-3">
@@ -1000,7 +1001,7 @@
       state.notifications = noRes.data || [];
       state.sentMessages = sentRes.data || [];
       if (noRes.error || (orRes.data && orRes.data.length > 0 && (!('briefing' in orRes.data[0]) || !('is_preannounce' in orRes.data[0]) || !('extra_info' in orRes.data[0]) || !('extras' in orRes.data[0])))) {
-        showToast('Datenbank-Upgrade v9.3 fehlt im Supabase-Projekt! Bitte supabase/lala-v9.3-upgrade.sql im SQL Editor ausführen.', 'danger');
+        showToast('Datenbank-Upgrade v9.3 fehlt im Supabase-Projekt! Bitte supabase/lala-v9.5-upgrade.sql im SQL Editor ausführen.', 'danger');
       }
     }
 
@@ -1023,7 +1024,7 @@
       if (error) {
         const em = String(error.message || '');
         if (em.includes('extras') || em.includes('is_preannounce') || em.includes('extra_info')) {
-          showToast('Neue Datenbank-Spalten fehlen in Supabase! Bitte supabase/lala-v9.3-upgrade.sql im SQL Editor ausführen.', 'danger');
+          showToast('Neue Datenbank-Spalten fehlen in Supabase! Bitte supabase/lala-v9.5-upgrade.sql im SQL Editor ausführen.', 'danger');
         } else {
           showToast('DB-Fehler: ' + em, 'danger');
         }
@@ -1113,9 +1114,22 @@
       const m = document.querySelector('meta[name="theme-color"]');
       if (m) m.setAttribute('content', hex);
     }
+    async function unregisterCurrentAdminPush() {
+      if (!IS_LIVE || !sb || !adminUser || !('serviceWorker' in navigator) || !('PushManager' in window)) return;
+      try {
+        const reg = await navigator.serviceWorker.ready;
+        const sub = await reg.pushManager.getSubscription();
+        if (sub?.endpoint) {
+          await sb.from('push_subscriptions').delete().eq('user_id', adminUser.id).eq('endpoint', sub.endpoint);
+        }
+      } catch (e) {}
+    }
     async function handleAdminLogout() {
+      await unregisterCurrentAdminPush();
       if (IS_LIVE && sb) await sb.auth.signOut();
       closeModal(); closeMobileSidebar(); adminUser = null; document.body.classList.remove('app-logged-in', 'modal-open');
+      const l = document.getElementById('btn-adm-push-txt'), s = document.getElementById('btn-sb-push');
+      if (l) l.textContent = at('push'); if (s) s.innerHTML = ic('bellRing','w-3.5 h-3.5') + '<span>Push</span>';
       document.getElementById('admin-shell').classList.add('hidden');
       document.getElementById('admin-auth-screen').classList.remove('hidden');
       setAdmThemeColor('#020617');
@@ -1125,9 +1139,9 @@
       document.getElementById('admin-auth-screen').classList.add('hidden');
       document.getElementById('admin-shell').classList.remove('hidden');
       setAdmThemeColor(getTheme() === 'dark' ? '#0B1120' : '#FFFFFF');
-      document.getElementById('btn-adm-logout').classList.toggle('hidden', !IS_LIVE);
-      document.getElementById('btn-sb-logout').classList.toggle('hidden', !IS_LIVE);
-      document.getElementById('btn-adm-refresh').classList.toggle('hidden', !IS_LIVE);
+      document.getElementById('btn-adm-logout').classList.toggle('!hidden', !IS_LIVE);
+      document.getElementById('btn-sb-logout').classList.toggle('!hidden', !IS_LIVE);
+      document.getElementById('btn-adm-refresh').classList.toggle('!hidden', !IS_LIVE);
       if (adminUser) document.getElementById('sb-user-mail').textContent = adminUser.email;
       const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
       const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
@@ -1140,12 +1154,22 @@
       const arr = new Uint8Array(raw.length); for (let i = 0; i < raw.length; ++i) arr[i] = raw.charCodeAt(i); return arr;
     }
     async function syncAdminPushButton() {
-      if (!('Notification' in window) || !('serviceWorker' in navigator) || !('PushManager' in window)) return;
+      const l = document.getElementById('btn-adm-push-txt'), s = document.getElementById('btn-sb-push');
+      if (l) l.textContent = at('push');
+      if (s) s.innerHTML = ic('bellRing','w-3.5 h-3.5') + '<span>Push</span>';
+      if (!IS_LIVE || !sb || !adminUser || !('Notification' in window) || !('serviceWorker' in navigator) || !('PushManager' in window)) return;
       if (Notification.permission === 'granted') {
-        try { const reg = await navigator.serviceWorker.ready; if (await reg.pushManager.getSubscription()) {
-          const l = document.getElementById('btn-adm-push-txt'), s = document.getElementById('btn-sb-push');
-          if (l) l.textContent = at('pushActive'); if (s) s.innerHTML = ic('bellRing','w-3.5 h-3.5') + '<span>Push aktiv</span>';
-        }} catch (e) {}
+        try {
+          const reg = await navigator.serviceWorker.ready;
+          const sub = await reg.pushManager.getSubscription();
+          if (sub?.endpoint) {
+            const { data } = await sb.from('push_subscriptions').select('id').eq('user_id', adminUser.id).eq('role', 'admin').eq('endpoint', sub.endpoint).maybeSingle();
+            if (data) {
+              if (l) l.textContent = at('pushActive');
+              if (s) s.innerHTML = ic('bellRing','w-3.5 h-3.5') + '<span>Push aktiv</span>';
+            }
+          }
+        } catch (e) {}
       }
     }
     function openIosPushGuideModal() {
@@ -1177,6 +1201,39 @@
         </div>`, 'max-w-md');
     }
 
+    async function saveAdminPushSubscription(reg, sub) {
+      const j = sub.toJSON();
+      const ua = navigator.userAgent.slice(0, 180);
+      const { data: rpcData, error: rpcErr } = await sb.rpc('register_push_subscription', {
+        p_role: 'admin', p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth_key: j.keys.auth, p_user_agent: ua
+      });
+      if (!rpcErr && rpcData?.ok) return;
+      const isMissingRpc = rpcErr && (rpcErr.code === '42883' || rpcErr.code === 'PGRST202' || String(rpcErr.message || '').includes('register_push_subscription'));
+      if (rpcErr && !isMissingRpc) throw new Error(rpcErr.message);
+      if (rpcData && !rpcData.ok) throw new Error(rpcData.error || 'Push-Registrierung abgelehnt.');
+
+      // Fallback falls SQL v9.5 noch nicht ausgefuehrt wurde
+      let { error } = await sb.from('push_subscriptions').upsert({
+        user_id: adminUser.id, role: 'admin', endpoint: j.endpoint, p256dh: j.keys.p256dh, auth_key: j.keys.auth, user_agent: ua
+      }, { onConflict: 'endpoint' });
+      if (error && String(error.message || '').toLowerCase().includes('row-level security')) {
+        try {
+          await sub.unsubscribe();
+          const fresh = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(CFG.VAPID_PUBLIC_KEY) });
+          const fj = fresh.toJSON();
+          const retry = await sb.from('push_subscriptions').upsert({
+            user_id: adminUser.id, role: 'admin', endpoint: fj.endpoint, p256dh: fj.keys.p256dh, auth_key: fj.keys.auth, user_agent: ua
+          }, { onConflict: 'endpoint' });
+          error = retry.error;
+        } catch (e) {}
+      }
+      if (error) {
+        if (String(error.message || '').toLowerCase().includes('row-level security')) {
+          throw new Error('Dieses Gerät war noch mit einem anderen Konto verknüpft. Bitte einmalig supabase/lala-v9.5-upgrade.sql im Supabase SQL Editor ausführen.');
+        }
+        throw error;
+      }
+    }
     async function enableAdminPush() {
       const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
       const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
@@ -1186,13 +1243,15 @@
       }
       const perm = await Notification.requestPermission();
       if (perm !== 'granted') { openIosPushGuideModal(); return; }
+      if (!IS_LIVE || !CFG.VAPID_PUBLIC_KEY || CFG.VAPID_PUBLIC_KEY.includes('DEIN_VAPID')) {
+        showToast('Bitte admin/config.js mit Supabase & VAPID-Key ausfüllen.', 'warning');
+        return;
+      }
       try {
         const reg = await navigator.serviceWorker.ready;
         let sub = await reg.pushManager.getSubscription();
         if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(CFG.VAPID_PUBLIC_KEY) });
-        const j = sub.toJSON();
-        const { error } = await sb.from('push_subscriptions').upsert({ user_id: adminUser.id, role: 'admin', endpoint: j.endpoint, p256dh: j.keys.p256dh, auth_key: j.keys.auth, user_agent: navigator.userAgent.slice(0, 180) }, { onConflict: 'endpoint' });
-        if (error) throw error;
+        await saveAdminPushSubscription(reg, sub);
         const l = document.getElementById('btn-adm-push-txt'), s = document.getElementById('btn-sb-push');
         if (l) l.textContent = at('pushActive'); if (s) s.innerHTML = ic('bellRing','w-3.5 h-3.5') + '<span>Push aktiv</span>';
         showToast('Admin-Push aktiviert. Sende Test-Push...');
@@ -1208,6 +1267,10 @@
     function sendOrderPush(oid) {
       const o = getOrder(oid); if (!o) return;
       const eff = o.workerRate + (o.isSpontan ? o.spontanBonus : 0);
+      if (o.isPreannounce) {
+        sendPushNotification('new_order', 'Neue Vorankündigung (Abruf-Pool)', `${o.title} (${eur(eff)}/h)${o.preannounceHint ? ' · ' + o.preannounceHint : ''} – jetzt vorab in der App einschreiben.`, 'employee', { order_id: o.id });
+        return;
+      }
       sendPushNotification(o.isSpontan ? 'spontan' : 'new_order', o.isSpontan ? 'Spontan-Auftrag verfügbar' : 'Neuer Einsatz verfügbar', `${o.title} am ${fmtDate(o.startDate)} (${eur(eff)}/h) – jetzt in der App annehmen.`, 'employee', { order_id: o.id });
     }
     function sendReplacementAlarm(oid) {
@@ -1440,8 +1503,7 @@
       sw.innerHTML = `<option value="all" ${ui.activeChefId==='all'?'selected':''}>${esc(at('allChefs'))}</option>` + state.chefs.map(c => `<option value="${esc(c.id)}" ${ui.activeChefId===c.id?'selected':''}>Chef: ${esc(c.name)} (${esc(c.initials)})</option>`).join('');
       document.getElementById('chef-dot').style.background = ui.activeChefId === 'all' ? '#0F172A' : getChef(ui.activeChefId).color;
       const scopeWrap = document.getElementById('chef-scope-wrap');
-      if (ui.activeChefId === 'all') { scopeWrap.classList.add('hidden'); scopeWrap.classList.remove('md:flex'); }
-      else { scopeWrap.classList.remove('hidden'); scopeWrap.classList.add('md:flex'); }
+      scopeWrap.classList.toggle('!hidden', ui.activeChefId === 'all');
       document.getElementById('btn-scope-mine').className = ui.onlyMyScope ? 'px-2 py-1 rounded-md font-semibold bg-white text-slate-900 shadow-sm' : 'px-2 py-1 rounded-md font-medium text-slate-500';
       document.getElementById('btn-scope-all').className = !ui.onlyMyScope ? 'px-2 py-1 rounded-md font-semibold bg-white text-slate-900 shadow-sm' : 'px-2 py-1 rounded-md font-medium text-slate-500';
 
@@ -3221,7 +3283,8 @@
       const list = state.orders.filter(o => isChefScoped(o.chefId) && (!f.chef || o.chefId === f.chef)).sort(sortSpontanFirst);
       const totRev = list.reduce((s, o) => s + calcFinance(o, f.basis).rev, 0);
       const totPay = list.reduce((s, o) => s + calcFinance(o, f.basis).pay, 0);
-      const totProf = totRev - totPay;
+      const totFuel = list.reduce((s, o) => s + calcFinance(o, f.basis).fuelCost, 0);
+      const totProf = totRev - totPay - totFuel;
 
       root.innerHTML = `
         <div class="flex flex-wrap items-center gap-2 mb-5">
@@ -3234,7 +3297,7 @@
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-5 tabular">
           <div class="surface-card rounded-2xl p-4"><div class="text-xs text-slate-500 font-medium">Gesamtumsatz (${f.basis==='ist'?'Ist':'Soll'})</div><div class="text-xl font-bold text-slate-900 mt-1.5">${eur(totRev)}</div></div>
-          <div class="surface-card rounded-2xl p-4"><div class="text-xs text-slate-500 font-medium">MA-Lohnkosten (direkt)</div><div class="text-xl font-bold text-slate-900 mt-1.5">${eur(totPay)}</div></div>
+          <div class="surface-card rounded-2xl p-4"><div class="text-xs text-slate-500 font-medium">MA-Lohnkosten${totFuel>0?' & Tank':''}</div><div class="text-xl font-bold text-slate-900 mt-1.5">${eur(totPay + totFuel)}</div>${totFuel>0?`<div class="text-[11px] text-slate-400 mt-0.5">Lohn ${eur(totPay)} + Tank ${eur(totFuel)}</div>`:''}</div>
           <div class="surface-card rounded-2xl p-4"><div class="text-xs text-slate-500 font-medium">Netto-Plus / Marge</div><div class="text-xl font-bold ${totProf>=0?'text-emerald-600':'text-rose-600'} mt-1.5">${totProf>=0?'+':''}${eur(totProf)}</div></div>
         </div>
         <div class="md:hidden space-y-3 tabular">
@@ -3271,9 +3334,9 @@
     function exportCSV(type) {
       let rows = [];
       if (type === 'finance') {
-        rows = [['Auftrag','Typ','Chef','Kunde','Stunden','Umsatz','MA-Lohn','Netto-Plus']];
+        rows = [['Auftrag','Typ','Chef','Kunde','Stunden','Umsatz','MA-Lohn','Tankpauschale','Netto-Plus']];
         state.orders.filter(o => isChefScoped(o.chefId) && (!ui.filters.fin.chef || o.chefId === ui.filters.fin.chef)).sort(sortSpontanFirst).forEach(o => {
-          const f = calcFinance(o); rows.push([o.title, o.isSpontan ? 'Spontan' : 'Langfristig', getChef(o.chefId).name, getClient(o.clientId).name, f.totalH, f.rev.toFixed(2), f.pay.toFixed(2), f.profit.toFixed(2)]);
+          const f = calcFinance(o); rows.push([o.title, o.isPreannounce ? 'Vorankündigung' : o.isSpontan ? 'Spontan' : 'Langfristig', getChef(o.chefId).name, getClient(o.clientId).name, f.totalH, f.rev.toFixed(2), f.pay.toFixed(2), f.fuelCost.toFixed(2), f.profit.toFixed(2)]);
         });
       } else if (type === 'employees') {
         rows = [['Vorname','Nachname','Spitzname (Admin)','Alter','Wohnort','Herkunft','Telefon','E-Mail','Deutsch','Qualifikationen','Admin-Tags','Score %','Status','Chef-Pool','App-Login']];
