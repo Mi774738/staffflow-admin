@@ -472,7 +472,7 @@
           <div class="w-8 h-8 rounded-lg brand-mark text-white flex items-center justify-center font-bold text-xs tracking-tight shrink-0">LA</div>
           <div class="sb-hide truncate">
             <div class="sb-brand-title font-semibold text-[13px] leading-tight tracking-tight">LALA Personalvermittlung</div>
-            <div class="sb-brand-sub text-[10px] font-medium">Admin Console · v9.3</div>
+            <div class="sb-brand-sub text-[10px] font-medium">Admin Console · v9.4</div>
           </div>
         </div>
         <button type="button" onclick="closeMobileSidebar()" class="sb-mob-btn lg:hidden w-8 h-8 rounded-lg border flex items-center justify-center shrink-0"><span data-ic="x"></span></button>
@@ -1361,6 +1361,7 @@
     function closeModal() {
       hideHover(); clearTimeout(ui.hoverTimer); destroyMap('modal'); destroyMap('editor');
       const root = document.getElementById('modal-root'); root.classList.add('hidden'); root.innerHTML = ''; pendingConfirmAction = null;
+      empEd = null; ordEd = null;
       document.body.classList.remove('modal-open');
     }
 
@@ -1552,7 +1553,7 @@
       const f = ui.filters.cal, q = f.q.trim().toLowerCase();
       return state.orders.filter(o => {
         if (!isChefScoped(o.chefId)) return false;
-        if (q && !(o.title.toLowerCase().includes(q) || o.address.toLowerCase().includes(q))) return false;
+        if (q && !((o.title||'').toLowerCase().includes(q) || (o.address||'').toLowerCase().includes(q))) return false;
         if (f.pill === 'laufend' && !isOrderCurrent(o)) return false;
         if (f.pill === 'unterbesetzt' && o.assignedIds.length >= o.neededWorkers) return false;
         if (f.client && o.clientId !== f.client) return false;
@@ -2306,7 +2307,7 @@
     function updateOrdersGrid(type) {
       const f = ui.filters.orders, q = f.q.trim().toLowerCase();
       const list = state.orders.filter(o => isChefScoped(o.chefId) && (type === 'current' ? isOrderCurrent(o) : isOrderUpcoming(o))).filter(o => {
-        if (q && !(o.title.toLowerCase().includes(q) || o.address.toLowerCase().includes(q))) return false;
+        if (q && !((o.title||'').toLowerCase().includes(q) || (o.address||'').toLowerCase().includes(q))) return false;
         if (f.pill === 'offen' && o.assignedIds.length >= o.neededWorkers) return false;
         if (f.pill === 'voll' && o.assignedIds.length < o.neededWorkers) return false;
         if (f.client && o.clientId !== f.client) return false;
@@ -2369,7 +2370,7 @@
       const f = ui.filters.map, q = f.q.trim().toLowerCase();
       return state.orders.filter(o => {
         if (!isChefScoped(o.chefId)) return false;
-        if (q && !(o.title.toLowerCase().includes(q) || o.address.toLowerCase().includes(q))) return false;
+        if (q && !((o.title||'').toLowerCase().includes(q) || (o.address||'').toLowerCase().includes(q))) return false;
         if (f.pill === 'aktuell' && !isOrderCurrent(o)) return false;
         if (f.pill === 'zukuenftig' && !isOrderUpcoming(o)) return false;
         if (f.pill === 'unterbesetzt' && o.assignedIds.length >= o.neededWorkers) return false;
@@ -2711,7 +2712,7 @@
                   ].map(([k, lbl, sub], idx) => `
                     <button type="button" onclick="ui.msg.mode='${k}'; renderApp()" class="${idx===4?'col-span-2 sm:col-span-1':''} p-2.5 rounded-xl border text-left transition-colors ${m.mode===k?'bg-slate-900 text-white border-slate-900':'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'}">
                       <div class="font-semibold text-xs truncate">${lbl}</div>
-                      <div class="text-[10px] mt-0.5 truncate ${m.mode===k?'text-slate-300':'text-slate-400'}">${sub}</div>
+                      <div ${k==='selected'?'id="msg-sel-cnt"':''} class="text-[10px] mt-0.5 truncate ${m.mode===k?'text-slate-300':'text-slate-400'}">${sub}</div>
                     </button>`).join('')}
                 </div>
               </div>
@@ -2873,7 +2874,7 @@
       const t = resolveMessageTargets();
       const btn = document.getElementById('btn-msg-send');
       if (btn) btn.innerHTML = ic('send','w-3.5 h-3.5') + `<span>An ${t.emps.length} MA senden</span>`;
-      const selSub = document.querySelector('button[onclick*="ui.msg.mode=\'selected\'"] .text-\[10px\]');
+      const selSub = document.getElementById('msg-sel-cnt');
       if (selSub) selSub.textContent = `${ui.msg.selectedIds.length} gewählt`;
     }
     function selectAllMsgEmps() {
@@ -3198,7 +3199,7 @@
     }
     function updateClientsGrid() {
       const f = ui.filters.cli, q = f.q.trim().toLowerCase();
-      const list = state.clients.filter(c => isChefScoped(c.chefId) && (!f.chef || c.chefId === f.chef) && (!q || c.name.toLowerCase().includes(q) || c.contact.toLowerCase().includes(q)));
+      const list = state.clients.filter(c => isChefScoped(c.chefId) && (!f.chef || c.chefId === f.chef) && (!q || (c.name||'').toLowerCase().includes(q) || (c.contact||'').toLowerCase().includes(q)));
       const g = document.getElementById('cli-grid'); if (!g) return;
       g.innerHTML = list.map(c => {
         const ords = state.orders.filter(o => o.clientId === c.id), rev = ords.reduce((s, o) => s + calcFinance(o).rev, 0);
@@ -3883,6 +3884,7 @@
       ordEd.extras = normalizeOrderExtras(ordEd.extras);
       ordEdTab = 'basis'; renderOrderEditorModal();
     }
+    function switchOrdEdTab(tab) { if (!ordEd) return; ordEdTab = tab; renderOrderEditorModal(); }
     function setOrdEdType(type) {
       ordEd.isSpontan = (type === 'spontan');
       ordEd.isPreannounce = (type === 'preannounce');
@@ -3901,7 +3903,7 @@
       openModal(`
         <div class="sticky top-0 z-10 bg-white px-4 sm:px-6 py-4 border-b border-slate-200 flex justify-between items-center"><h3 class="font-semibold text-base text-slate-900">${o.id?'Auftrag bearbeiten':o.isPreannounce?'Neue Vorankündigung (Abruf)':o.isSpontan?'Neuer Spontan-Auftrag':'Neuer Auftrag'}</h3><button type="button" onclick="closeModal()" class="w-8 h-8 rounded-lg border border-slate-200 flex items-center justify-center text-slate-500">${ic('x','w-4 h-4')}</button></div>
         <div class="px-4 sm:px-6 border-b border-slate-200 flex gap-5 text-xs overflow-x-auto">
-          ${[['basis','1. Basis & Typ'],['ort','2. Ort & Karte'],['team','3. Qualis & Team'],['fin','4. Finanzen, Extras & Briefing']].map(([k,l])=>`<button type="button" onclick="ordEdTab='${k}';renderOrderEditorModal()" class="py-3 border-b-2 font-medium whitespace-nowrap ${ordEdTab===k?'border-slate-900 text-slate-900 font-semibold':'border-transparent text-slate-500'}">${l}</button>`).join('')}
+          ${[['basis','1. Basis & Typ'],['ort','2. Ort & Karte'],['team','3. Qualis & Team'],['fin','4. Finanzen, Extras & Briefing']].map(([k,l])=>`<button type="button" onclick="switchOrdEdTab('${k}')" class="py-3 border-b-2 font-medium whitespace-nowrap ${ordEdTab===k?'border-slate-900 text-slate-900 font-semibold':'border-transparent text-slate-500 hover:text-slate-800'}">${l}</button>`).join('')}
         </div>
         <div class="p-4 sm:p-6 text-xs space-y-4">
           ${ordEdTab==='basis' ? `
@@ -4154,11 +4156,22 @@
       const e = empId ? getEmp(empId) : null, defChef = ui.activeChefId !== 'all' ? ui.activeChefId : (state.chefs[0]?.id || 'chef-1');
       empEd = e ? JSON.parse(JSON.stringify(e)) : { id: null, userId: null, firstName: '', lastName: '', nickname: '', internalTags: [], age: null, nationalityGroup: '', phone: '', email: '', location: '', status: 'Aktiv', ownerChefId: defChef, sharedPool: true, contractType: 'Teilzeit', hourlyRate: 0, skills: [], germanLevel: 'B1', selfRating: 4, adminRating: 4, adminNotes: '', docs: [], availability: {}, warningsSmall: 0, warningsMajor: 0, warningsLog: [] };
       if (!Array.isArray(empEd.internalTags)) empEd.internalTags = [];
-      empEdTab = initialTab || 'stammdaten';
-      if (empEdTab === 'account' && IS_LIVE && !state.authUsersLoaded && !state.authUsersError) {
-        loadAuthUsers(false).then(() => { if (empEd) renderEmpEditorModal(); });
-      }
+      switchEmpEdTab(initialTab || 'stammdaten');
+    }
+    function switchEmpEdTab(tab) {
+      if (!empEd) return;
+      empEdTab = tab;
       renderEmpEditorModal();
+      if (tab === 'account' && IS_LIVE && !state.authUsersLoaded && !state.authUsersError) {
+        const curEmpId = empEd.id;
+        loadAuthUsers(false).then(() => {
+          const modalOpen = !document.getElementById('modal-root').classList.contains('hidden');
+          const hasTypedPw = Boolean((document.getElementById('ee-new-pw')?.value || '').trim() || (document.getElementById('ee-create-pw')?.value || '').trim());
+          if (modalOpen && empEd && empEd.id === curEmpId && empEdTab === 'account' && !hasTypedPw) {
+            renderEmpEditorModal();
+          }
+        });
+      }
     }
     function removeEmpEdAvail(k) { if (empEd?.availability) delete empEd.availability[k]; renderEmpEditorModal(); }
     function toggleEmpEdTag(tag) {
@@ -4189,7 +4202,7 @@
           <button type="button" onclick="closeModal()" class="w-8 h-8 rounded-lg border border-slate-200 flex items-center justify-center text-slate-500 shrink-0">${ic('x','w-4 h-4')}</button>
         </div>
         <div class="px-4 sm:px-6 border-b border-slate-200 flex gap-5 text-xs overflow-x-auto no-scrollbar">
-          ${[['stammdaten','1. Stammdaten'],['qualis','2. Qualis & Tags'],['avail','3. Verfügbarkeit'],['docs','4. Dokumente & Notiz'],['account','5. Zugang & Passwort']].map(([k,l])=>`<button type="button" onclick="empEdTab='${k}'; if(k==='account'&&IS_LIVE&&!state.authUsersLoaded&&!state.authUsersError) loadAuthUsers(false).then(()=>{if(empEd)renderEmpEditorModal();}); renderEmpEditorModal()" class="py-3 border-b-2 font-medium whitespace-nowrap ${empEdTab===k?'border-slate-900 text-slate-900 font-semibold':'border-transparent text-slate-500'}">${l}</button>`).join('')}
+          ${[['stammdaten','1. Stammdaten'],['qualis','2. Qualis & Tags'],['avail','3. Verfügbarkeit'],['docs','4. Dokumente & Notiz'],['account','5. Zugang & Passwort']].map(([k,l])=>`<button type="button" onclick="switchEmpEdTab('${k}')" class="py-3 border-b-2 font-medium whitespace-nowrap ${empEdTab===k?'border-slate-900 text-slate-900 font-semibold':'border-transparent text-slate-500 hover:text-slate-800'}">${l}</button>`).join('')}
         </div>
         <div class="p-4 sm:p-6 text-xs space-y-4">
           ${empEdTab==='stammdaten' ? `
@@ -4335,8 +4348,17 @@
     function toggleEmpEdQual(idx) { const q = state.settings.qualifications[idx], i = empEd.skills.indexOf(q); if (i > -1) empEd.skills.splice(i, 1); else empEd.skills.push(q); renderEmpEditorModal(); }
     function addEmpEdAvail() { const d = document.getElementById('ee-av-d').value; if (!d) return; empEd.availability[d] = { status: document.getElementById('ee-av-s').value, slot: document.getElementById('ee-av-sl').value }; renderEmpEditorModal(); }
     async function saveEmpEditor() {
+      if (!empEd) return;
+      if (empEdTab === 'account') {
+        const pendingCreatePw = (document.getElementById('ee-create-pw')?.value || '').trim();
+        const pendingEditPw = (document.getElementById('ee-new-pw')?.value || '').trim();
+        if (pendingCreatePw || pendingEditPw) {
+          showToast('Bitte klicke oben auf „Zugang anlegen“ bzw. „Zugangsdaten speichern“, um das Passwort zu übernehmen.', 'warning');
+          return;
+        }
+      }
       await withLock(async () => {
-        if (!empEd.firstName.trim()) { showToast('Bitte Vorname eingeben', 'danger'); return; }
+        if (!empEd || !empEd.firstName.trim()) { showToast('Bitte Vorname eingeben', 'danger'); return; }
         const isEdit = Boolean(empEd.id), payload = { ...JSON.parse(JSON.stringify(empEd)), id: empEd.id || ('emp-' + Date.now()) };
         if (!await dbUpsertEmployee(payload)) return;
         if (isEdit) Object.assign(getEmp(payload.id), payload); else state.employees.push(payload);
