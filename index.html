@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="robots" content="noindex, nofollow" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
-  <title>LALA Personalvermittlung – Admin</title>
+  <title>LALA Personalvermittlung – Admin-Zentrale</title>
+  <meta name="description" content="Interne Dispositions- und Verwaltungszentrale der LALA Personalvermittlung." />
   <link rel="manifest" href="/manifest.json" />
   <meta name="theme-color" content="#FFFFFF" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -27,23 +28,18 @@
   <style>
     :root { --sb-w: 248px; --sb-c: 68px; }
     * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
-    html {
-      overflow-x: clip;
-      overflow-y: auto;
-      height: auto;
-      touch-action: manipulation;
-    }
+    html { height: auto; }
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
       font-feature-settings: "cv02", "cv03", "cv04", "cv11";
-      background-color: #F6F7F9;
+      background-color: #F8FAFC;
       color: #0F172A;
       min-height: 100dvh;
-      overflow-x: clip;
-      overflow-y: visible;
       margin: 0;
     }
     body.modal-open { overflow: hidden; }
+    button, a, input, select, textarea { touch-action: manipulation; }
+    #main-wrap { overflow-x: clip; }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
     .safe-top { padding-top: env(safe-area-inset-top); }
@@ -160,6 +156,11 @@
         <button id="btn-adm-login-submit" type="submit" class="w-full py-2.5 min-h-[44px] rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm transition-colors">Als Admin anmelden</button>
         <p class="text-[11px] text-slate-400 text-center">Mitarbeiter-Konten werden hier automatisch abgewiesen.</p>
       </form>
+      <div class="px-6 py-3 bg-slate-50 border-t border-slate-100 flex items-center justify-center gap-4 text-[11px] text-slate-400">
+        <button type="button" onclick="openAdminLegalModal('impressum')" class="hover:text-slate-700 transition-colors">Impressum</button>
+        <span>·</span>
+        <button type="button" onclick="openAdminLegalModal('datenschutz')" class="hover:text-slate-700 transition-colors">Datenschutz</button>
+      </div>
     </div>
   </div>
 
@@ -173,7 +174,7 @@
           <div class="w-8 h-8 rounded-lg bg-slate-900 text-white flex items-center justify-center font-bold text-xs tracking-tight shrink-0">LA</div>
           <div class="sb-hide truncate">
             <div class="font-semibold text-[13px] text-slate-900 leading-tight tracking-tight">LALA Personalvermittlung</div>
-            <div class="text-[11px] text-slate-400">Admin Console · v8.1</div>
+            <div class="text-[11px] text-slate-400">Admin Console · v8.2</div>
           </div>
         </div>
         <button type="button" onclick="closeMobileSidebar()" class="lg:hidden w-8 h-8 rounded-lg border border-slate-200 text-slate-500 flex items-center justify-center shrink-0"><span data-ic="x"></span></button>
@@ -191,6 +192,10 @@
         <div class="flex items-center gap-1.5">
           <button id="btn-sb-push" type="button" onclick="enableAdminPush()" class="md:hidden flex-1 px-2.5 py-2 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 font-medium text-xs inline-flex items-center justify-center gap-1.5"><span data-ic="bellRing"></span><span>Push</span></button>
           <button id="btn-sb-logout" type="button" onclick="handleAdminLogout()" class="hidden md:hidden flex-1 px-2.5 py-2 rounded-lg border border-slate-200 text-slate-700 font-medium text-xs inline-flex items-center justify-center gap-1.5"><span data-ic="logOut"></span><span>Abmelden</span></button>
+        </div>
+        <div class="sb-hide flex items-center gap-3 px-1 pt-1 text-[10px] text-slate-400">
+          <button type="button" onclick="openAdminLegalModal('impressum')" class="hover:text-slate-700">Impressum</button>
+          <button type="button" onclick="openAdminLegalModal('datenschutz')" class="hover:text-slate-700">Datenschutz</button>
         </div>
       </div>
     </aside>
@@ -491,7 +496,7 @@
         cli: { q: '', chef: '' },
         fin: { chef: '', basis: 'soll' }
       },
-      msg: { mode: 'all', chefId: '', selectedIds: [], q: '', category: 'info', sendPush: true }
+      msg: { mode: 'all', chefId: '', orderId: '', orderDate: '', workDate: todayIso(), dateOrderId: '', selectedIds: [], q: '', category: 'info', sendPush: true }
     };
     let mapInstances = { main: null, modal: null, editor: null };
     let mainMapMarkers = {};
@@ -822,6 +827,27 @@
       const root = document.getElementById('modal-root'); root.classList.add('hidden'); root.innerHTML = ''; pendingConfirmAction = null;
       document.body.classList.remove('modal-open');
     }
+
+    function openAdminLegalModal(type) {
+      const isImp = type === 'impressum';
+      const s = state.settings || {};
+      openModal(`
+        <div class="p-5 sm:p-6 text-xs space-y-3.5 leading-relaxed text-slate-600">
+          <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+            <h3 class="font-semibold text-sm text-slate-900">${isImp ? 'Impressum' : 'Datenschutzerklärung (DSGVO)'}</h3>
+            <button type="button" onclick="closeModal()" class="w-8 h-8 rounded-lg border border-slate-200 flex items-center justify-center text-slate-500">${ic('x','w-4 h-4')}</button>
+          </div>
+          ${isImp ? `
+            <p><strong class="text-slate-900">${esc(s.companyName || 'LALA Personalvermittlung')}</strong><br/>${esc(s.companyAddress || 'Adresse unter Chefs & System eintragen')}</p>
+            <p>Angaben gemäß § 5 DDG. Interne Administrations- und Dispositionsplattform.</p>
+          ` : `
+            <p><strong class="text-slate-900">1. Verantwortlicher:</strong> ${esc(s.companyName || 'LALA Personalvermittlung')}, ${esc(s.companyAddress || '')}.</p>
+            <p><strong class="text-slate-900">2. Datenverarbeitung:</strong> Verarbeitet werden Mitarbeiter-, Kunden-, Auftrags-, Dokumenten- und Zeiterfassungsdaten ausschließlich zur Personaldisposition, Abrechnung und Erfüllung gesetzlicher Nachweispflichten (Art. 6 Abs. 1 lit. b, c & a DSGVO).</p>
+            <p><strong class="text-slate-900">3. Zugriffsschutz:</strong> Rollenbasierte Zugriffskontrolle (Row Level Security) über Supabase sowie verschlüsselte Übertragung (HTTPS/TLS) via Cloudflare Pages.</p>
+          `}
+        </div>`, 'max-w-lg');
+    }
+
     function openConfirmModal(title, desc, fn, btnLabel = 'Löschen') {
       pendingConfirmAction = fn;
       openModal(`
@@ -1278,16 +1304,15 @@
       const openNormal = state.orders.filter(o => isChefScoped(o.chefId) && !o.isSpontan && o.status !== 'Abgeschlossen' && o.status !== 'Storniert' && o.assignedIds.length < o.neededWorkers).sort((a,b)=>a.startDate.localeCompare(b.startDate));
 
       root.innerHTML = `
-        <div class="mb-5 p-5 rounded-2xl bg-slate-900 text-white border border-slate-800 flex flex-wrap items-center justify-between gap-4">
-          <div class="flex items-start gap-3">
-            <div class="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-400/30 text-amber-400 flex items-center justify-center shrink-0">${ic('zap','w-5 h-5')}</div>
-            <div>
-              <div class="text-[11px] font-semibold uppercase tracking-wider text-amber-400">Sofort-Disposition</div>
-              <h2 class="text-base font-semibold tracking-tight mt-0.5">Spontan-Aufträge & Sofort-Alarm</h2>
-              <p class="text-xs text-slate-400 mt-0.5">Spontan-Aufträge erscheinen ganz oben in allen Auftragslisten und benachrichtigen alle aktiven Mitarbeiter per Push.</p>
+        <div class="mb-5 surface-card rounded-2xl p-4 sm:px-5 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-9 h-9 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 flex items-center justify-center shrink-0">${ic('zap','w-4 h-4')}</div>
+            <div class="min-w-0">
+              <h2 class="text-sm sm:text-base font-semibold text-slate-900 tracking-tight">Spontan-Aufträge & Sofort-Alarm</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Stehen ganz oben in allen Auftragslisten und benachrichtigen alle aktiven Mitarbeiter per Push.</p>
             </div>
           </div>
-          <button type="button" onclick="openOrderEditorModal(null, null, true)" class="px-4 py-2 rounded-xl bg-white text-slate-900 hover:bg-slate-100 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors">${ic('plus','w-3.5 h-3.5')}<span>Spontan-Auftrag erstellen</span></button>
+          <button type="button" onclick="openOrderEditorModal(null, null, true)" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors shrink-0">${ic('plus','w-3.5 h-3.5')}<span>Spontan-Auftrag erstellen</span></button>
         </div>
 
         <div class="space-y-6">
@@ -1425,78 +1450,63 @@
       const fin = calcFinance(o), st = getOrderStatusBadge(o), phCnt = Object.keys(o.checkinPhotos || {}).length;
       const routes = buildRouteUrls(o);
       return `
-        <div class="surface-card rounded-2xl p-4 sm:p-5 flex flex-col gap-3.5 ${o.isSpontan?'border-l-4 border-l-amber-500':''}">
-          <!-- Kopfzeile -->
+        <div class="surface-card rounded-2xl p-4 sm:p-5 flex flex-col gap-3 transition-shadow hover:shadow-md ${o.isSpontan?'border-l-[3px] border-l-amber-500':''}">
           <div class="flex items-start justify-between gap-2">
-            <div class="flex items-start gap-2.5 min-w-0">
-              <span class="w-2.5 h-2.5 rounded-full mt-1.5 shrink-0" style="background:${o.isSpontan?'#D97706':esc(o.color)};"></span>
-              <div class="min-w-0">
-                <div class="flex items-center gap-1.5 flex-wrap">
-                  <h3 class="font-semibold text-sm text-slate-900 tracking-tight">${esc(o.title)}</h3>
-                  ${o.isSpontan?`<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-semibold uppercase">${ic('zap','w-3 h-3')}Spontan${o.spontanBonus>0?' +' + eur(o.spontanBonus) + '/h':''}</span>`:''}
-                </div>
-                <div class="text-xs text-slate-500 mt-0.5">${esc(getClient(o.clientId).name)}</div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="w-2 h-2 rounded-full shrink-0" style="background:${o.isSpontan?'#D97706':esc(o.color)};"></span>
+                <h3 class="font-semibold text-[15px] text-slate-900 tracking-tight">${esc(o.title)}</h3>
+                ${o.isSpontan?`<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-semibold uppercase">${ic('zap','w-3 h-3')}Spontan${o.spontanBonus>0?' +' + eur(o.spontanBonus) + '/h':''}</span>`:''}
+              </div>
+              <div class="text-[11px] text-slate-500 mt-1 flex items-center gap-2 flex-wrap tabular">
+                <span>${esc(getClient(o.clientId).name)}</span><span>·</span>
+                <span>${o.assignedIds.length}/${o.neededWorkers} MA</span><span>·</span>
+                <span>${phCnt} Foto(s)${(o.waitlistIds||[]).length>0?` · ${o.waitlistIds.length} WL`:''}</span>
               </div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0 flex-wrap justify-end">${chefBadge(o.chefId)}<span class="px-2 py-0.5 rounded-full text-[11px] font-medium border ${st.cls}">${st.text}</span></div>
           </div>
 
-          <!-- GENAUER STANDORT (UNGEKUERZT + TREFFPUNKT + GPS + ROUTE + KOPIEREN) -->
-          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/90 text-xs space-y-2">
-            <div class="flex items-start gap-2">
-              <span class="text-slate-600 mt-0.5 shrink-0">${ic('mapPin','w-4 h-4')}</span>
-              <div class="min-w-0 flex-1">
-                <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Genauer Standort</div>
-                <div class="font-semibold text-slate-900 leading-snug break-words mt-0.5">${esc(o.address || 'Keine Adresse hinterlegt')}</div>
-                ${o.meetingPoint ? `<div class="text-[11px] text-slate-700 mt-1"><strong class="text-slate-900">Treffpunkt:</strong> ${esc(o.meetingPoint)}</div>` : ''}
-                ${routes.coordsText ? `<div class="text-[10px] text-slate-400 tabular mt-0.5">GPS: ${routes.coordsText}</div>` : ''}
+          <div class="p-3 rounded-xl bg-slate-50/90 border border-slate-200/80 text-xs space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-start gap-2 min-w-0">
+                <span class="text-slate-500 mt-0.5 shrink-0">${ic('mapPin','w-3.5 h-3.5')}</span>
+                <div class="min-w-0">
+                  <div class="font-medium text-slate-900 leading-snug break-words">${esc(o.address || 'Keine Adresse hinterlegt')}</div>
+                  ${o.meetingPoint ? `<div class="text-[11px] text-slate-600 mt-0.5"><strong class="text-slate-800">Treffpunkt:</strong> ${esc(o.meetingPoint)}</div>` : ''}
+                </div>
               </div>
+              ${(o.address || routes.hasCoords) ? `
+                <div class="flex items-center gap-1 shrink-0">
+                  <button type="button" onclick="openOrderDetailModal('${esc(o.id)}','map')" class="px-2 py-1 rounded-md bg-slate-900 text-white text-[11px] font-medium inline-flex items-center gap-1">${ic('map','w-3 h-3')}<span>Karte</span></button>
+                  <a href="${routes.apple}" target="_blank" rel="noopener" class="px-2 py-1 rounded-md border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-[11px] font-medium">Apple</a>
+                  <a href="${routes.google}" target="_blank" rel="noopener" class="px-2 py-1 rounded-md border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-[11px] font-medium">Maps</a>
+                  ${o.address ? `<button type="button" data-copy="${esc(o.address + (o.meetingPoint ? ' (' + o.meetingPoint + ')' : ''))}" onclick="copyText(this.dataset.copy)" title="Kopieren" class="w-7 h-7 rounded-md border border-slate-200 bg-white hover:bg-slate-100 text-slate-500 inline-flex items-center justify-center">${ic('clipboard','w-3 h-3')}</button>` : ''}
+                </div>` : ''}
             </div>
-            ${(o.address || routes.hasCoords) ? `
-              <div class="flex flex-wrap gap-1.5 pt-1 border-t border-slate-200/70">
-                <button type="button" onclick="openOrderDetailModal('${esc(o.id)}','map')" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-[11px] font-medium inline-flex items-center gap-1">${ic('map','w-3 h-3')}<span>Karte</span></button>
-                <a href="${routes.apple}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-[11px] font-medium inline-flex items-center gap-1">${ic('navigation','w-3 h-3')}<span>Apple Route</span></a>
-                <a href="${routes.google}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-[11px] font-medium inline-flex items-center gap-1">${ic('external','w-3 h-3')}<span>Google Route</span></a>
-                ${o.address ? `<button type="button" data-copy="${esc(o.address + (o.meetingPoint ? ' (' + o.meetingPoint + ')' : ''))}" onclick="copyText(this.dataset.copy)" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-600 text-[11px] font-medium inline-flex items-center gap-1">${ic('clipboard','w-3 h-3')}<span>Kopieren</span></button>` : ''}
-              </div>` : ''}
-          </div>
-
-          <!-- ALLE UEBRIGEN INFORMATIONEN (DATUM, ZEIT, PAUSE, STUNDEN, ANFORDERUNGEN, FINANZEN) -->
-          <div class="grid grid-cols-2 gap-2 text-[11px] tabular">
-            <div class="p-2.5 rounded-xl bg-white border border-slate-200/80">
-              <div class="text-[10px] text-slate-400">Zeitraum (${fin.days} ${fin.days===1?'Tag':'Tage'})</div>
-              <div class="font-semibold text-slate-900 mt-0.5">${fmtDate(o.startDate)}${o.endDate!==o.startDate?' – '+fmtDate(o.endDate):''}</div>
-            </div>
-            <div class="p-2.5 rounded-xl bg-white border border-slate-200/80">
-              <div class="text-[10px] text-slate-400">${esc(o.startTime)}–${esc(o.endTime)} Uhr</div>
-              <div class="font-semibold text-slate-900 mt-0.5">Pause: ${o.breakMin||0} Min. · ${fin.shiftH} h/Schicht</div>
-            </div>
-            <div class="p-2.5 rounded-xl bg-white border border-slate-200/80">
-              <div class="text-[10px] text-slate-400">Team & Fotos</div>
-              <div class="font-semibold text-slate-900 mt-0.5">${o.assignedIds.length}/${o.neededWorkers} MA · ${phCnt} Foto(s)${(o.waitlistIds||[]).length>0?` · ${o.waitlistIds.length} WL`:''}</div>
-            </div>
-            <div class="p-2.5 rounded-xl bg-white border border-slate-200/80">
-              <div class="text-[10px] text-slate-400">Sätze (${fin.totalH} Std.)</div>
-              <div class="font-semibold text-slate-900 mt-0.5">Kunde ${eur(o.clientRate)} · MA ${eur(fin.effWorkerRate)}</div>
+            <div class="pt-2 border-t border-slate-200/70 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-600 tabular">
+              <span class="inline-flex items-center gap-1.5 font-medium text-slate-800">${ic('calendar','w-3.5 h-3.5 text-slate-400')}${fmtDate(o.startDate)}${o.endDate!==o.startDate?' – '+fmtDate(o.endDate):''} (${fin.days} ${fin.days===1?'Tag':'Tage'})</span>
+              <span class="inline-flex items-center gap-1.5">${ic('clock','w-3.5 h-3.5 text-slate-400')}${esc(o.startTime)}–${esc(o.endTime)} · ${o.breakMin||0}m Pause · <strong class="text-slate-900">${fin.totalH} h</strong></span>
             </div>
           </div>
 
           ${(o.dresscode || o.siteContact || o.briefing) ? `
-            <div class="p-2.5 rounded-xl bg-slate-50/70 border border-slate-200/80 text-[11px] text-slate-700 space-y-1 leading-relaxed">
-              ${o.dresscode ? `<div><strong class="text-slate-900">Kleidung/Ausrüstung:</strong> ${esc(o.dresscode)}</div>` : ''}
-              ${o.siteContact ? `<div><strong class="text-slate-900">Ansprechpartner vor Ort:</strong> ${esc(o.siteContact)}</div>` : ''}
-              ${o.briefing ? `<div><strong class="text-slate-900">Briefing:</strong> ${esc(o.briefing)}</div>` : ''}
+            <div class="pl-3 border-l-2 border-slate-200 text-[11px] text-slate-600 space-y-0.5 leading-relaxed">
+              ${o.dresscode ? `<div><strong class="text-slate-800">Kleidung:</strong> ${esc(o.dresscode)}</div>` : ''}
+              ${o.siteContact ? `<div><strong class="text-slate-800">Kontakt vor Ort:</strong> ${esc(o.siteContact)}</div>` : ''}
+              ${o.briefing ? `<div><strong class="text-slate-800">Briefing:</strong> ${esc(o.briefing)}</div>` : ''}
             </div>` : ''}
 
           <div class="flex flex-wrap gap-1.5">
             ${(o.requiredSkills||[]).map(s => `<span class="px-2 py-0.5 rounded-md bg-slate-50 border border-slate-200 text-slate-700 text-[10px] font-medium">${esc(s)}</span>`).join('')}
-            <span class="px-2 py-0.5 rounded-md bg-slate-50 border border-slate-200 text-slate-600 text-[10px]">Deutsch mind. ${esc(o.minGerman)}</span>
-            <span class="px-2 py-0.5 rounded-md bg-slate-50 border border-slate-200 text-slate-600 text-[10px]">${o.requirePhoto!==false?'Pflicht-Foto aktiv':'Ohne Foto-Pflicht'}</span>
+            <span class="px-2 py-0.5 rounded-md bg-slate-50 border border-slate-200 text-slate-600 text-[10px]">Deutsch ${esc(o.minGerman)}</span>
+            <span class="px-2 py-0.5 rounded-md bg-slate-50 border border-slate-200 text-slate-600 text-[10px] tabular">Kunde ${eur(o.clientRate)} · MA ${eur(fin.effWorkerRate)}</span>
           </div>
 
           <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 mt-auto">
             <div class="text-xs text-slate-500 tabular">Umsatz: <strong class="text-slate-900 font-semibold">${eur(fin.rev)}</strong> · Plus: <strong class="${fin.profit>=0?'text-emerald-600':'text-rose-600'} font-semibold">${fin.profit>=0?'+':''}${eur(fin.profit)}</strong></div>
             <div class="flex gap-1.5">
+              ${o.assignedIds.length > 0 ? `<button type="button" onclick="openMessageForOrder('${esc(o.id)}')" title="Nachricht an Team dieses Auftrags" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium inline-flex items-center gap-1">${ic('send','w-3 h-3')}<span>Team</span></button>` : ''}
               <button type="button" onclick="openOrderEditorModal('${esc(o.id)}')" class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-50">Bearbeiten</button>
               <button type="button" onclick="openOrderDetailModal('${esc(o.id)}')" class="px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium">Öffnen</button>
             </div>
@@ -1748,7 +1758,7 @@
 
 
     // =========================================================================
-    // NACHRICHTEN-CENTER (AN ALLE, CHEF-POOL ODER AUSGEWÄHLTE MITARBEITER)
+    // NACHRICHTEN-CENTER (ALLE, AUFTRAG XY, TAG X, CHEF-POOL, EINZELAUSWAHL)
     // =========================================================================
     function openMessageForEmp(empId) {
       ui.msg.mode = 'selected';
@@ -1757,42 +1767,170 @@
       goAdmin('messages');
     }
 
+    function openMessageForOrder(orderId) {
+      ui.msg.mode = 'order';
+      ui.msg.orderId = orderId;
+      ui.msg.orderDate = '';
+      goAdmin('messages');
+    }
+
+    function getOrderDatesList(o) {
+      if (!o || !o.startDate || !o.endDate) return [];
+      const res = [];
+      const cur = new Date(o.startDate + 'T00:00:00');
+      const end = new Date(o.endDate + 'T00:00:00');
+      let guard = 0;
+      while (cur <= end && guard < 62) {
+        res.push(`${cur.getFullYear()}-${String(cur.getMonth()+1).padStart(2,'0')}-${String(cur.getDate()).padStart(2,'0')}`);
+        cur.setDate(cur.getDate() + 1);
+        guard++;
+      }
+      return res;
+    }
+
+    function resolveMessageTargets() {
+      const m = ui.msg;
+      const scopedEmps = state.employees.filter(e => isChefScoped(e.ownerChefId));
+      const scopedOrders = state.orders.filter(o => isChefScoped(o.chefId) && o.status !== 'Storniert');
+
+      if (m.mode === 'all') {
+        const emps = scopedEmps.filter(e => e.status === 'Aktiv' && e.userId);
+        return { emps, allMatchedCount: emps.length, orderId: null, label: 'Alle aktiven Mitarbeiter' };
+      }
+      if (m.mode === 'order') {
+        const ord = scopedOrders.find(o => o.id === m.orderId) || scopedOrders[0] || null;
+        if (!ord) return { emps: [], allMatchedCount: 0, orderId: null, label: 'Kein Auftrag' };
+        const dateOk = !m.orderDate || (m.orderDate >= ord.startDate && m.orderDate <= ord.endDate);
+        const assignedEmps = dateOk ? (ord.assignedIds || []).map(id => getEmp(id)).filter(Boolean) : [];
+        const withApp = assignedEmps.filter(e => e.userId);
+        return {
+          emps: withApp, allMatchedEmps: assignedEmps, allMatchedCount: assignedEmps.length,
+          orderId: ord.id, order: ord,
+          label: `${ord.title}${m.orderDate ? ' (' + fmtDate(m.orderDate) + ')' : ''}`
+        };
+      }
+      if (m.mode === 'date') {
+        const d = m.workDate || todayIso();
+        const dayOrders = scopedOrders.filter(o => o.status !== 'Abgeschlossen' && d >= o.startDate && d <= o.endDate);
+        const filteredOrders = m.dateOrderId ? dayOrders.filter(o => o.id === m.dateOrderId) : dayOrders;
+        const empMap = new Map();
+        filteredOrders.forEach(o => {
+          (o.assignedIds || []).forEach(id => {
+            const e = getEmp(id);
+            if (e) empMap.set(e.id, e);
+          });
+        });
+        const allMatchedEmps = [...empMap.values()];
+        const withApp = allMatchedEmps.filter(e => e.userId);
+        return {
+          emps: withApp, allMatchedEmps, allMatchedCount: allMatchedEmps.length,
+          dayOrders, orderId: m.dateOrderId || null,
+          label: `Einsatz am ${fmtDate(d)}${m.dateOrderId ? ' · ' + (getOrder(m.dateOrderId)?.title || '') : ''}`
+        };
+      }
+      if (m.mode === 'chef') {
+        const cid = m.chefId || state.chefs[0]?.id;
+        const allMatchedEmps = state.employees.filter(e => e.ownerChefId === cid && e.status === 'Aktiv');
+        const withApp = allMatchedEmps.filter(e => e.userId);
+        return { emps: withApp, allMatchedEmps, allMatchedCount: allMatchedEmps.length, orderId: null, label: 'Pool: ' + getChef(cid).name };
+      }
+      const allMatchedEmps = state.employees.filter(e => m.selectedIds.includes(e.id));
+      const withApp = allMatchedEmps.filter(e => e.userId);
+      return { emps: withApp, allMatchedEmps, allMatchedCount: allMatchedEmps.length, orderId: null, label: `${allMatchedEmps.length} ausgewählte MA` };
+    }
+
     function renderMessagesPage(root) {
       const m = ui.msg;
       const scopedEmps = state.employees.filter(e => isChefScoped(e.ownerChefId));
+      const scopedOrders = state.orders.filter(o => isChefScoped(o.chefId) && o.status !== 'Storniert').sort(sortSpontanFirst);
       const activeWithApp = scopedEmps.filter(e => e.status === 'Aktiv' && e.userId);
-      const selectedValid = m.selectedIds.filter(id => scopedEmps.some(e => e.id === id));
+      if (m.mode === 'order' && !m.orderId && scopedOrders[0]) m.orderId = scopedOrders[0].id;
+      if (!m.workDate) m.workDate = todayIso();
+
+      const target = resolveMessageTargets();
+      const selectedOrder = m.mode === 'order' ? (scopedOrders.find(o => o.id === m.orderId) || scopedOrders[0] || null) : null;
+      const orderDates = selectedOrder ? getOrderDatesList(selectedOrder) : [];
+      const dayOrders = scopedOrders.filter(o => o.status !== 'Abgeschlossen' && m.workDate >= o.startDate && m.workDate <= o.endDate);
 
       root.innerHTML = `
         <div class="space-y-5 text-xs">
-          <div class="surface-card rounded-2xl p-5 flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-start gap-3">
-              <div class="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center shrink-0">${ic('send','w-4 h-4')}</div>
-              <div>
-                <h2 class="font-semibold text-base text-slate-900 tracking-tight">Nachrichten-Center</h2>
-                <p class="text-slate-500 mt-0.5">Sende wichtige Infos, Schicht-Updates oder Rundschreiben an alle Mitarbeiter, einen Chef-Pool oder gezielt ausgewählte Personen – direkt ins App-Postfach und optional als Push aufs Handy.</p>
+          <div class="surface-card rounded-2xl p-4 sm:px-5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center shrink-0">${ic('send','w-4 h-4')}</div>
+              <div class="min-w-0">
+                <h2 class="font-semibold text-sm sm:text-base text-slate-900 tracking-tight">Nachrichten-Center</h2>
+                <p class="text-slate-500 mt-0.5">Sende Infos gezielt an alle Mitarbeiter eines Auftrags, alle die an einem bestimmten Tag arbeiten, einen Chef-Pool oder einzelne Personen.</p>
               </div>
             </div>
-            <div class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 font-medium tabular">${activeWithApp.length} aktive App-Konten erreichbar</div>
+            <div class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 font-medium tabular shrink-0">${activeWithApp.length} App-Konten aktiv</div>
           </div>
 
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-            <!-- Linke Seite: Empfänger & Nachricht verfassen -->
             <form onsubmit="sendAdminCustomMessage(event)" class="lg:col-span-7 surface-card rounded-2xl p-5 space-y-4">
               <div>
-                <label class="block text-slate-700 font-semibold mb-2">1. Empfänger wählen</label>
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <label class="block text-slate-700 font-semibold mb-2">1. Empfänger-Filter wählen</label>
+                <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
                   ${[
-                    ['all', 'Alle aktiven MA', `${activeWithApp.length} Konten`],
+                    ['order', 'Nach Auftrag', 'Team Auftrag XY'],
+                    ['date', 'Nach Tag', 'Arbeiten am Tag'],
+                    ['all', 'Alle MA', `${activeWithApp.length} aktiv`],
                     ['chef', 'Chef-Pool', 'Nach Bereich'],
-                    ['selected', 'Ausgewählte MA', `${selectedValid.length} gewählt`]
+                    ['selected', 'Auswahl', `${m.selectedIds.length} gewählt`]
                   ].map(([k, lbl, sub]) => `
-                    <button type="button" onclick="ui.msg.mode='${k}'; renderApp()" class="p-3 rounded-xl border text-left transition-colors ${m.mode===k?'bg-slate-900 text-white border-slate-900':'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'}">
-                      <div class="font-semibold text-xs">${lbl}</div>
-                      <div class="text-[11px] mt-0.5 ${m.mode===k?'text-slate-300':'text-slate-400'}">${sub}</div>
+                    <button type="button" onclick="ui.msg.mode='${k}'; renderApp()" class="p-2.5 rounded-xl border text-left transition-colors ${m.mode===k?'bg-slate-900 text-white border-slate-900':'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'}">
+                      <div class="font-semibold text-xs truncate">${lbl}</div>
+                      <div class="text-[10px] mt-0.5 truncate ${m.mode===k?'text-slate-300':'text-slate-400'}">${sub}</div>
                     </button>`).join('')}
                 </div>
               </div>
+
+              ${m.mode === 'order' ? `
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    <div class="sm:col-span-2">
+                      <label class="block text-slate-600 font-medium mb-1">Auftrag auswählen</label>
+                      <select onchange="ui.msg.orderId=this.value; ui.msg.orderDate=''; renderApp()" class="field-input px-3 py-2">
+                        ${scopedOrders.map(o => `<option value="${esc(o.id)}" ${selectedOrder?.id===o.id?'selected':''}>${o.isSpontan?'[Spontan] ':''}${esc(o.title)} (${fmtDate(o.startDate)} · ${o.assignedIds.length} MA)</option>`).join('') || '<option value="">Keine Aufträge vorhanden</option>'}
+                      </select>
+                    </div>
+                    <div>
+                      <label class="block text-slate-600 font-medium mb-1">Tag (optional)</label>
+                      <select onchange="ui.msg.orderDate=this.value; renderApp()" class="field-input px-3 py-2">
+                        <option value="" ${!m.orderDate?'selected':''}>Alle Einsatztage</option>
+                        ${orderDates.map(d => `<option value="${d}" ${m.orderDate===d?'selected':''}>${fmtDate(d)}</option>`).join('')}
+                      </select>
+                    </div>
+                  </div>
+                  <div class="text-[11px] text-slate-600">
+                    <span class="font-semibold text-slate-800">Erreichte Mitarbeiter (${target.emps.length} mit App-Konto / ${target.allMatchedCount} eingeteilt):</span>
+                    <div class="flex flex-wrap gap-1.5 mt-1.5">
+                      ${(target.allMatchedEmps || []).map(e => `<span class="px-2 py-0.5 rounded-md border text-[11px] ${e.userId?'bg-white border-slate-200 text-slate-800':'bg-slate-100 border-slate-200 text-slate-400'}">${esc(getEmpName(e))}${e.userId?'':' (kein Login)'}</span>`).join('') || '<span class="text-slate-400">Noch niemandem zugewiesen.</span>'}
+                    </div>
+                  </div>
+                </div>` : ''}
+
+              ${m.mode === 'date' ? `
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div>
+                      <label class="block text-slate-600 font-medium mb-1">Einsatztag wählen</label>
+                      <input type="date" value="${esc(m.workDate)}" onchange="ui.msg.workDate=this.value; ui.msg.dateOrderId=''; renderApp()" class="field-input px-3 py-2" />
+                    </div>
+                    <div>
+                      <label class="block text-slate-600 font-medium mb-1">Auftrag an diesem Tag</label>
+                      <select onchange="ui.msg.dateOrderId=this.value; renderApp()" class="field-input px-3 py-2">
+                        <option value="" ${!m.dateOrderId?'selected':''}>Alle Aufträge am ${fmtDate(m.workDate)} (${dayOrders.length})</option>
+                        ${dayOrders.map(o => `<option value="${esc(o.id)}" ${m.dateOrderId===o.id?'selected':''}>${esc(o.title)} (${o.assignedIds.length} MA)</option>`).join('')}
+                      </select>
+                    </div>
+                  </div>
+                  <div class="text-[11px] text-slate-600">
+                    <span class="font-semibold text-slate-800">Arbeiten am ${fmtDate(m.workDate)} (${target.emps.length} mit App-Konto / ${target.allMatchedCount} gesamt):</span>
+                    <div class="flex flex-wrap gap-1.5 mt-1.5">
+                      ${(target.allMatchedEmps || []).map(e => `<span class="px-2 py-0.5 rounded-md border text-[11px] ${e.userId?'bg-white border-slate-200 text-slate-800':'bg-slate-100 border-slate-200 text-slate-400'}">${esc(getEmpName(e))}${e.userId?'':' (kein Login)'}</span>`).join('') || `<span class="text-slate-400">Keine eingeteilten Mitarbeiter am ${fmtDate(m.workDate)}.</span>`}
+                    </div>
+                  </div>
+                </div>` : ''}
 
               ${m.mode === 'chef' ? `
                 <div>
@@ -1820,7 +1958,7 @@
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
                 <div class="sm:col-span-2">
                   <label class="block text-slate-700 font-semibold mb-1">2. Betreff / Titel *</label>
-                  <input id="msg-title" required placeholder="z. B. Wichtige Info zu den Schichten am Wochenende" class="field-input px-3 py-2.5" />
+                  <input id="msg-title" required placeholder="${selectedOrder ? 'Info zu ' + esc(selectedOrder.title) : 'z. B. Treffpunkt-Änderung oder Schicht-Hinweis'}" class="field-input px-3 py-2.5" />
                 </div>
                 <div>
                   <label class="block text-slate-700 font-semibold mb-1">Kategorie</label>
@@ -1834,38 +1972,39 @@
 
               <div>
                 <label class="block text-slate-700 font-semibold mb-1">3. Nachricht *</label>
-                <textarea id="msg-body" rows="4" required placeholder="Schreibe hier deine Nachricht an die Mitarbeiter..." class="field-input px-3 py-2.5"></textarea>
+                <textarea id="msg-body" rows="4" required placeholder="Schreibe hier die Informationen für die ausgewählten Mitarbeiter..." class="field-input px-3 py-2.5"></textarea>
               </div>
 
               <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
                 <label class="flex items-center gap-2 text-slate-700 font-medium cursor-pointer">
                   <input type="checkbox" ${m.sendPush?'checked':''} onchange="ui.msg.sendPush=this.checked" />
-                  <span>Auch als Push-Benachrichtigung aufs Handy senden</span>
+                  <span>Auch als Push aufs Handy senden</span>
                 </label>
                 <button id="btn-msg-send" type="submit" class="px-5 py-2.5 min-h-[42px] rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold inline-flex items-center gap-2">
-                  ${ic('send','w-3.5 h-3.5')}<span>Nachricht senden</span>
+                  ${ic('send','w-3.5 h-3.5')}<span>An ${target.emps.length} MA senden</span>
                 </button>
               </div>
             </form>
 
-            <!-- Rechte Seite: Gesendete Nachrichten -->
             <div class="lg:col-span-5 surface-card rounded-2xl p-5 space-y-3">
               <div class="flex items-center justify-between">
                 <h3 class="font-semibold text-sm text-slate-900">Gesendete Nachrichten</h3>
                 <span class="text-[11px] text-slate-400 tabular">${state.sentMessages.length} Einträge</span>
               </div>
-              <div class="divide-y divide-slate-100 max-h-[500px] overflow-y-auto">
+              <div class="divide-y divide-slate-100 max-h-[540px] overflow-y-auto">
                 ${state.sentMessages.length === 0 ? '<div class="py-8 text-center text-slate-400">Noch keine Nachrichten gesendet.</div>' : state.sentMessages.map(n => {
                   const recEmp = n.user_id ? state.employees.find(e => e.userId === n.user_id) : null;
                   const recLabel = n.user_id ? (recEmp ? getEmpName(recEmp) : 'Einzelner MA') : 'Alle Mitarbeiter';
+                  const ordLbl = n.order_id ? (getOrder(n.order_id)?.title || '') : '';
                   return `<div class="py-3 space-y-1">
                     <div class="flex items-center justify-between gap-2">
                       <strong class="text-slate-900 font-semibold truncate">${esc(n.title)}</strong>
                       <span class="text-[10px] text-slate-400 shrink-0 tabular">${fmtDateTime(n.created_at)}</span>
                     </div>
                     <div class="text-slate-600 leading-relaxed">${esc(n.message)}</div>
-                    <div class="flex items-center gap-1.5 pt-0.5">
+                    <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
                       <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-medium">An: ${esc(recLabel)}</span>
+                      ${ordLbl ? `<span class="px-2 py-0.5 rounded-md bg-amber-50 border border-amber-200 text-amber-800 text-[10px] font-medium">${esc(ordLbl)}</span>` : ''}
                       <span class="px-2 py-0.5 rounded-md bg-slate-50 border border-slate-200 text-slate-500 text-[10px]">${esc(n.type || 'info')}</span>
                     </div>
                   </div>`;
@@ -1913,45 +2052,38 @@
         const bodyTxt = document.getElementById('msg-body').value.trim();
         if (!title || !bodyTxt) return;
 
-        const mode = ui.msg.mode, cat = ui.msg.category || 'info', doPush = ui.msg.sendPush;
+        const m = ui.msg, cat = m.category || 'info', doPush = m.sendPush;
+        const target = resolveMessageTargets();
         const btn = document.getElementById('btn-msg-send');
         if (btn) { btn.disabled = true; btn.textContent = 'Wird gesendet...'; }
 
         try {
-          if (mode === 'all') {
+          if (m.mode === 'all') {
             const { error } = await sb.from('notifications').insert({
               user_id: null, target_role: 'employee', type: cat, title, message: bodyTxt
             });
             if (error) { showToast('DB-Fehler: ' + error.message, 'danger'); return; }
-            if (doPush) {
-              await sendPushNotification(cat, title, bodyTxt, 'employee', { save_notification: false });
-            } else {
-              showToast('Rundnachricht an alle Mitarbeiter gespeichert.');
-            }
+            if (doPush) await sendPushNotification(cat, title, bodyTxt, 'employee', { save_notification: false });
+            else showToast('Rundnachricht an alle Mitarbeiter gespeichert.');
           } else {
-            let targetEmps = [];
-            if (mode === 'chef') {
-              const cid = ui.msg.chefId || state.chefs[0]?.id;
-              targetEmps = state.employees.filter(e => e.ownerChefId === cid && e.status === 'Aktiv' && e.userId);
-            } else {
-              targetEmps = state.employees.filter(e => ui.msg.selectedIds.includes(e.id) && e.userId);
-            }
-            if (targetEmps.length === 0) {
-              showToast('Kein ausgewählter Mitarbeiter hat ein aktives App-Konto.', 'warning');
+            if (target.emps.length === 0) {
+              showToast('Keine erreichbaren Mitarbeiter mit App-Konto für diesen Filter gefunden.', 'warning');
               return;
             }
-            const rows = targetEmps.map(e => ({
-              user_id: e.userId, target_role: 'employee', type: cat, title, message: bodyTxt
+            const rows = target.emps.map(e => ({
+              user_id: e.userId, target_role: 'employee', type: cat, title, message: bodyTxt,
+              order_id: target.orderId || null
             }));
             const { error } = await sb.from('notifications').insert(rows);
             if (error) { showToast('DB-Fehler: ' + error.message, 'danger'); return; }
             if (doPush) {
               await sendPushNotification(cat, title, bodyTxt, 'employee', {
-                target_user_ids: targetEmps.map(e => e.userId),
+                target_user_ids: target.emps.map(e => e.userId),
+                order_id: target.orderId || null,
                 save_notification: false
               });
             } else {
-              showToast(`Nachricht an ${targetEmps.length} Mitarbeiter gesendet.`);
+              showToast(`Nachricht an ${target.emps.length} Mitarbeiter gesendet.`);
             }
           }
           await loadLiveState();
@@ -2519,6 +2651,7 @@
                 <div class="flex flex-wrap justify-between items-center gap-2 mb-2.5">
                   <strong class="text-slate-900">Zugewiesen (${o.assignedIds.length}/${o.neededWorkers})</strong>
                   <div class="flex gap-1.5">
+                    ${o.assignedIds.length > 0 ? `<button type="button" onclick="closeModal(); openMessageForOrder('${esc(o.id)}')" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 font-semibold inline-flex items-center gap-1.5">${ic('send','w-3.5 h-3.5')}<span>Nachricht an Team</span></button>` : ''}
                     ${(o.sickIds||[]).length>0 ? `<button type="button" onclick="sendReplacementAlarm('${esc(o.id)}')" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-semibold inline-flex items-center gap-1.5">${ic('alertTriangle','w-3.5 h-3.5')}<span>Ersatz-Alarm</span></button>` : ''}
                     <button type="button" onclick="sendOrderPush('${esc(o.id)}')" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold inline-flex items-center gap-1.5">${ic('bellRing','w-3.5 h-3.5')}<span>${o.isSpontan?'Push an alle MA':'Push an passende MA'}</span></button>
                   </div>
