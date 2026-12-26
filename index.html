@@ -28,7 +28,8 @@
   <style>
     :root { --sb-w: 248px; --sb-c: 68px; }
     * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
-    html { height: auto; }
+    html { height: auto; background-color: #FFFFFF; }
+    [data-theme="dark"] html, html[data-theme="dark"] { background-color: #0D1321; }
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
       font-feature-settings: "cv02", "cv03", "cv04", "cv11";
@@ -197,7 +198,7 @@
     }
     [data-theme="dark"] header,
     [data-theme="dark"] nav.fixed {
-      background-color: rgba(11, 17, 32, 0.90) !important;
+      background-color: #0D1321 !important;
       border-color: rgba(255, 255, 255, 0.08) !important;
     }
     [data-theme="dark"] .theme-toggle-btn {
@@ -423,7 +424,7 @@
           <div class="w-8 h-8 rounded-lg brand-mark text-white flex items-center justify-center font-bold text-xs tracking-tight shrink-0">LA</div>
           <div class="sb-hide truncate">
             <div class="sb-brand-title font-semibold text-[13px] leading-tight tracking-tight">LALA Personalvermittlung</div>
-            <div class="sb-brand-sub text-[10px] font-medium">Admin Console · v9.3</div>
+            <div class="sb-brand-sub text-[10px] font-medium">Admin Console · v9.4</div>
           </div>
         </div>
         <button type="button" onclick="closeMobileSidebar()" class="sb-mob-btn lg:hidden w-8 h-8 rounded-lg border flex items-center justify-center shrink-0"><span data-ic="x"></span></button>
@@ -453,7 +454,7 @@
     </aside>
 
     <div id="main-wrap" class="main-wrap min-h-[100dvh] flex flex-col">
-      <header class="sticky top-0 z-[1020] bg-white/88 backdrop-blur-xl border-b border-slate-200/80 shadow-[0_1px_3px_rgba(15,23,42,0.03)] safe-top">
+      <header class="sticky top-0 z-[1020] bg-white border-b border-slate-200 safe-top">
         <div class="h-14 px-3.5 sm:px-6 flex items-center justify-between gap-2">
           <div class="flex items-center gap-2.5 min-w-0">
             <button type="button" onclick="toggleSidebar()" title="Menü" class="w-9 h-9 sm:w-8 sm:h-8 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 flex items-center justify-center text-slate-600 shrink-0 transition-colors"><span data-ic="menu"></span></button>
@@ -473,7 +474,7 @@
 
           <div class="flex items-center gap-1.5 shrink-0">
             <button type="button" data-theme-btn data-theme-lbl="1" onclick="toggleTheme()" class="theme-toggle-btn" title="Design wechseln"></button>
-            <button id="btn-adm-refresh" type="button" onclick="refreshAdminLive()" title="Aktualisieren" class="hidden sm:flex w-8 h-8 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 items-center justify-center text-slate-600 transition-colors"><span data-ic="refresh"></span></button>
+            <button id="btn-adm-refresh" type="button" onclick="refreshAdminLive()" title="Aktualisieren" class="hidden w-8 h-8 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 items-center justify-center text-slate-600 transition-colors"><span data-ic="refresh"></span></button>
 
             <button type="button" onclick="enableAdminPush()" title="Admin Push aktivieren" class="hidden md:inline-flex h-8 px-2.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium items-center gap-1.5 transition-colors">
               <span data-ic="bellRing"></span><span id="btn-adm-push-txt" data-at="push">Push</span>
@@ -490,7 +491,7 @@
             <button type="button" onclick="openOrderEditorModal(null)" class="inline-flex items-center justify-center gap-1.5 h-9 sm:h-8 px-3 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition-colors">
               <span data-ic="plus"></span><span class="hidden sm:inline" data-at="newOrder">Auftrag</span>
             </button>
-            <button id="btn-adm-logout" type="button" onclick="handleAdminLogout()" title="Abmelden" class="hidden md:inline-flex h-8 px-2.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-600 text-xs font-medium items-center gap-1.5"><span data-ic="logOut"></span><span data-at="logout">Abmelden</span></button>
+            <button id="btn-adm-logout" type="button" onclick="handleAdminLogout()" title="Abmelden" class="hidden h-8 px-2.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-600 text-xs font-medium items-center gap-1.5"><span data-ic="logOut"></span><span data-at="logout">Abmelden</span></button>
           </div>
         </div>
       </header>
@@ -506,7 +507,7 @@
       <main id="app-content" class="flex-1 p-3.5 sm:p-6 max-w-[1520px] w-full mx-auto"></main>
     </div>
 
-    <nav class="md:hidden fixed bottom-0 left-0 right-0 z-[1020] bg-white/95 backdrop-blur-md border-t border-slate-200 grid grid-cols-5 safe-bottom">
+    <nav class="md:hidden fixed bottom-0 left-0 right-0 z-[1020] bg-white border-t border-slate-200 grid grid-cols-5 safe-bottom">
       <button type="button" onclick="goAdmin('calendar')" id="mb-calendar" class="relative py-2 min-h-[58px] flex flex-col items-center justify-center gap-1 text-[10px] font-medium"><span data-ic="calendar"></span><span data-at="mbStart">Start</span></button>
       <button type="button" onclick="goAdmin('current')" id="mb-orders" class="relative py-2 min-h-[58px] flex flex-col items-center justify-center gap-1 text-[10px] font-medium"><span data-ic="briefcase"></span><span data-at="mbOrders">Aufträge</span></button>
       <button type="button" onclick="goAdmin('spontan')" id="mb-spontan" class="relative py-2 min-h-[58px] flex flex-col items-center justify-center gap-1 text-[10px] font-medium"><span data-ic="zap"></span><span data-at="mbSpontan">Spontan</span><span id="mb-spontan-cnt" class="hidden absolute top-1.5 right-3 min-w-[16px] h-4 px-1 rounded-full bg-amber-600 text-white text-[9px] font-semibold flex items-center justify-center tabular">0</span></button>
@@ -597,7 +598,7 @@
         btn.title = dark ? 'Helles Design aktivieren' : 'Dunkles Design aktivieren';
       });
       const meta = document.querySelector('meta[name="theme-color"]');
-      if (meta) meta.setAttribute('content', dark ? '#0B1120' : '#FFFFFF');
+      if (meta) meta.setAttribute('content', dark ? '#0D1321' : '#FFFFFF');
     }
     function toggleTheme() {
       const next = getTheme() === 'dark' ? 'light' : 'dark';
@@ -972,7 +973,7 @@
       state.notifications = noRes.data || [];
       state.sentMessages = sentRes.data || [];
       if (noRes.error || (orRes.data && orRes.data.length > 0 && (!('briefing' in orRes.data[0]) || !('is_preannounce' in orRes.data[0]) || !('req_rules' in orRes.data[0])))) {
-        showToast('Datenbank-Upgrade v7.7 fehlt im Supabase-Projekt! Bitte lala-v9.2-upgrade.sql im SQL Editor ausführen.', 'danger');
+        showToast('Datenbank-Upgrade v7.7 fehlt im Supabase-Projekt! Bitte lala-v9.4-upgrade.sql im SQL Editor ausführen.', 'danger');
       }
     }
 
@@ -1051,7 +1052,7 @@
     }
     async function handleAdminLogout() {
       if (IS_LIVE && sb) await sb.auth.signOut();
-      closeModal(); closeMobileSidebar(); adminUser = null; document.body.classList.remove('app-logged-in', 'modal-open');
+      stopAdminLiveSync(); closeModal(); closeMobileSidebar(); adminUser = null; document.body.classList.remove('app-logged-in', 'modal-open');
       document.getElementById('admin-shell').classList.add('hidden');
       document.getElementById('admin-auth-screen').classList.remove('hidden');
     }
@@ -1059,15 +1060,97 @@
       document.body.classList.add('app-logged-in');
       document.getElementById('admin-auth-screen').classList.add('hidden');
       document.getElementById('admin-shell').classList.remove('hidden');
-      document.getElementById('btn-adm-logout').classList.toggle('hidden', !IS_LIVE);
+      document.getElementById('btn-adm-logout').classList.toggle('md:inline-flex', IS_LIVE);
       document.getElementById('btn-sb-logout').classList.toggle('hidden', !IS_LIVE);
-      document.getElementById('btn-adm-refresh').classList.toggle('hidden', !IS_LIVE);
+      document.getElementById('btn-adm-refresh').classList.toggle('sm:flex', IS_LIVE);
       if (adminUser) document.getElementById('sb-user-mail').textContent = adminUser.email;
       const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
       const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
       if (isIos && !isStandalone && sessionStorage.getItem('sf_adm_ios') !== '1') document.getElementById('adm-ios-banner').classList.remove('hidden');
-      syncAdminPushButton(); renderApp();
+      syncAdminPushButton(); renderApp(); startAdminLiveSync();
     }
+
+    // =========================================================================
+    // ADMIN INSTANT LIVE-SYNC (REALTIME + VISIBILITY/FOCUS + SILENT 8s POLL)
+    // =========================================================================
+    let admRtChannel = null, admPollTimer = null, admSyncDebounce = null, admSyncRunning = false, admLastSyncAt = 0, admLastHash = '', admPendingRender = false;
+
+    function computeAdmDataHash() {
+      try {
+        return JSON.stringify({
+          o: state.orders.map(o => [o.id, o.title, o.status, o.assignedIds, o.sickIds, o.waitlistIds, o.enrolledIds, o.calloutActive, o.calloutResponses, Object.keys(o.checkinPhotos||{}), o.isSpontan, o.isPreannounce]),
+          e: state.employees.map(e => [e.id, e.status, e.age, e.location, e.nationalityGroup, e.warningsSmall, e.warningsMajor, (e.docs||[]).map(d=>[d.id,d.status])]),
+          t: state.timesheets.map(t => [t.id, t.status, t.hours]),
+          n: state.notifications.map(n => n.id),
+          sm: state.sentMessages.length
+        });
+      } catch (e) { return String(Date.now()); }
+    }
+
+    function isAdmSafeToRender() {
+      const modalOpen = !document.getElementById('modal-root').classList.contains('hidden');
+      if (modalOpen) return false;
+      const ae = document.activeElement;
+      if (ae && ['INPUT', 'TEXTAREA', 'SELECT'].includes(ae.tagName)) return false;
+      return true;
+    }
+
+    async function silentAdminSync(force = false) {
+      if (!IS_LIVE || !adminUser || actionBusy || admSyncRunning) return;
+      if (document.visibilityState === 'hidden' && !force) return;
+      const now = Date.now();
+      if (!force && (now - admLastSyncAt) < 1800) return;
+      admSyncRunning = true;
+      admLastSyncAt = now;
+      try {
+        await loadLiveState();
+        const nextHash = computeAdmDataHash();
+        if (nextHash === admLastHash) return;
+        admLastHash = nextHash;
+        updateBell(); renderSidebar();
+        if (isAdmSafeToRender()) {
+          admPendingRender = false;
+          renderApp();
+        } else {
+          admPendingRender = true;
+        }
+      } catch (e) {} finally {
+        admSyncRunning = false;
+      }
+    }
+
+    function scheduleAdmRealtimeSync() {
+      clearTimeout(admSyncDebounce);
+      admSyncDebounce = setTimeout(() => silentAdminSync(true), 320);
+    }
+
+    function startAdminLiveSync() {
+      if (!IS_LIVE || !sb || !adminUser) return;
+      stopAdminLiveSync();
+      admLastHash = computeAdmDataHash();
+      try {
+        admRtChannel = sb.channel('lala-adm-live-' + adminUser.id)
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, scheduleAdmRealtimeSync)
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'employees' }, scheduleAdmRealtimeSync)
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'notifications' }, scheduleAdmRealtimeSync)
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'timesheets' }, scheduleAdmRealtimeSync)
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'order_logs' }, scheduleAdmRealtimeSync)
+          .subscribe();
+      } catch (e) {}
+      admPollTimer = setInterval(() => silentAdminSync(false), 8000);
+    }
+
+    function stopAdminLiveSync() {
+      clearInterval(admPollTimer); admPollTimer = null;
+      clearTimeout(admSyncDebounce); admSyncDebounce = null;
+      if (admRtChannel && sb) { try { sb.removeChannel(admRtChannel); } catch (e) {} admRtChannel = null; }
+    }
+
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') silentAdminSync(true); });
+    window.addEventListener('focus', () => silentAdminSync(false));
+    window.addEventListener('pageshow', () => silentAdminSync(true));
+    window.addEventListener('online', () => silentAdminSync(true));
+
 
     function urlBase64ToUint8Array(b64) {
       const pad = '='.repeat((4 - b64.length % 4) % 4), raw = atob((b64 + pad).replace(/-/g, '+').replace(/_/g, '/'));
@@ -1294,6 +1377,7 @@
       hideHover(); clearTimeout(ui.hoverTimer); destroyMap('modal'); destroyMap('editor');
       const root = document.getElementById('modal-root'); root.classList.add('hidden'); root.innerHTML = ''; pendingConfirmAction = null;
       document.body.classList.remove('modal-open');
+      if (typeof admPendingRender !== 'undefined' && admPendingRender && adminUser) { admPendingRender = false; renderApp(); }
     }
 
     function openAdminLegalModal(type) {
