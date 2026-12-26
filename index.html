@@ -423,7 +423,7 @@
           <div class="w-8 h-8 rounded-lg brand-mark text-white flex items-center justify-center font-bold text-xs tracking-tight shrink-0">LA</div>
           <div class="sb-hide truncate">
             <div class="sb-brand-title font-semibold text-[13px] leading-tight tracking-tight">LALA Personalvermittlung</div>
-            <div class="sb-brand-sub text-[10px] font-medium">Admin Console · v9.2</div>
+            <div class="sb-brand-sub text-[10px] font-medium">Admin Console · v9.3</div>
           </div>
         </div>
         <button type="button" onclick="closeMobileSidebar()" class="sb-mob-btn lg:hidden w-8 h-8 rounded-lg border flex items-center justify-center shrink-0"><span data-ic="x"></span></button>
@@ -1168,24 +1168,51 @@
       if (isOrderCurrent(o)) return { text: 'Laufend', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' };
       return { text: 'Geplant', cls: 'bg-slate-100 text-slate-700 border-slate-200' };
     }
-    function calcDays(s, e) { return Math.max(1, Math.round((new Date(e + 'T00:00:00') - new Date(s + 'T00:00:00')) / 86400000) + 1); }
+    function dateDiffDays(s, e) {
+      if (!s || !e) return 0;
+      const [sy, sm, sd] = String(s).split('-').map(Number);
+      const [ey, em, ed] = String(e).split('-').map(Number);
+      if ([sy, sm, sd, ey, em, ed].some(isNaN)) return 0;
+      return Math.round((Date.UTC(ey, em - 1, ed) - Date.UTC(sy, sm - 1, sd)) / 86400000);
+    }
+    function isOvernightShift(st, et) {
+      if (!st || !et || st === et) return false;
+      const [sh, sm] = String(st).split(':').map(Number), [eh, em] = String(et).split(':').map(Number);
+      if ([sh, sm, eh, em].some(isNaN)) return false;
+      return (eh * 60 + em) < (sh * 60 + sm);
+    }
+    function calcDays(s, e, st = '', et = '') {
+      const diff = dateDiffDays(s, e || s);
+      if (isOvernightShift(st, et)) return Math.max(1, diff);
+      return Math.max(1, diff + 1);
+    }
     function calcNetHours(st, et, breakMin = 0) {
       if (!st || !et || st === et) return 0;
-      const [sh, sm] = st.split(':').map(Number), [eh, em] = et.split(':').map(Number);
+      const [sh, sm] = String(st).split(':').map(Number), [eh, em] = String(et).split(':').map(Number);
+      if ([sh, sm, eh, em].some(isNaN)) return 0;
       let mins = (eh * 60 + em) - (sh * 60 + sm);
       if (mins < 0) mins += 24 * 60;
       return Math.round((Math.max(0, mins - (Number(breakMin) || 0)) / 60) * 100) / 100;
     }
+    function fmtShiftUnit(fin) {
+      if (fin.overnight) return `${fin.days} ${fin.days === 1 ? 'Nacht' : 'Nächte'}`;
+      return `${fin.days} ${fin.days === 1 ? 'Tag' : 'Tage'}`;
+    }
     function calcFinance(o, basis = ui.filters.fin.basis) {
-      const days = calcDays(o.startDate, o.endDate), shiftH = calcNetHours(o.startTime, o.endTime, o.breakMin || 0);
+      const overnight = isOvernightShift(o.startTime, o.endTime);
+      const days = calcDays(o.startDate, o.endDate, o.startTime, o.endTime);
+      const shiftH = calcNetHours(o.startTime, o.endTime, o.breakMin || 0);
+      const perWorkerH = Math.round(days * shiftH * 100) / 100;
       const workers = basis === 'ist' ? (o.assignedIds?.length || 0) : Math.max(1, Number(o.neededWorkers) || 1);
-      const totalH = Math.round(days * shiftH * workers * 100) / 100;
-      const baseRev = totalH * Math.max(0, Number(o.clientRate) || 0);
+      const totalH = Math.round(perWorkerH * workers * 100) / 100;
+      const baseRev = Math.round(totalH * Math.max(0, Number(o.clientRate) || 0) * 100) / 100;
       const bonus = (basis === 'ist' && workers === 0) ? 0 : (Number(o.fixedBonus) || 0);
-      const rev = baseRev + bonus;
+      const rev = Math.round((baseRev + bonus) * 100) / 100;
       const effWorkerRate = Math.max(0, Number(o.workerRate) || 0) + (o.isSpontan ? Math.max(0, Number(o.spontanBonus) || 0) : 0);
-      const pay = totalH * effWorkerRate, profit = rev - pay, margin = rev > 0 ? (profit / rev) * 100 : 0;
-      return { days, shiftH, totalH, baseRev, bonus, rev, pay, effWorkerRate, profit, margin };
+      const pay = Math.round(totalH * effWorkerRate * 100) / 100;
+      const profit = Math.round((rev - pay) * 100) / 100;
+      const margin = rev > 0 ? (profit / rev) * 100 : 0;
+      return { days, overnight, workers, shiftH, perWorkerH, totalH, baseRev, bonus, rev, pay, effWorkerRate, profit, margin };
     }
     function empMissingDocs(emp, reqSkills = []) {
       const docs = emp.docs || [];
@@ -2156,7 +2183,7 @@
           </div>
 
           <div class="p-3 rounded-xl bg-slate-50/90 border border-slate-200/80 text-xs space-y-2">
-            <div class="flex items-start justify-between gap-2">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
               <div class="flex items-start gap-2 min-w-0">
                 <span class="text-slate-500 mt-0.5 shrink-0">${ic('mapPin','w-3.5 h-3.5')}</span>
                 <div class="min-w-0">
@@ -2173,8 +2200,8 @@
                 </div>` : ''}
             </div>
             <div class="pt-2 border-t border-slate-200/70 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-600 tabular">
-              <span class="inline-flex items-center gap-1.5 font-medium text-slate-800">${ic('calendar','w-3.5 h-3.5 text-slate-400')}${fmtDate(o.startDate)}${o.endDate!==o.startDate?' – '+fmtDate(o.endDate):''} (${fin.days} ${fin.days===1?'Tag':'Tage'})</span>
-              <span class="inline-flex items-center gap-1.5">${ic('clock','w-3.5 h-3.5 text-slate-400')}${esc(o.startTime)}–${esc(o.endTime)} · ${o.breakMin||0}m Pause · <strong class="text-slate-900">${fin.totalH} h</strong></span>
+              <span class="inline-flex items-center gap-1.5 font-medium text-slate-800">${ic('calendar','w-3.5 h-3.5 text-slate-400')}${fmtDate(o.startDate)}${o.endDate!==o.startDate?' – '+fmtDate(o.endDate):''} (${fmtShiftUnit(fin)})</span>
+              <span class="inline-flex items-center gap-1.5">${ic('clock','w-3.5 h-3.5 text-slate-400')}${esc(o.startTime)}–${esc(o.endTime)} · ${o.breakMin||0}m Pause · <strong class="text-slate-900">${fin.perWorkerH} h/MA${fin.workers>1?` (${fin.totalH} h ges.)`:``}</strong></span>
             </div>
           </div>
 
@@ -3162,7 +3189,7 @@
           </div>
           <div class="mb-5"><strong class="text-sm">${esc(getClient(o.clientId).name)}</strong><div class="text-slate-500 mt-0.5">${esc(o.title)} · ${esc(o.address)}</div></div>
           <div class="space-y-2 border-t border-slate-200 pt-3">
-            <div class="flex justify-between"><span>Dienstleistung (${fin.totalH} Std. × ${eur(o.clientRate)}):</span><strong>${eur(fin.baseRev)}</strong></div>
+            <div class="flex justify-between gap-2"><span>Dienstleistung (${fmtShiftUnit(fin)} · ${fin.perWorkerH} h/MA × ${fin.workers} MA = ${fin.totalH} Std. × ${eur(o.clientRate)}):</span><strong>${eur(fin.baseRev)}</strong></div>
             ${fin.bonus > 0 ? `<div class="flex justify-between"><span>Pauschale / Zuschlag:</span><strong>${eur(fin.bonus)}</strong></div>` : ''}
             <div class="flex justify-between text-base font-bold border-t border-slate-900 pt-2.5"><span>Gesamtbetrag:</span><span>${eur(fin.rev)}</span></div>
           </div>
@@ -3329,7 +3356,7 @@
                   </div>
                   ${(o.address || r.hasCoords) ? `<div class="flex flex-wrap gap-1.5 pt-1"><a href="${r.apple}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-[11px] font-medium inline-flex items-center gap-1">${ic('navigation','w-3 h-3')}<span>Apple Route</span></a><a href="${r.google}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-[11px] font-medium inline-flex items-center gap-1">${ic('external','w-3 h-3')}<span>Google Route</span></a>${o.address ? `<button type="button" data-copy="${esc(o.address + (o.meetingPoint ? ' (' + o.meetingPoint + ')' : ''))}" onclick="copyText(this.dataset.copy)" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-600 text-[11px] font-medium inline-flex items-center gap-1">${ic('clipboard','w-3 h-3')}<span>Kopieren</span></button>` : ''}</div>` : ''}
                   <div class="pt-2 border-t border-slate-200/80 space-y-1.5">
-                    <div class="flex items-center gap-1.5">${ic('calendar','w-3.5 h-3.5 text-slate-400')}<span>${fmtDate(o.startDate)} – ${fmtDate(o.endDate)} (${fin.days} ${fin.days===1?'Tag':'Tage'}) · ${esc(o.startTime)}–${esc(o.endTime)} Uhr (${o.breakMin||0}m Pause, ${fin.shiftH} h/Schicht)</span></div>
+                    <div class="flex items-center gap-1.5">${ic('calendar','w-3.5 h-3.5 text-slate-400')}<span>${fmtDate(o.startDate)} – ${fmtDate(o.endDate)} (${fmtShiftUnit(fin)}) · ${esc(o.startTime)}–${esc(o.endTime)} Uhr (${o.breakMin||0}m Pause, ${fin.shiftH} h/Schicht)</span></div>
                     <div class="flex items-center gap-1.5">${ic('globe','w-3.5 h-3.5 text-slate-400')}<span>Deutsch: <strong class="text-slate-900">${esc(o.minGerman)}</strong> · Pflicht-Foto: <strong class="text-slate-900">${o.requirePhoto?'Ja':'Nein'}</strong></span></div>
                   </div>
                   ${(o.dresscode || o.siteContact || o.briefing) ? `<div class="p-2.5 rounded-lg bg-white border border-slate-200 text-slate-700 space-y-1">${o.dresscode ? `<div><strong class="text-slate-900">Kleidung/Ausrüstung:</strong> ${esc(o.dresscode)}</div>` : ''}${o.siteContact ? `<div><strong class="text-slate-900">Ansprechpartner vor Ort:</strong> ${esc(o.siteContact)}</div>` : ''}${o.briefing ? `<div><strong class="text-slate-900">Briefing (sichtbar für MA):</strong> ${esc(o.briefing)}</div>` : ''}</div>` : ''}
@@ -3672,7 +3699,7 @@
     function updateOrderEditorLiveCalc() {
       const box = document.getElementById('oe-live-calc'); if (!box || !ordEd) return;
       const f = calcFinance(ordEd, 'soll');
-      box.innerHTML = `<span class="text-slate-600">Direkte Kalkulation (${f.totalH} Std.):</span><strong class="${f.profit>=0?'text-emerald-600':'text-rose-600'} text-sm tabular">Netto-Plus: ${f.profit>=0?'+':''}${eur(f.profit)} (${f.margin.toFixed(1)}%)</strong>`;
+      box.innerHTML = `<div class="text-slate-600 tabular">${fmtShiftUnit(f)} · <strong>${f.perWorkerH} h/MA</strong> (${eur(f.perWorkerH * f.effWorkerRate)}/MA) · Gesamt: <strong>${f.totalH} Std.</strong> (${f.workers} MA)</div><strong class="${f.profit>=0?'text-emerald-600':'text-rose-600'} text-sm tabular">Netto-Plus: ${f.profit>=0?'+':''}${eur(f.profit)} (${f.margin.toFixed(1)}%)</strong>`;
     }
     function renderOrderEditorModal() {
       const o = ordEd;
